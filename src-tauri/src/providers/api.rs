@@ -6,7 +6,7 @@ use reqwest::{Client, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::net::IpAddr;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
 const KEYS: &str = "NOAH AI provider";
@@ -127,8 +127,12 @@ fn entry(id: &str) -> Result<keyring::Entry, Problem> {
     keyring::Entry::new(KEYS, id).map_err(|_| Problem::Disk)
 }
 
+/// One at a time: while Windows writes or removes a key, it can say that another one is not there.
+static ONE_KEY: Mutex<()> = Mutex::new(());
+
 /// The key of a provider; empty when it needs none.
 pub fn key(id: &str) -> String {
+    let _alone = super::lock(&ONE_KEY);
     entry(id)
         .ok()
         .and_then(|entry| entry.get_password().ok())
@@ -139,10 +143,12 @@ pub fn keep_key(id: &str, key: &str) -> Result<(), Problem> {
     if key.is_empty() {
         return forget_key(id);
     }
+    let _alone = super::lock(&ONE_KEY);
     entry(id)?.set_password(key).map_err(|_| Problem::Disk)
 }
 
 pub fn forget_key(id: &str) -> Result<(), Problem> {
+    let _alone = super::lock(&ONE_KEY);
     match entry(id)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(_) => Err(Problem::Disk),

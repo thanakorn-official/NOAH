@@ -13,7 +13,7 @@
       "th": "ถาม AI เจ้าไหนก็ได้ในหน้าต่างเดียว แยกออกมาจาก AI Workspace",
       "en": "Ask any of your AI services from one window, on its own outside AI Workspace."
     },
-    "repo": null, "kind": { "type": "windows", "product": "NOAH Chat", "exe": "noah-chat.exe" }
+    "repo": "thanakorn-official/Chat", "kind": { "type": "windows", "product": "NOAH Chat", "exe": "noah-chat.exe" }
   },
   {
     "id": "deck", "section": "extensions", "name": "Deck",

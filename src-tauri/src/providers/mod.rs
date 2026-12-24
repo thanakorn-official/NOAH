@@ -4,6 +4,7 @@
 pub mod api;
 mod run;
 pub mod service;
+mod talk;
 mod usage;
 
 use crate::{Answer, Problem};
@@ -182,6 +183,8 @@ pub struct Providers {
     looking: tokio::sync::Mutex<()>,
     installing: tokio::sync::Mutex<()>,
     usage_read: tokio::sync::Mutex<Option<Instant>>,
+    /// The models Antigravity listed, once they were asked for.
+    listed: tokio::sync::Mutex<Vec<(String, String)>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -211,6 +214,7 @@ impl Providers {
             looking: tokio::sync::Mutex::default(),
             installing: tokio::sync::Mutex::default(),
             usage_read: tokio::sync::Mutex::default(),
+            listed: tokio::sync::Mutex::default(),
         })
     }
 
@@ -281,6 +285,13 @@ impl Providers {
         );
         *lock(&self.looked) = true;
         let _ = app.emit(EVENT, ());
+    }
+
+    /// For a program that asks before NOAH's window ever looked.
+    async fn look_once(&self, app: &AppHandle) {
+        if !*lock(&self.looked) {
+            self.look(app).await;
+        }
     }
 
     async fn look_at(&self, app: &AppHandle, cli: &'static Cli, folders: &[PathBuf]) {
@@ -489,6 +500,70 @@ impl Providers {
             model.to_string()
         };
         Some((api.clone(), model))
+    }
+}
+
+/// A program that can answer a chat.
+pub struct Speaker {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub exe: PathBuf,
+}
+
+impl Providers {
+    /// The programs that can answer now: they are here, and not known to be signed out.
+    fn speakers(&self) -> Vec<Speaker> {
+        let states = lock(&self.clis);
+        (CLIS.iter().filter(|cli| talk::can(cli.id)))
+            .filter_map(|cli| {
+                let state = states.get(cli.id)?;
+                (state.signed_in != Some(false)).then_some(())?;
+                Some(Speaker {
+                    id: cli.id,
+                    name: cli.name,
+                    exe: state.file.clone()?,
+                })
+            })
+            .collect()
+    }
+
+    /// The program and the model for what another program asked for, when that is no API: `claude`,
+    /// `claude/haiku`, or `default` while no API is connected.
+    fn speaker(&self, asked: &str) -> Option<(Speaker, Option<String>)> {
+        let (id, model) = asked.split_once('/').unwrap_or((asked, ""));
+        let any = matches!(asked, "" | "default");
+        let speaker = (self.speakers().into_iter()).find(|speaker| any || speaker.id == id)?;
+        let model = Some(model).filter(|model| !model.is_empty());
+        (model.is_none_or(talk::is_model)).then(|| (speaker, model.map(Into::into)))
+    }
+
+    /// Every program's own choice of model, and then the others it has: (id, name).
+    async fn spoken_models(&self) -> Vec<(String, String)> {
+        let mut all = Vec::new();
+        for speaker in self.speakers() {
+            all.push((speaker.id.to_string(), speaker.name.to_string()));
+            let mut add = |id: &str, name: &str| {
+                all.push((
+                    format!("{}/{id}", speaker.id),
+                    format!("{} {name}", speaker.name),
+                ))
+            };
+            for (id, name) in talk::models(speaker.id) {
+                add(id, name);
+            }
+            if speaker.id == "antigravity" {
+                let mut listed = self.listed.lock().await;
+                if listed.is_empty()
+                    && let Some(said) = run::output(&speaker.exe, &["models"], ASK).await
+                {
+                    *listed = talk::listed_models(&said.out);
+                }
+                for (id, name) in listed.iter() {
+                    add(id, name);
+                }
+            }
+        }
+        all
     }
 }
 

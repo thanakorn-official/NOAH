@@ -1,7 +1,8 @@
 //! The door for the other programs: a small web server on this PC only. They find its address and pass in
 //! `service.json`, use the user's providers through it, and never see a key.
 
-use super::{Providers, api};
+use super::talk::{self, Talk};
+use super::{Providers, Speaker, api};
 use crate::{Problem, hub};
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Path as At, Request, State};
@@ -10,6 +11,7 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use futures_util::StreamExt;
 use noah_kit::files;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -40,27 +42,101 @@ async fn with_pass(State(pass): State<Arc<str>>, request: Request, next: Next) -
     next.run(request).await
 }
 
-/// `{"data":[{"id":"openrouter/meta/llama"}]}`: the chosen model of every provider, the default first.
-fn models(providers: &Providers) -> Value {
-    let apis = super::lock(&providers.apis);
-    let chosen = apis.iter().filter_map(|api| {
-        let model = api.model.as_ref()?;
-        Some(
-            json!({ "id": format!("{}/{model}", api.id), "object": "model", "owned_by": api.name }),
-        )
+/// `{"data":[{"id":"openrouter/meta/llama","name":"OpenRouter meta/llama"}]}`: the chosen model of every
+/// API, the default first, then the programs with an account.
+async fn models(providers: &Providers) -> Value {
+    let apis: Vec<_> = (super::lock(&providers.apis).iter())
+        .filter_map(|api| {
+            let model = api.model.as_ref()?;
+            Some((
+                format!("{}/{model}", api.id),
+                format!("{} {model}", api.name),
+            ))
+        })
+        .collect();
+    let all = apis.into_iter().chain(providers.spoken_models().await);
+    let data: Vec<_> = all
+        .map(|(id, name)| {
+            let owner = id.split('/').next();
+            json!({ "id": id, "object": "model", "owned_by": owner, "name": name })
+        })
+        .collect();
+    json!({ "object": "list", "data": data })
+}
+
+/// Lets a program with an account answer, in OpenAI's format.
+async fn talk_to(speaker: Speaker, model: Option<String>, body: &Value, folder: &Path) -> Response {
+    let Some(prompt) = talk::prompt(&body["messages"]) else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "this provider takes text only, and the last message must be the user's",
+        );
+    };
+    let started = Talk::start(speaker.id, &speaker.exe, folder, model.as_deref(), &prompt).await;
+    let Ok(mut talk) = started else {
+        return refuse(StatusCode::BAD_GATEWAY, "the provider did not start");
+    };
+    // An answer that fails before its first word can still say so with its status.
+    let first = match talk.next().await {
+        Ok(first) => first.unwrap_or_default(),
+        Err(why) => return refuse(StatusCode::BAD_GATEWAY, &why),
+    };
+    let name = model.map_or(speaker.id.to_string(), |model| {
+        format!("{}/{model}", speaker.id)
     });
-    json!({ "object": "list", "data": chosen.collect::<Vec<_>>() })
+    if body["stream"] != true {
+        let mut answer = first;
+        loop {
+            match talk.next().await {
+                Ok(Some(more)) => answer.push_str(&more),
+                Ok(None) => break,
+                Err(why) => return refuse(StatusCode::BAD_GATEWAY, &why),
+            }
+        }
+        let message = json!({ "role": "assistant", "content": answer });
+        let choice = json!({ "index": 0, "message": message, "finish_reason": "stop" });
+        return Json(
+            json!({ "id": "noah", "object": "chat.completion", "model": name, "choices": [choice] }),
+        )
+        .into_response();
+    }
+    let piece = move |delta: Value, end: Option<&str>| {
+        let choice = json!({ "index": 0, "delta": delta, "finish_reason": end });
+        format!(
+            "data: {}\n\n",
+            json!({ "id": "noah", "object": "chat.completion.chunk", "model": name, "choices": [choice] })
+        )
+    };
+    let begin = piece(json!({ "role": "assistant", "content": first }), None);
+    let rest = futures_util::stream::unfold(Some((talk, piece)), |state| async move {
+        let (mut talk, piece) = state?;
+        Some(match talk.next().await {
+            Ok(Some(more)) => (piece(json!({ "content": more }), None), Some((talk, piece))),
+            Ok(None) => (piece(json!({}), Some("stop")) + "data: [DONE]\n\n", None),
+            Err(why) => {
+                let error = json!({ "error": { "message": why, "type": "noah" } });
+                (format!("data: {error}\n\n"), None)
+            }
+        })
+    });
+    let all = futures_util::stream::once(async { begin }).chain(rest);
+    let body = Body::from_stream(all.map(Ok::<_, std::convert::Infallible>));
+    ([(header::CONTENT_TYPE, "text/event-stream")], body).into_response()
 }
 
 /// Passes a chat on to its provider with the user's key, and the answer back as it comes.
-async fn chat(providers: &Providers, body: &[u8]) -> Response {
+async fn chat(providers: &Providers, body: &[u8], folder: &Path) -> Response {
     let Ok(mut body) = serde_json::from_slice::<Value>(body) else {
         return refuse(StatusCode::BAD_REQUEST, "the request is not JSON");
     };
     if !body.is_object() {
         return refuse(StatusCode::BAD_REQUEST, "the request is not a JSON object");
     }
-    let Some((api, model)) = providers.route(body["model"].as_str().unwrap_or_default()) else {
+    let asked = body["model"].as_str().unwrap_or_default();
+    let Some((api, model)) = providers.route(asked) else {
+        if let Some((speaker, model)) = providers.speaker(asked) {
+            return talk_to(speaker, model, &body, folder).await;
+        }
         return refuse(
             StatusCode::NOT_FOUND,
             "connect this provider and choose its model in NOAH",
@@ -118,6 +194,7 @@ fn new_pass() -> Result<Arc<str>, getrandom::Error> {
 /// Opens the door on a free port and writes down where it is.
 pub fn start(app: &AppHandle, data: &Path) {
     let (app, file) = (app.clone(), data.join("service.json"));
+    let folder: Arc<Path> = talk::folder(data).into();
     tauri::async_runtime::spawn(async move {
         let Ok(pass) = new_pass() else { return };
         let Ok(listener) = TcpListener::bind(("127.0.0.1", 0)).await else {
@@ -138,14 +215,20 @@ pub fn start(app: &AppHandle, data: &Path) {
             .route(
                 "/v1/models",
                 get(|State(app): State<AppHandle>| async move {
-                    Json(models(&app.state::<Providers>()))
+                    let providers = app.state::<Providers>();
+                    providers.look_once(&app).await;
+                    Json(models(&providers).await)
                 }),
             )
             .route(
                 "/v1/chat/completions",
-                post(|State(app): State<AppHandle>, body: Bytes| async move {
-                    chat(&app.state::<Providers>(), &body).await
-                }),
+                post(
+                    move |State(app): State<AppHandle>, body: Bytes| async move {
+                        let providers = app.state::<Providers>();
+                        providers.look_once(&app).await;
+                        chat(&providers, &body, &folder).await
+                    },
+                ),
             )
             .route(
                 "/v1/programs",
@@ -192,7 +275,7 @@ mod tests {
         let id = format!("test-chat-{}", std::process::id());
         let providers = with(&[(&id, &url, Some("small"))], dir.path());
         api::keep_key(&id, "secret").unwrap();
-        let answer = chat(&providers, br#"{"messages":[1],"stream":true}"#).await;
+        let answer = chat(&providers, br#"{"messages":[1],"stream":true}"#, dir.path()).await;
         api::forget_key(&id).unwrap();
         assert_eq!(answer.status(), StatusCode::CREATED);
         let said: Value =
@@ -202,9 +285,15 @@ mod tests {
             json!({ "key": "Bearer secret", "body": { "model": "small", "messages": [1], "stream": true } })
         );
         for (body, status) in [("nope", 400), ("[]", 400), (r#"{"model":"other/x"}"#, 404)] {
-            assert_eq!(chat(&providers, body.as_bytes()).await.status(), status);
+            assert_eq!(
+                chat(&providers, body.as_bytes(), dir.path()).await.status(),
+                status
+            );
         }
-        assert_eq!(models(&providers)["data"][0]["id"], format!("{id}/small"));
+        assert_eq!(
+            models(&providers).await["data"][0]["id"],
+            format!("{id}/small")
+        );
     }
 
     #[tokio::test]
