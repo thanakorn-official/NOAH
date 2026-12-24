@@ -189,6 +189,48 @@ dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; us
 .choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* Providers */
+.providers { display: grid; gap: 14px; max-width: 760px; }
+.providers section { margin-top: 14px; }
+.providers section > h2 { font-size: 17px; font-weight: 600; }
+.providers-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.providers-top h2 { font-size: 25px; font-weight: 700; line-height: 1.2; }
+.lead { color: var(--ink-2); text-wrap: pretty; margin-top: -8px; }
+.provider { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.provider h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.provider h3 span { font-weight: 400; font-size: 13.5px; color: var(--ink-2); margin-left: 4px; }
+.provider-text { display: grid; gap: 2px; justify-items: start; }
+.provider-text > p { font-size: 14px; }
+.provider-text > input { width: 100%; }
+.provider-actions { display: grid; gap: 6px; }
+.details { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+p .details { margin-left: 10px; }
+.address { font-size: 13.5px; overflow-wrap: anywhere; user-select: text; }
+/* The stones of the first page, small: whole when ready, half filled when something is missing. */
+.pebble { width: 24px; height: 32px; margin-top: 3px; border: 2px solid var(--stone-dark); border-radius: 11px 11px 3px 3px; }
+.pebble[data-state="ready"] { background: linear-gradient(107deg, var(--stone-dark) 0 37%, var(--stone-light) 37.4%); }
+.pebble[data-state="signedOut"], .pebble[data-state="present"], .pebble[data-state="full"] { background: linear-gradient(to top, var(--stone-dark) 50%, transparent 50%); }
+.pebble[data-state="looking"] { opacity: 0.45; }
+.meters { width: 100%; margin-top: 6px; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; gap: 4px 12px; align-items: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.meter { display: contents; }
+.meter > :first-child { grid-column: 1; }
+.meter b { font-weight: 600; text-align: right; }
+.meter .resets { grid-column: 4; color: var(--ink-2); }
+.track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.track > span { display: block; height: 100%; background: var(--stone-dark); }
+.meter[data-full] .track > span { background: var(--danger); }
+.meter[data-full] b { color: var(--danger); }
+.add { margin-top: 14px; display: grid; gap: 10px; }
+.add h3 { font-size: 15px; font-weight: 600; }
+.add form { display: grid; gap: 6px; background: var(--panel); border-radius: 14px; padding: 16px; }
+.add .actions { margin-top: 8px; }
+.add .actions > button { flex: 0 1 auto; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.field { font-size: 14px; font-weight: 500; margin-top: 4px; }
+input:is([type="password"], [list], :not([type])) { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--stone-dark); border-radius: 9px; min-height: 38px; padding: 5px 11px; }
+input::placeholder { color: var(--ink-2); opacity: 1; }
+
 .fatal { padding: 40px; }
 
 @media (prefers-reduced-motion: reduce) {

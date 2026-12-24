@@ -4,7 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 
 export type Problem =
   | "offline" | "notReleased" | "badRelease" | "badSignature" | "disk"
-  | "installFailed" | "uninstallFailed" | "notInstalled" | "openFailed" | "busy";
+  | "installFailed" | "uninstallFailed" | "notInstalled" | "openFailed" | "busy"
+  | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi";
 
 export type Work =
   | { step: "downloading"; percent: number }
@@ -51,6 +52,41 @@ export type SelfUpdate =
   | { step: "downloading"; version: string; percent: number }
   | { step: "failed"; reason: "offline" | "signature" | "install" };
 
+export interface Limit {
+  /** 300 for five hours, 10080 for a week. */
+  minutes: number | null;
+  scope: string | null;
+  usedPercent: number;
+  resetsAt: number | null;
+}
+
+export interface Cli {
+  id: string;
+  name: string;
+  maker: string;
+  command: string;
+  installed: boolean;
+  version: string | null;
+  hasAccount: boolean;
+  /** Null when the program has no way to tell. */
+  signedIn: boolean | null;
+  plan: string | null;
+  usage: { plan: string | null; limits: Limit[] } | null;
+  needsNode: boolean;
+  work: "installing" | "installingNode" | null;
+  problem: Problem | null;
+}
+
+export interface Api { id: string; name: string; url: string; model: string | null; models: string[]; problem: Problem | null }
+
+export interface Providers {
+  looked: boolean;
+  clis: Cli[];
+  /** The first is the one programs get when they do not ask for another. */
+  apis: Api[];
+  presets: Array<{ id: string; name: string; url: string; keyPage: string | null }>;
+}
+
 export interface Qr { size: number; dots: boolean[] }
 
 export const api = {
@@ -67,8 +103,18 @@ export const api = {
   setStartWithWindows: (on: boolean) => invoke<void>("set_start_with_windows", { on }),
   selfUpdate: () => invoke<SelfUpdate>("self_update_state"),
   installSelfUpdate: () => invoke<void>("self_update_install"),
+  providers: () => invoke<Providers>("providers"),
+  lookForProviders: (fresh: boolean) => invoke<void>("look_for_providers", { fresh }),
+  installCli: (id: string) => invoke<void>("install_cli", { id }),
+  signInCli: (id: string) => invoke<void>("sign_in_cli", { id }),
+  connectApi: (to: { preset: string | null; name: string; url: string; key: string }) => invoke<void>("connect_api", to),
+  chooseApiModel: (id: string, model: string) => invoke<void>("choose_api_model", { id, model }),
+  preferApi: (id: string) => invoke<void>("prefer_api", { id }),
+  disconnectApi: (id: string) => invoke<void>("disconnect_api", { id }),
+  openKeyPage: (id: string) => invoke<void>("open_key_page", { id }),
 };
 
 export const onOverview = (run: () => void) => listen("noah://overview", run);
+export const onProviders = (run: () => void) => listen("noah://providers", run);
 export const onSelfUpdate = (run: (state: SelfUpdate) => void) =>
   listen<SelfUpdate>("noah://self-update", (event) => run(event.payload));

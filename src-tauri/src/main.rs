@@ -4,12 +4,14 @@
 mod catalog;
 mod hub;
 mod installed;
+mod providers;
 mod releases;
 mod settings;
 
 use hub::{Hub, Overview};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
 use noah_kit::{HIDDEN_ARG, autostart};
+use providers::Providers;
 use releases::Releases;
 use serde::Serialize;
 use settings::{Language, Settings, Theme};
@@ -34,6 +36,11 @@ pub enum Problem {
     NotInstalled,
     OpenFailed,
     Busy,
+    NoWinget,
+    BadKey,
+    BadAddress,
+    NoAnswer,
+    NotAnApi,
 }
 
 type Answer<T = ()> = Result<T, Problem>;
@@ -143,6 +150,70 @@ async fn self_update_install(app: AppHandle, updater: tauri::State<'_, SelfUpdat
     Ok(())
 }
 
+#[tauri::command]
+fn providers(providers: tauri::State<'_, Providers>) -> providers::View {
+    providers.view()
+}
+
+#[tauri::command]
+async fn look_for_providers(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    fresh: bool,
+) -> Answer {
+    providers.look(&app).await;
+    providers.read_usage(&app, fresh).await;
+    Ok(())
+}
+
+#[tauri::command]
+async fn install_cli(app: AppHandle, providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.install(&app, &id).await
+}
+
+#[tauri::command(async)]
+fn sign_in_cli(providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.sign_in(&id)
+}
+
+#[tauri::command]
+async fn connect_api(
+    providers: tauri::State<'_, Providers>,
+    preset: Option<String>,
+    name: String,
+    url: String,
+    key: String,
+) -> Answer {
+    providers
+        .connect(preset.as_deref(), &name, &url, &key)
+        .await
+}
+
+#[tauri::command(async)]
+fn choose_api_model(providers: tauri::State<'_, Providers>, id: String, model: String) -> Answer {
+    providers.choose_model(&id, &model)
+}
+
+#[tauri::command(async)]
+fn prefer_api(providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.prefer(&id)
+}
+
+#[tauri::command(async)]
+fn disconnect_api(providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.disconnect(&id)
+}
+
+/// Opens the page where a provider hands out keys.
+#[tauri::command(async)]
+fn open_key_page(id: String) -> Answer {
+    let preset = providers::api::presets()
+        .iter()
+        .find(|preset| preset.id == id);
+    let page = preset.and_then(|preset| preset.key_page.as_deref());
+    installed::open_page(page.ok_or(Problem::OpenFailed)?).map_err(|_| Problem::OpenFailed)
+}
+
 fn show_window(app: &AppHandle) {
     let app = app.clone();
     // Not on the thread that handles events: making a webview there would wait for itself.
@@ -245,7 +316,16 @@ fn main() {
             save_settings,
             set_start_with_windows,
             self_update_state,
-            self_update_install
+            self_update_install,
+            providers,
+            look_for_providers,
+            install_cli,
+            sign_in_cli,
+            connect_api,
+            choose_api_model,
+            prefer_api,
+            disconnect_api,
+            open_key_page
         ])
         .setup(|app| {
             let app = app.handle();
@@ -255,7 +335,10 @@ fn main() {
                 .to_string();
             let (site, api) = sources();
             let releases = Releases::new(&site, &api).map_err(|_| "no HTTPS client")?;
-            app.manage(Hub::new(releases, key, app.path().app_local_data_dir()?));
+            let data = app.path().app_local_data_dir()?;
+            app.manage(Providers::new(&data).map_err(|_| "no HTTPS client")?);
+            providers::service::start(app, &data);
+            app.manage(Hub::new(releases, key, data));
             tray(app)?;
             let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
             if !(selfupdate::came_back_hidden(app) || hidden) {

@@ -39,15 +39,19 @@ serde_json.workspace = true
 tauri.workspace = true
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
-tokio = { version = "1", features = ["sync", "time", "macros", "fs", "io-util"] }
+tokio = { version = "1", features = ["sync", "time", "macros", "fs", "io-util", "net", "process"] }
 reqwest = { version = "0.13", features = ["json", "stream"] }
 futures-util = "0.3"
 minisign-verify = "0.2"
 base64 = "0.22"
 semver = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+getrandom = "0.3"
 qrcode = { version = "0.14", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
 winreg = "0.55"
 sysinfo = { version = "0.38", default-features = false, features = ["system"] }
 

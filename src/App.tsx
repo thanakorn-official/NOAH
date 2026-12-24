@@ -6,6 +6,7 @@ import moai from "./assets/moai.png";
 import { problemText, translator, type Language, type T } from "./i18n";
 import { stance, status } from "./model";
 import { ProgramPanel } from "./ProgramPanel";
+import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -117,7 +118,7 @@ export function App() {
         </button>
       </header>
       <main>
-        {(["extensions", "toolkits"] as const).map((section) => (
+        {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : (["extensions", "toolkits"] as const).map((section) => (
           <Platform key={section} title={t(section)} programs={overview.programs.filter((item) => item.section === section)} chosen={chosen} onChoose={setChosen} t={t} />
         ))}
       </main>

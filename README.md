@@ -25,6 +25,16 @@
 - โปรแกรมที่เปิดอยู่จะรอจนกว่าจะปิด หรือกดอัปเดตเลยก็ได้
 - ปิดการอัปเดตอัตโนมัติได้ทีละโปรแกรม
 
+## ผู้ให้บริการ AI
+
+กดตั้งค่าใน NOAH เพื่อเชื่อม AI ครั้งเดียว แล้วโปรแกรมอื่นขอใช้ผ่าน NOAH
+
+- **CLI**: ตรวจว่ามีในเครื่องและลงชื่อเข้าใช้หรือยัง ติดตั้งให้ได้ รองรับ Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Antigravity CLI, OpenCode, Qwen Code และ Ollama
+- **โควตาที่ใช้ไป**: Claude Code, Codex และ Antigravity CLI
+- **API**: มีผู้ให้บริการให้เลือก 18 ราย หรือใส่ที่อยู่ของคุณเองที่ใช้รูปแบบเดียวกับ OpenAI คีย์เก็บใน Credential Manager ของ Windows
+
+โปรแกรมที่จะใช้ AI ผ่าน NOAH ดู [docs/PROVIDERS.md](docs/PROVIDERS.md)
+
 ## พัฒนา
 
 ต้องมี Node.js 24, Rust 1.92 ขึ้นไป (MSVC) และ WebView2
@@ -40,6 +50,7 @@ pnpm tauri dev
 ```text
 src/                        หน้าต่าง (React)
 src-tauri/src/              รายการโปรแกรม การโหลด ตรวจลายเซ็น และติดตั้ง
+src-tauri/src/providers/    ผู้ให้บริการ AI และบริการที่โปรแกรมอื่นเรียกใช้
 src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรมใช้ร่วมกัน: อัปเดตตัวเอง เปิดพร้อม Windows
 ```
 

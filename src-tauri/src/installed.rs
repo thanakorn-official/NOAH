@@ -97,10 +97,12 @@ pub fn uninstall(product: &str) -> Result<(), Problem> {
     Ok(())
 }
 
+/// Opens a program in the user's folder, not in its own: what it leaves running (Cast's adb server) would
+/// hold on to that folder, and uninstalling could not remove it.
 pub fn open(exe: &Path) -> io::Result<()> {
     let mut command = Command::new(exe);
-    if let Some(folder) = exe.parent() {
-        command.current_dir(folder);
+    if let Some(home) = std::env::home_dir() {
+        command.current_dir(home);
     }
     quiet(&mut command).spawn().map(drop)
 }

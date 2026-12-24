@@ -1,6 +1,6 @@
 /** What the window shows about a program, worked out from what Rust says. */
-import type { Program } from "./api";
-import type { Key } from "./i18n";
+import type { Cli, Limit, Program } from "./api";
+import type { Key, Language, T } from "./i18n";
 
 /** How a program stands on its platform: whole, as an outline, or still half in the ground. */
 export type Stance = "standing" | "outline" | "buried";
@@ -33,4 +33,26 @@ export function actions(program: Program): Action[] {
   if (program.installed) list.push("open");
   else if (program.latest) list.push(byNoah ? "install" : "link");
   return list;
+}
+
+/** What stands between a command line program and its use. "present" is one that cannot tell who is signed in. */
+export function cliState(cli: Cli, looked: boolean): "looking" | "missing" | "signedOut" | "present" | "full" | "ready" {
+  if (!cli.installed) return looked ? "missing" : "looking";
+  // A limit for some models only leaves the others.
+  if (cli.usage?.limits.some((limit) => limit.scope === null && limit.usedPercent >= 100)) return "full";
+  if (!cli.hasAccount || cli.signedIn) return "ready";
+  return cli.signedIn === false ? "signedOut" : "present";
+}
+
+export function windowText({ minutes, scope }: Limit, t: T): string {
+  const length = minutes === null ? t("usage.other")
+    : minutes % 1440 === 0 ? t("usage.days", { count: minutes / 1440 })
+    : t("usage.hours", { count: Math.round(minutes / 60) });
+  return scope ? `${scope} ${length}` : length;
+}
+
+/** The time when it is within a day, the date after that. */
+export function resetText(at: number, now: number, language: Language): string {
+  const soon = at - now < 86_400_000;
+  return new Date(at).toLocaleString(language, soon ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
 }

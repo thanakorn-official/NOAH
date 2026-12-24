@@ -1,0 +1,283 @@
+//! How much of a plan is used, as the provider's own CLI reports it. None of these spends any of it.
+
+use super::run;
+use chrono::{Datelike, Days, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
+use serde::Serialize;
+use serde_json::Value;
+use std::path::Path;
+use std::process::Stdio;
+use std::time::Duration;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+const LIMIT: Duration = Duration::from_secs(30);
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Limit {
+    /// How long the window is: 300 for five hours, 10080 for a week.
+    pub minutes: Option<u32>,
+    /// The models it counts, when it is not all of them.
+    pub scope: Option<String>,
+    pub used_percent: u8,
+    /// Milliseconds since 1970.
+    pub resets_at: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct Usage {
+    pub plan: Option<String>,
+    pub limits: Vec<Limit>,
+}
+
+fn percent(value: f64) -> u8 {
+    value.clamp(0.0, 100.0).round() as u8
+}
+
+/// `/usage` is answered by Claude Code itself, without a model.
+pub async fn claude(exe: &Path) -> Option<Usage> {
+    let args = [
+        "-p",
+        "/usage",
+        "--output-format",
+        "json",
+        "--no-session-persistence",
+    ];
+    parse_claude(
+        &run::output(exe, &args, LIMIT).await?.out,
+        Local::now().naive_local(),
+    )
+}
+
+fn parse_claude(json: &str, now: NaiveDateTime) -> Option<Usage> {
+    let answer: Value = serde_json::from_str(json.trim()).ok()?;
+    let limits: Vec<Limit> = answer["result"]
+        .as_str()?
+        .lines()
+        .filter_map(|line| {
+            let (name, rest) = line.split_once(": ")?;
+            let (minutes, name) = match name.strip_prefix("Current session") {
+                Some(name) => (300, name),
+                None => (10_080, name.strip_prefix("Current week")?),
+            };
+            let scope = name.trim().trim_matches(['(', ')']);
+            let used = rest.split_once('%')?.0.trim().parse().ok()?;
+            let resets = rest.split_once("resets ").and_then(|(_, text)| {
+                let local = claude_time(text, now)?;
+                Some(
+                    Local
+                        .from_local_datetime(&local)
+                        .earliest()?
+                        .timestamp_millis(),
+                )
+            });
+            Some(Limit {
+                minutes: Some(minutes),
+                scope: (!scope.is_empty() && scope != "all models").then(|| scope.to_string()),
+                used_percent: percent(used),
+                resets_at: resets,
+            })
+        })
+        .collect();
+    (!limits.is_empty()).then_some(Usage { plan: None, limits })
+}
+
+/// `Dec 25, 1:50am (Asia/Bangkok)` or `3pm`, in this PC's time. The year is not said: it is the next
+/// such day.
+fn claude_time(text: &str, now: NaiveDateTime) -> Option<NaiveDateTime> {
+    let text = text.split(" (").next()?.trim();
+    let (day, clock) = match text.split_once(", ") {
+        Some((day, clock)) => (Some(day), clock),
+        None => (None, text),
+    };
+    let (digits, afternoon) = match clock.strip_suffix("pm") {
+        Some(digits) => (digits, true),
+        None => (clock.strip_suffix("am")?, false),
+    };
+    let (hour, minute) = digits.split_once(':').unwrap_or((digits, "0"));
+    let hour = hour.parse::<u32>().ok()? % 12 + if afternoon { 12 } else { 0 };
+    let time = NaiveTime::from_hms_opt(hour, minute.parse().ok()?, 0)?;
+    let Some(day) = day else {
+        let today = now.date().and_time(time);
+        return if today < now {
+            today.checked_add_days(Days::new(1))
+        } else {
+            Some(today)
+        };
+    };
+    let on = |year: i32| NaiveDate::parse_from_str(&format!("{day} {year}"), "%b %d %Y").ok();
+    let this_year = on(now.year())?;
+    let date = if this_year < now.date().checked_sub_days(Days::new(30))? {
+        on(now.year() + 1)?
+    } else {
+        this_year
+    };
+    Some(date.and_time(time))
+}
+
+/// Codex tells it to programs that speak its app server's JSON lines.
+pub async fn codex(exe: &Path) -> Option<Usage> {
+    let ask = async {
+        let mut child = run::quiet(exe, &["app-server"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()?;
+        let mut input = child.stdin.take()?;
+        let version = env!("CARGO_PKG_VERSION");
+        let lines = format!(
+            "{{\"id\":1,\"method\":\"initialize\",\"params\":{{\"clientInfo\":{{\"name\":\"noah\",\"version\":\"{version}\"}}}}}}\n\
+             {{\"method\":\"initialized\"}}\n{{\"id\":2,\"method\":\"account/rateLimits/read\"}}\n"
+        );
+        input.write_all(lines.as_bytes()).await.ok()?;
+        let mut answers = BufReader::new(child.stdout.take()?).lines();
+        // `input` stays open until here: the server ends with it.
+        while let Some(line) = answers.next_line().await.ok()? {
+            let answer: Value = serde_json::from_str(&line).unwrap_or_default();
+            if answer["id"] == 2 {
+                drop(input);
+                return parse_codex(&answer["result"]["rateLimits"]);
+            }
+        }
+        None
+    };
+    tokio::time::timeout(LIMIT, ask).await.ok()?
+}
+
+fn parse_codex(limits: &Value) -> Option<Usage> {
+    let windows = ["primary", "secondary"].map(|name| &limits[name]);
+    let usage = Usage {
+        plan: limits["planType"].as_str().map(String::from),
+        limits: windows
+            .into_iter()
+            .filter_map(|window| {
+                Some(Limit {
+                    minutes: window["windowDurationMins"]
+                        .as_u64()
+                        .and_then(|n| n.try_into().ok()),
+                    scope: None,
+                    used_percent: percent(window["usedPercent"].as_f64()?),
+                    resets_at: window["resetsAt"].as_i64().map(|seconds| seconds * 1000),
+                })
+            })
+            .collect(),
+    };
+    (usage.plan.is_some() || !usage.limits.is_empty()).then_some(usage)
+}
+
+pub async fn antigravity(exe: &Path) -> Option<Usage> {
+    parse_antigravity(
+        &run::output(exe, &["usage", "--output-format", "json"], LIMIT)
+            .await?
+            .out,
+    )
+}
+
+fn parse_antigravity(json: &str) -> Option<Usage> {
+    let answer: Value = serde_json::from_str(json.trim()).ok()?;
+    let mut limits = Vec::new();
+    for group in answer["command"]["data"]["groups"].as_array()? {
+        for bucket in group["buckets"].as_array().into_iter().flatten() {
+            let Some(left) = bucket["remaining_fraction"].as_f64() else {
+                continue;
+            };
+            let resets = bucket["reset_time"].as_str();
+            let resets = resets.and_then(|time| chrono::DateTime::parse_from_rfc3339(time).ok());
+            limits.push(Limit {
+                minutes: match bucket["window"].as_str() {
+                    Some("weekly") => Some(10_080),
+                    Some("daily") => Some(1_440),
+                    Some("5h") => Some(300),
+                    _ => None,
+                },
+                scope: group["name"].as_str().map(String::from),
+                used_percent: percent((1.0 - left) * 100.0),
+                resets_at: resets.map(|time| time.timestamp_millis()),
+            });
+        }
+    }
+    (!limits.is_empty()).then_some(Usage { plan: None, limits })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn at(text: &str) -> NaiveDateTime {
+        NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").unwrap()
+    }
+
+    #[test]
+    fn claude_codes_text_is_read() {
+        let text = "You are using your subscription\n\nCurrent session: 44% used · 2h 58m of 5h · resets Dec 25, 1:50am (Asia/Bangkok)\nCurrent week (all models): 15% used · day 1 of 7 · resets Dec 31, 3am (Asia/Bangkok)\nCurrent week (Opus): 100% used\n\nLast 24h: 9% of things";
+        let usage = parse_claude(
+            &json!({ "result": text }).to_string(),
+            at("2026-12-24 23:00"),
+        )
+        .unwrap();
+        let seen: Vec<_> = usage
+            .limits
+            .iter()
+            .map(|l| {
+                (
+                    l.minutes,
+                    l.scope.as_deref(),
+                    l.used_percent,
+                    l.resets_at.is_some(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                (Some(300), None, 44, true),
+                (Some(10_080), None, 15, true),
+                (Some(10_080), Some("Opus"), 100, false)
+            ]
+        );
+        // An answer from a model, or no quota: nothing is made up.
+        assert_eq!(
+            parse_claude(r#"{"result":"Hello"}"#, at("2026-12-24 23:00")),
+            None
+        );
+        assert_eq!(parse_claude("Not signed in", at("2026-12-24 23:00")), None);
+    }
+
+    #[test]
+    fn claude_codes_times_find_their_day_and_year() {
+        let now = at("2026-12-24 23:00");
+        for (text, wanted) in [
+            ("Dec 25, 1:50am (Asia/Bangkok)", "2026-12-25 01:50"),
+            ("Jan 2, 12pm (Asia/Bangkok)", "2027-01-02 12:00"),
+            ("11:30pm", "2026-12-24 23:30"),
+            ("12am", "2026-12-25 00:00"),
+        ] {
+            assert_eq!(claude_time(text, now), Some(at(wanted)), "{text}");
+        }
+        assert_eq!(claude_time("Mon 9am", now), None);
+    }
+
+    #[test]
+    fn codex_and_antigravity_are_read() {
+        let codex = parse_codex(&json!({ "planType": "go", "secondary": null,
+            "primary": { "usedPercent": 100, "windowDurationMins": 43200, "resetsAt": 1_799_691_216 } })).unwrap();
+        assert_eq!(codex.plan.as_deref(), Some("go"));
+        assert_eq!(
+            codex.limits,
+            [Limit {
+                minutes: Some(43_200),
+                scope: None,
+                used_percent: 100,
+                resets_at: Some(1_799_691_216_000)
+            }]
+        );
+        assert_eq!(parse_codex(&Value::Null), None);
+        let agy = json!({ "command": { "data": { "groups": [{ "name": "Gemini Models", "buckets": [
+            { "window": "weekly", "remaining_fraction": 0.75, "reset_time": "2026-12-31T06:38:51Z" }] }] } } });
+        let agy = parse_antigravity(&agy.to_string()).unwrap();
+        assert_eq!(
+            (agy.limits[0].used_percent, agy.limits[0].resets_at),
+            (25, Some(1_798_699_131_000))
+        );
+    }
+}

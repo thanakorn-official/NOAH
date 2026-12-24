@@ -1,0 +1,20 @@
+[
+  { "id": "openai", "name": "OpenAI", "url": "https://api.openai.com/v1", "keyPage": "https://platform.openai.com/api-keys" },
+  { "id": "anthropic", "name": "Anthropic", "url": "https://api.anthropic.com/v1", "keyPage": "https://platform.claude.com/settings/keys" },
+  { "id": "gemini", "name": "Google Gemini", "url": "https://generativelanguage.googleapis.com/v1beta/openai", "keyPage": "https://aistudio.google.com/apikey" },
+  { "id": "openrouter", "name": "OpenRouter", "url": "https://openrouter.ai/api/v1", "keyPage": "https://openrouter.ai/settings/keys" },
+  { "id": "typhoon", "name": "Typhoon", "url": "https://api.opentyphoon.ai/v1", "keyPage": "https://playground.opentyphoon.ai/" },
+  { "id": "groq", "name": "Groq", "url": "https://api.groq.com/openai/v1", "keyPage": "https://console.groq.com/keys" },
+  { "id": "deepseek", "name": "DeepSeek", "url": "https://api.deepseek.com/v1", "keyPage": "https://platform.deepseek.com/api_keys" },
+  { "id": "xai", "name": "xAI Grok", "url": "https://api.x.ai/v1", "keyPage": "https://console.x.ai/" },
+  { "id": "mistral", "name": "Mistral", "url": "https://api.mistral.ai/v1", "keyPage": "https://console.mistral.ai/api-keys" },
+  { "id": "qwen", "name": "Alibaba Qwen", "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "keyPage": "https://modelstudio.console.alibabacloud.com/" },
+  { "id": "moonshot", "name": "Moonshot Kimi", "url": "https://api.moonshot.ai/v1", "keyPage": "https://platform.moonshot.ai/console/api-keys" },
+  { "id": "zai", "name": "Z.ai GLM", "url": "https://api.z.ai/api/paas/v4", "keyPage": "https://z.ai/manage-apikey/apikey-list" },
+  { "id": "together", "name": "Together AI", "url": "https://api.together.xyz/v1", "keyPage": "https://api.together.ai/settings/api-keys" },
+  { "id": "cerebras", "name": "Cerebras", "url": "https://api.cerebras.ai/v1", "keyPage": "https://cloud.cerebras.ai/" },
+  { "id": "huggingface", "name": "Hugging Face", "url": "https://router.huggingface.co/v1", "keyPage": "https://huggingface.co/settings/tokens" },
+  { "id": "nvidia", "name": "NVIDIA", "url": "https://integrate.api.nvidia.com/v1", "keyPage": "https://build.nvidia.com/settings/api-keys" },
+  { "id": "ollama", "name": "Ollama", "url": "http://localhost:11434/v1", "keyPage": null },
+  { "id": "lmstudio", "name": "LM Studio", "url": "http://localhost:1234/v1", "keyPage": null }
+]
