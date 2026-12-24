@@ -1,0 +1,12 @@
+# Every program has a repository of its own.
+/Extensions/
+/Toolkits/
+
+node_modules/
+dist/
+target/
+/src-tauri/gen/
+*.log
+*.key
+*.key.pub
+.env*

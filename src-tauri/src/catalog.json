@@ -1,0 +1,52 @@
+[
+  {
+    "id": "workspace", "section": "extensions", "name": "AI Workspace",
+    "summary": {
+      "th": "สั่งงานครั้งเดียว ให้ทีม AI แบ่งงานและแก้โปรเจกต์ให้ พร้อมดูทุกขั้นแบบสด",
+      "en": "Give one request. A team of AI agents splits it up and edits your project while you watch each step."
+    },
+    "repo": null, "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
+  },
+  {
+    "id": "chat", "section": "extensions", "name": "Chat",
+    "summary": {
+      "th": "ถาม AI เจ้าไหนก็ได้ในหน้าต่างเดียว แยกออกมาจาก AI Workspace",
+      "en": "Ask any of your AI services from one window, on its own outside AI Workspace."
+    },
+    "repo": null, "kind": { "type": "windows", "product": "NOAH Chat", "exe": "noah-chat.exe" }
+  },
+  {
+    "id": "deck", "section": "extensions", "name": "Deck",
+    "summary": {
+      "th": "เปลี่ยนมือถือให้เป็นแผงปุ่มสั่งงานคอม",
+      "en": "Turns your phone into a button panel for this PC."
+    },
+    "repo": null, "kind": { "type": "windows", "product": "NOAH Deck", "exe": "noah-deck.exe" }
+  },
+  {
+    "id": "keeptang", "section": "extensions", "name": "KeepTang",
+    "summary": {
+      "th": "เปลี่ยนสลิปโอนเงินเป็นบัญชีรายรับรายจ่าย สำหรับมือถือ Android 7.0 ขึ้นไป",
+      "en": "Turns bank slips into a record of your money. For phones with Android 7.0 or later."
+    },
+    "repo": "thanakorn-official/KeepTang", "kind": { "type": "android" }
+  },
+  {
+    "id": "microphone", "section": "toolkits", "name": "Microphone",
+    "summary": {
+      "th": "เปิดปิดไมค์ด้วยปุ่มลัดเดียวจากทุกหน้าจอ แม้กำลังเล่นเกมเต็มจอ",
+      "en": "Mutes and unmutes your microphone with one hotkey from any screen, full-screen games included."
+    },
+    "repo": "thanakorn-official/Microphone",
+    "kind": { "type": "windows", "product": "NOAH Microphone", "exe": "noah-microphone.exe" }
+  },
+  {
+    "id": "cast", "section": "toolkits", "name": "Cast",
+    "summary": {
+      "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอมผ่านสาย USB ทั้งแบบแสดงซ้ำและจอเสริม",
+      "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
+    },
+    "repo": "thanakorn-official/Cast",
+    "kind": { "type": "windows", "product": "CastNoah", "exe": "castnoah.exe" }
+  }
+]

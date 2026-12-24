@@ -1,0 +1,19 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  noah:
+    uses: ./.github/workflows/release-app.yml
+    secrets: inherit
