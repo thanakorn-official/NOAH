@@ -61,7 +61,6 @@ dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; us
 .notes h4 { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .notes p, .notes ul { margin-top: 6px; font-size: 14px; color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
 .notes ul { list-style: disc; padding-left: 18px; display: grid; gap: 3px; }
-.qr svg { display: block; width: 184px; background: #fff; fill: #1b191d; border-radius: 12px; }
 .qr figcaption { margin-top: 8px; font-size: 14px; }
 
 /* Providers */

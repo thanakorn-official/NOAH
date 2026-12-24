@@ -4,7 +4,7 @@ import "./gallery.css";
 import { Download, Mic, RefreshCw, Settings, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Actions, Ask, Button, Choice, Field, Hint, IconButton, Keys, Meters, Panel, Problem, Stone, Switch } from "../src";
+import { Actions, Ask, Button, Choice, Field, Hint, IconButton, Keys, Meters, Panel, Problem, QrCode, Stone, Switch } from "../src";
 
 type Theme = "auto" | "light" | "dark";
 const COLOURS = ["sky", "panel", "field", "hover", "line", "ink", "ink-2", "stone-light", "stone-dark", "slab", "accent", "danger", "danger-soft", "live", "cut"];
@@ -47,6 +47,7 @@ function Gallery() {
         </div>
       </Part>
       <Part name="Keys"><Keys keys={["Alt", "Shift", "V"]} /></Part>
+      <Part name="QrCode"><QrCode size={21} dots={Array.from({ length: 441 }, (_, i) => (i * i) % 7 < 3)} label="ตัวอย่าง" /></Part>
       <Part name="Panel"><Panel><p>พื้นที่วางการตั้งค่า</p></Panel></Part>
       <Part name="Colours"><ul className="colours">{COLOURS.map((name) => <li key={name}><span style={{ background: `var(--${name})` }} />{name}</li>)}</ul></Part>
     </main>

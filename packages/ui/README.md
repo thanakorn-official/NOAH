@@ -8,7 +8,7 @@
 
 ```jsonc
 // package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
-"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.1.0/noah-ui-0.1.0.tgz"
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.2.0/noah-ui-0.2.0.tgz"
 ```
 
 ```tsx
@@ -26,12 +26,13 @@ import { Button, Switch } from "@noah/ui";
 | `Meters` | ใช้ไปแล้วกี่เปอร์เซ็นต์ เกิน 90% เป็นสีแดง |
 | `Stone` | โปรแกรมหรือผู้ให้บริการหนึ่งตัว |
 | `Keys` | ปุ่มลัด |
+| `QrCode` | ลิงก์ให้มือถือสแกน |
 
 ข้อความทั้งหมดส่งเข้ามาจากโปรแกรม คอมโพเนนต์ไม่มีข้อความของตัวเอง จึงใช้ได้ทุกภาษา
 
 ## โปรแกรมที่ไม่ใช่ React
 
-ใช้ค่าจาก [tokens.css](tokens.css): หน้าเว็บธรรมดาคัดลอกตัวแปรไปได้เลย (Deck) ส่วน Rust ใช้ค่าเดียวกันใน `theme.rs` (Cast)
+ใช้ค่าจาก [tokens.css](tokens.css): หน้าเว็บธรรมดาคัดลอกตัวแปรไปได้เลย ส่วน Rust ใช้ค่าเดียวกันใน `theme.rs` (Cast)
 
 หลักที่ทำให้ดูเป็นชุดเดียวกัน:
 

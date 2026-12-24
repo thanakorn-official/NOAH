@@ -31,3 +31,12 @@ export function Meters({ items }: { items: readonly MeterItem[] }) {
     </ul>
   );
 }
+
+/** A QR code from its dots, row by row, true for dark. */
+export function QrCode({ size, dots, label }: { size: number; dots: readonly boolean[]; label: string }) {
+  const path = dots.map((dark, i) => (dark ? `M${i % size} ${Math.floor(i / size)}h1v1h-1z` : "")).join("");
+  // The quiet border a camera needs is part of the picture.
+  return (
+    <svg className="ui-qr" viewBox={`-3 -3 ${size + 6} ${size + 6}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={path} /></svg>
+  );
+}

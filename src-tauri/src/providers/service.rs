@@ -2,8 +2,9 @@
 //! `service.json`, use the user's providers through it, and never see a key.
 
 use super::{Providers, api};
+use crate::{Problem, hub};
 use axum::body::{Body, Bytes};
-use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::extract::{DefaultBodyLimit, Path as At, Request, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -89,6 +90,21 @@ async fn chat(providers: &Providers, body: &[u8]) -> Response {
         .into_response()
 }
 
+/// Opens an installed program, as a click in NOAH does.
+async fn open(At(id): At<String>) -> Response {
+    let opened = tauri::async_runtime::spawn_blocking(move || hub::open(&id)).await;
+    match opened.unwrap_or(Err(Problem::OpenFailed)) {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(Problem::NotInstalled) => {
+            refuse(StatusCode::NOT_FOUND, "this program is not installed")
+        }
+        Err(_) => refuse(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "this program did not open",
+        ),
+    }
+}
+
 fn new_pass() -> Result<Arc<str>, getrandom::Error> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes)?;
@@ -131,6 +147,11 @@ pub fn start(app: &AppHandle, data: &Path) {
                     chat(&app.state::<Providers>(), &body).await
                 }),
             )
+            .route(
+                "/v1/programs",
+                get(|| async { Json(json!({ "programs": hub::openable() })) }),
+            )
+            .route("/v1/programs/{id}/open", post(open))
             .layer(DefaultBodyLimit::max(LARGEST))
             .layer(middleware::from_fn_with_state(pass.clone(), with_pass))
             .with_state(app);
@@ -184,6 +205,19 @@ mod tests {
             assert_eq!(chat(&providers, body.as_bytes()).await.status(), status);
         }
         assert_eq!(models(&providers)["data"][0]["id"], format!("{id}/small"));
+    }
+
+    #[tokio::test]
+    async fn only_programs_of_the_catalog_are_opened() {
+        let url = serve(Router::new().route("/v1/programs/{id}/open", post(open))).await;
+        let http = reqwest::Client::new();
+        for id in ["nothing", "keeptang", "..%5C..%5Ccalc.exe"] {
+            let answer = http
+                .post(format!("{url}/v1/programs/{id}/open"))
+                .send()
+                .await;
+            assert_eq!(answer.unwrap().status(), 404, "{id}");
+        }
     }
 
     #[tokio::test]

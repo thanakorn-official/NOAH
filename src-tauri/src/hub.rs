@@ -376,6 +376,25 @@ fn exe(program: &Program, installed: Option<&Installed>) -> Option<PathBuf> {
     }
 }
 
+/// A program that another program can ask NOAH to open.
+#[derive(Serialize)]
+pub struct Openable {
+    id: &'static str,
+    name: &'static str,
+}
+
+/// The installed programs.
+pub fn openable() -> Vec<Openable> {
+    catalog::programs()
+        .iter()
+        .filter(|program| installed(program).is_some())
+        .map(|program| Openable {
+            id: &program.id,
+            name: &program.name,
+        })
+        .collect()
+}
+
 pub fn open(id: &str) -> Result<(), Problem> {
     let (program, product) = windows_program(id)?;
     let here = installed::find(product).ok_or(Problem::NotInstalled)?;

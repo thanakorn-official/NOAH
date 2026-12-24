@@ -1,4 +1,4 @@
-import { Actions, Ask, Button, Hint, Problem, Switch, type Icon } from "@noah/ui";
+import { Actions, Ask, Button, Hint, Problem, QrCode, Switch, type Icon } from "@noah/ui";
 import { Download, ExternalLink, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Program, type Qr } from "./api";
@@ -8,17 +8,15 @@ import { blocks } from "./notes";
 
 const ICON: Record<Action, Icon> = { open: Play, install: Download, update: Download, link: ExternalLink };
 
-function QrCode({ id, label }: { id: string; label: string }) {
+function Link({ id, label }: { id: string; label: string }) {
   const [code, setCode] = useState<Qr | null>(null);
   useEffect(() => {
     api.qr(id).then(setCode, () => setCode(null));
   }, [id]);
   if (!code) return null;
-  const path = code.dots.map((dark, i) => (dark ? `M${i % code.size} ${Math.floor(i / code.size)}h1v1h-1z` : "")).join("");
-  // The quiet border a camera needs is part of the picture.
   return (
     <figure className="qr">
-      <svg viewBox={`-3 -3 ${code.size + 6} ${code.size + 6}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={path} /></svg>
+      <QrCode {...code} label={label} />
       <figcaption>{label}</figcaption>
     </figure>
   );
@@ -49,7 +47,7 @@ export function ProgramPanel({ program, state, problem, language, t, run }: {
       <h2>{program.name}</h2>
       <p className="summary">{program.summary[language]}</p>
       {problem && <Problem>{problem}</Problem>}
-      {program.android && latest && <QrCode id={id} label={t("scan")} />}
+      {program.android && latest && <Link id={id} label={t("scan")} />}
       <Actions fill>
         {program.work && <p className="working" role="status">{state}</p>}
         {actions(program).map((action, index) => (

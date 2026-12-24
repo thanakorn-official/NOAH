@@ -18,10 +18,10 @@
   {
     "id": "deck", "section": "extensions", "name": "Deck",
     "summary": {
-      "th": "เปลี่ยนมือถือให้เป็นแผงปุ่มสั่งงานคอม",
-      "en": "Turns your phone into a button panel for this PC."
+      "th": "เปลี่ยนมือถือและแท็บเล็ตให้เป็นแผงปุ่มสั่งงานคอม ใช้ได้หลายเครื่องพร้อมกัน",
+      "en": "Turns phones and tablets into button panels for this PC, several at a time."
     },
-    "repo": null, "kind": { "type": "windows", "product": "NOAH Deck", "exe": "noah-deck.exe" }
+    "repo": "thanakorn-official/Deck", "kind": { "type": "windows", "product": "NOAH Deck", "exe": "noah-deck.exe" }
   },
   {
     "id": "keeptang", "section": "extensions", "name": "KeepTang",
