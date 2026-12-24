@@ -10,12 +10,12 @@
 | หมวด | โปรแกรม | สถานะ |
 |---|---|---|
 | Extensions | AI Workspace | กำลังทำ |
-| Extensions | Chat | กำลังทำ |
-| Extensions | Deck | กำลังทำ |
+| Extensions | [Chat](https://github.com/thanakorn-official/Chat) | Windows |
+| Extensions | [Deck](https://github.com/thanakorn-official/Deck) | Windows |
 | Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | โหลดลงมือถือ Android ผ่าน QR |
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
-| Toolkits | KillTerminal | กำลังทำ |
+| Toolkits | [KillTerminal](https://github.com/thanakorn-official/KillTerminal) | Windows |
 
 แต่ละโปรแกรมมี repo เวอร์ชัน และตัวติดตั้งของตัวเอง repo นี้มีเฉพาะตัว NOAH
 

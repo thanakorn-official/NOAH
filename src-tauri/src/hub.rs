@@ -187,10 +187,7 @@ impl Hub {
             let repo = program.repo.as_deref()?;
             Some(async move {
                 let answer = match program.kind {
-                    Kind::Windows { .. } => match self.releases.windows(repo).await {
-                        Err(Problem::NotReleased) => self.releases.page(repo).await,
-                        answer => answer,
-                    },
+                    Kind::Windows { .. } => self.releases.desktop(repo).await,
                     Kind::Android => self.releases.android(repo).await,
                 };
                 (program, answer)

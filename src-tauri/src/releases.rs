@@ -119,9 +119,19 @@ impl Releases {
         })
     }
 
+    /// What a Windows program has out: for NOAH to install, else only its page.
+    pub async fn desktop(&self, repo: &str) -> Result<Release, Problem> {
+        match self.windows(repo).await {
+            // GitHub just answered, so this is no lost connection: without an account it only tells so
+            // much an hour about pages, and nothing at all about a private repository.
+            Err(Problem::NotReleased) => self.page(repo).await.map_err(|_| Problem::NotReleased),
+            answer => answer,
+        }
+    }
+
     /// The release page of a program that does not publish for NOAH yet. NOAH shows its version and
     /// opens the page; it never runs a file from there.
-    pub async fn page(&self, repo: &str) -> Result<Release, Problem> {
+    async fn page(&self, repo: &str) -> Result<Release, Problem> {
         let release = self.github(repo).await?;
         Ok(Release {
             version: release.tag_name.trim_start_matches('v').into(),
@@ -318,6 +328,26 @@ mod tests {
         assert_eq!(releases.windows("o/down").await, Err(Problem::Offline));
         let nobody = Releases::new("http://127.0.0.1:1", "http://127.0.0.1:1").unwrap();
         assert_eq!(nobody.windows("o/r").await, Err(Problem::Offline));
+    }
+
+    #[tokio::test]
+    async fn a_page_github_will_not_tell_about_is_no_lost_connection() {
+        let site = server(|_| {
+            vec![
+                ("/repos/o/private/releases/latest".into(), 403, Vec::new()),
+                (
+                    "/repos/o/page/releases/latest".into(),
+                    200,
+                    br#"{"tag_name":"v1.2.0","body":"n","assets":[]}"#.to_vec(),
+                ),
+            ]
+        });
+        let releases = releases(&site);
+        let answer = releases.desktop("o/private").await;
+        assert_eq!(answer, Err(Problem::NotReleased));
+        assert!(releases.desktop("o/page").await.unwrap().manual);
+        let nobody = Releases::new("http://127.0.0.1:1", "http://127.0.0.1:1").unwrap();
+        assert_eq!(nobody.desktop("o/r").await, Err(Problem::Offline));
     }
 
     #[tokio::test]
