@@ -2,6 +2,11 @@
 
 ศูนย์กลางโปรแกรมบน Windows: โหลดทีละตัว เปิดใช้ และอัปเดตให้เอง
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
+  <img src="docs/home-light.png" alt="หน้าแรกของ NOAH: โปรแกรมแต่ละตัวเป็นหินที่ตั้งบนแท่น Extensions และ Toolkits" width="860">
+</picture>
+
 | หมวด | โปรแกรม | สถานะ |
 |---|---|---|
 | Extensions | AI Workspace | กำลังทำ |
@@ -10,6 +15,7 @@
 | Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | โหลดลงมือถือ Android ผ่าน QR |
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
+| Toolkits | KillTerminal | กำลังทำ |
 
 แต่ละโปรแกรมมี repo เวอร์ชัน และตัวติดตั้งของตัวเอง repo นี้มีเฉพาะตัว NOAH
 
@@ -28,6 +34,11 @@
 ## ผู้ให้บริการ AI
 
 กดตั้งค่าใน NOAH เพื่อเชื่อม AI ครั้งเดียว แล้วโปรแกรมอื่นขอใช้ผ่าน NOAH
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/providers-dark.png">
+  <img src="docs/providers-light.png" alt="หน้าผู้ให้บริการ AI: CLI ที่มีในเครื่อง โควตาที่ใช้ไป และปุ่มติดตั้ง" width="860">
+</picture>
 
 - **CLI**: ตรวจว่ามีในเครื่องและลงชื่อเข้าใช้หรือยัง ติดตั้งให้ได้ รองรับ Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Antigravity CLI, OpenCode, Qwen Code และ Ollama
 - **แชตผ่าน CLI**: Claude Code, Codex และ Antigravity CLI ใช้บัญชีที่ลงชื่อเข้าใช้ไว้ ไม่ต้องมีคีย์
@@ -55,5 +66,7 @@ src-tauri/src/providers/    ผู้ให้บริการ AI และบ
 packages/ui                 หน้าตาที่ทุกโปรแกรมใช้ร่วมกัน: สี ตัวอักษร คอมโพเนนต์ (ดูด้วย pnpm gallery)
 src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรมใช้ร่วมกัน: อัปเดตตัวเอง เปิดพร้อม Windows
 ```
+
+โลโก้ของผู้ให้บริการ AI มาจาก [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) ยกเว้น Typhoon ที่มาจากเว็บของ Typhoon เอง เครื่องหมายการค้าเป็นของเจ้าของแต่ละราย
 
 วิธีปล่อยเวอร์ชันและเพิ่มโปรแกรมใหม่อยู่ใน [docs/RELEASING.md](docs/RELEASING.md)
