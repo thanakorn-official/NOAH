@@ -1,5 +1,5 @@
 /** The AI providers all programs share: command line programs with an account, and APIs with a key. */
-import { Actions, Button, Field, Hint, Meters, Panel, Problem as Wrong, Stone, type StoneState } from "@noah/ui";
+import { Actions, Button, Field, Hint, Logo, Meters, Panel, Problem as Wrong } from "@noah/ui";
 import { Download, ExternalLink, LogIn, RefreshCw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, onProviders, type Api, type Cli, type Problem, type Providers } from "./api";
@@ -8,10 +8,6 @@ import { cliState, resetText, windowText } from "./model";
 
 const NOTES: Partial<Record<string, Key>> = { gemini: "cli.gemini", qwen: "cli.qwen", ollama: "cli.ollama" };
 const OWN = "own";
-
-const STONES: Record<ReturnType<typeof cliState>, StoneState> = {
-  looking: "outline", missing: "outline", signedOut: "half", present: "half", full: "half", ready: "whole",
-};
 
 function CliRow({ cli, looked, busy, language, t, run }: {
   cli: Cli; looked: boolean; busy: boolean; language: Language; t: T; run: (work: Promise<void>) => void;
@@ -22,7 +18,7 @@ function CliRow({ cli, looked, busy, language, t, run }: {
   const details = [cli.version, plan && plan.charAt(0).toUpperCase() + plan.slice(1)].filter(Boolean).join(", ");
   return (
     <li className="provider">
-      <Stone small state={STONES[state]} />
+      <span className="provider-logo" data-off={state === "missing" || state === "looking" ? "" : undefined}><Logo of={cli.id} name={cli.name} size={26} /></span>
       <div className="provider-text">
         <h3>{cli.name} <span>{cli.maker}</span></h3>
         <p role="status">{cli.work ? t(`cli.${cli.work}`) : t(`cli.${state}`)}{!cli.work && details && <span className="details">{details}</span>}</p>
@@ -55,7 +51,7 @@ function ApiRow({ item, first, language, t, run }: { item: Api; first: boolean; 
   };
   return (
     <li className="provider">
-      <Stone small state={item.problem || !item.model ? "half" : "whole"} />
+      <span className="provider-logo"><Logo of={item.id} name={item.name} size={26} /></span>
       <div className="provider-text">
         <h3>{item.name} {first && <span>{t("api.first")}</span>}</h3>
         <p className="details address">{item.url}</p>
@@ -96,7 +92,7 @@ function AddApi({ providers, language, t, onDone }: { providers: Providers; lang
       <h3>{t("api.add")}</h3>
       <div className="presets">
         {[...providers.presets, { id: OWN, name: t("api.own") }].map((item) => (
-          <Button key={item.id} aria-pressed={chosen === item.id} onClick={() => { setChosen(chosen === item.id ? null : item.id); setProblem(null); }}>{item.name}</Button>
+          <Button key={item.id} aria-pressed={chosen === item.id} onClick={() => { setChosen(chosen === item.id ? null : item.id); setProblem(null); }}>{item.id !== OWN && <Logo of={item.id} name={item.name} size={18} />}{item.name}</Button>
         ))}
       </div>
       {chosen && (

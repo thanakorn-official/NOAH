@@ -1,6 +1,6 @@
 /** The window: programs standing on their two platforms, and a panel about the chosen one or the settings. */
 import { Button, IconButton, Panel, Stone } from "@noah/ui";
-import { Bot, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
+import { Bot, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, Power, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
 import moai from "./assets/moai.png";
@@ -11,7 +11,7 @@ import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
 
 const ICONS: Record<string, LucideIcon> = {
-  workspace: Bot, chat: MessageCircle, deck: LayoutGrid, keeptang: Wallet, microphone: Mic, cast: MonitorSmartphone,
+  workspace: Bot, chat: MessageCircle, deck: LayoutGrid, keeptang: Wallet, microphone: Mic, cast: MonitorSmartphone, killterminal: Power,
 };
 
 const SETTINGS = "settings";

@@ -8,7 +8,7 @@
 
 ```jsonc
 // package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
-"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.3.0/noah-ui-0.3.0.tgz"
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.3.1/noah-ui-0.3.1.tgz"
 ```
 
 ```tsx

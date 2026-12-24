@@ -5,7 +5,7 @@
       "th": "สั่งงานครั้งเดียว ให้ทีม AI แบ่งงานและแก้โปรเจกต์ให้ พร้อมดูทุกขั้นแบบสด",
       "en": "Give one request. A team of AI agents splits it up and edits your project while you watch each step."
     },
-    "repo": null, "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
+    "repo": "thanakorn-official/Workspace", "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
   },
   {
     "id": "chat", "section": "extensions", "name": "Chat",
@@ -48,5 +48,14 @@
     },
     "repo": "thanakorn-official/Cast",
     "kind": { "type": "windows", "product": "CastNoah", "exe": "castnoah.exe" }
+  },
+  {
+    "id": "killterminal", "section": "toolkits", "name": "KillTerminal",
+    "summary": {
+      "th": "ดูว่าโปรแกรมไหนเปิดพอร์ตค้างไว้ แล้วปิดได้ในสองคลิก",
+      "en": "Shows which programs left a port open, and closes them in two clicks."
+    },
+    "repo": "thanakorn-official/KillTerminal",
+    "kind": { "type": "windows", "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe" }
   }
 ]
