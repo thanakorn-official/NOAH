@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LOGOS } from "./logos";
 
 export type StoneState = "whole" | "half" | "outline" | "buried";
 
@@ -39,4 +40,13 @@ export function QrCode({ size, dots, label }: { size: number; dots: readonly boo
   return (
     <svg className="ui-qr" viewBox={`-3 -3 ${size + 6} ${size + 6}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={path} /></svg>
   );
+}
+
+/** The logo of an AI provider, by the id NOAH gives it. One it does not know, such as the user's own
+ *  server, gets the first letter of its name. */
+export function Logo({ of, name, size = 20 }: { of: string; name?: string | undefined; size?: number }) {
+  const logo = Object.hasOwn(LOGOS, of) ? LOGOS[of] : undefined;
+  if (!logo) return <span className="ui-logo" data-letter="" style={{ width: size, height: size, fontSize: size * 0.58 }} aria-hidden="true">{(name ?? of).trim().charAt(0).toUpperCase()}</span>;
+  // The drawings are part of this package; nothing from outside ever gets here.
+  return <svg className="ui-logo" width={size} height={size} viewBox={logo.box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo.body }} />;
 }

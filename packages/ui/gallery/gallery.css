@@ -5,3 +5,5 @@ section > h2 { font-size: 15px; font-weight: 600; }
 .colours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13.5px; }
 .colours li { display: flex; align-items: center; gap: 8px; }
 .colours span { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); }
+.logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 8px; }
+.logos li { display: grid; justify-items: center; gap: 6px; font-size: 12.5px; }

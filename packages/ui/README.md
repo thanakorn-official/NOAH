@@ -8,7 +8,7 @@
 
 ```jsonc
 // package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
-"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.2.0/noah-ui-0.2.0.tgz"
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.3.0/noah-ui-0.3.0.tgz"
 ```
 
 ```tsx
@@ -25,6 +25,7 @@ import { Button, Switch } from "@noah/ui";
 | `Panel` | พื้นที่วางการตั้งค่า |
 | `Meters` | ใช้ไปแล้วกี่เปอร์เซ็นต์ เกิน 90% เป็นสีแดง |
 | `Stone` | โปรแกรมหรือผู้ให้บริการหนึ่งตัว |
+| `Logo` | โลโก้ของผู้ให้บริการ AI ตาม id ใน NOAH เจ้าที่ไม่รู้จักได้ตัวอักษรแรกของชื่อ |
 | `Keys` | ปุ่มลัด |
 | `QrCode` | ลิงก์ให้มือถือสแกน |
 

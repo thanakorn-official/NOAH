@@ -10,3 +10,5 @@ target/
 *.key
 *.key.pub
 .env*
+# One build folder for all programs, on this computer only.
+/.cargo/
