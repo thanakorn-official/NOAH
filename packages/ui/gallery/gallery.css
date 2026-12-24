@@ -1,0 +1,7 @@
+main { padding: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 32px 36px; }
+section { display: grid; gap: 10px; align-content: start; }
+section > h2 { font-size: 15px; font-weight: 600; }
+.stones { overflow: hidden; display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
+.colours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13.5px; }
+.colours li { display: flex; align-items: center; gap: 8px; }
+.colours span { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); }

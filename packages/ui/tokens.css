@@ -1,0 +1,31 @@
+/* Stone and ground. The greys carry the faint violet of the moai in NOAH's logo; blue is kept for the one
+   thing to do next, and red and green only say something about a state. Light and dark come from one
+   definition through light-dark(); data-theme on the root overrides what Windows says.
+   Programs that are not web pages copy these values: see README.md. */
+:root {
+  color-scheme: light dark;
+  --sky: light-dark(#eceaec, #28262a);
+  --panel: light-dark(#f8f7f8, #302e32);
+  --field: light-dark(#ffffff, #3a373d);
+  --hover: light-dark(#e2dfe3, #434047);
+  --line: light-dark(#d5d1d6, #454148);
+  --ink: light-dark(#252327, #f0eef0);
+  --ink-2: light-dark(#5d5960, #b9b4bb);
+  --stone-light: light-dark(#b9b2b7, #9d969c);
+  --stone-dark: light-dark(#938c94, #79727a);
+  --slab: light-dark(#4a464c, #131214);
+  --accent: light-dark(#2b57d6, #9db3ff);
+  --accent-ink: light-dark(#ffffff, #17171c);
+  --danger: light-dark(#a92a20, #ff9c93);
+  --danger-soft: light-dark(#f8e4e2, #4a2b2b);
+  /* A switch that is live or cut off, as on the microphone's key. White text goes on both. */
+  --live: #2f8f5b;
+  --live-side: #1d6540;
+  --cut: #c0402f;
+  --cut-side: #862a1e;
+  --font: "Anuphan Variable", "Anuphan", "Leelawadee UI", "Segoe UI", sans-serif;
+  --round: 9px;
+  --round-panel: 20px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

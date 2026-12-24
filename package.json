@@ -9,11 +9,12 @@
     "dev": "tauri dev",
     "tauri": "tauri",
     "vite": "vite",
+    "gallery": "vite packages/ui/gallery --port 1429",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/anuphan": "^5.3.1",
+    "@noah/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",

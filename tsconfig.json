@@ -18,5 +18,5 @@
     "noUnusedParameters": true,
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "packages/ui/src", "packages/ui/gallery", "vite.config.ts"]
 }

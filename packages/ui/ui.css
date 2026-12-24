@@ -1,0 +1,131 @@
+/* Everything a NOAH window needs: the colours, the base of a page, and the components in src/. */
+@import "@fontsource-variable/anuphan";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+:root { font: 400 15px/1.55 var(--font); color: var(--ink); background: var(--sky); }
+body, h1, h2, h3, h4, p, ul, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+body { user-select: none; scrollbar-width: thin; scrollbar-color: var(--stone-dark) transparent; }
+ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Button */
+.ui-button {
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  min-height: 36px;
+  padding: 5px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.ui-button:hover:not(:disabled) { background: var(--hover); }
+.ui-button:disabled { opacity: 0.6; cursor: default; }
+.ui-button > svg { flex: none; }
+.ui-button[data-square] { width: 36px; padding: 0; }
+.ui-button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.ui-button[data-kind="primary"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ui-button[data-kind="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+.ui-button[data-kind="danger"] { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+.ui-button[data-kind="danger"]:hover:not(:disabled) { background: color-mix(in oklab, var(--danger) 86%, var(--ink)); }
+/* Its text lines up with the text above it. */
+.ui-button[data-kind="quiet"] { background: none; border-color: transparent; color: var(--ink-2); margin-left: -13px; justify-self: start; }
+.ui-button[data-kind="quiet"]:hover:not(:disabled) { background: var(--hover); }
+[data-turning] { animation: ui-turn 0.9s linear infinite; }
+@keyframes ui-turn { to { transform: rotate(1turn); } }
+
+/* Actions: buttons side by side, wide enough to hit */
+.ui-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-actions:empty { display: none; }
+.ui-actions > .ui-button { min-height: 40px; }
+.ui-actions[data-fill] > .ui-button { flex: 1 1 auto; }
+
+/* Words */
+.ui-hint { font-size: 13.5px; color: var(--ink-2); text-wrap: pretty; }
+.ui-problem { background: var(--danger-soft); color: var(--danger); border-radius: var(--round); padding: 9px 12px; font-size: 14px; }
+
+/* Panel: the ground the settings lie on, against one edge of the window or on its own */
+.ui-panel { background: var(--panel); padding: 24px; display: grid; align-content: start; gap: 16px; }
+.ui-panel[data-edge="side"] { overflow-y: auto; border-top-left-radius: var(--round-panel); scrollbar-width: thin; scrollbar-color: var(--stone-dark) transparent; }
+.ui-panel[data-edge="bottom"] { border-radius: var(--round-panel) var(--round-panel) 0 0; padding: 20px 22px 18px; }
+.ui-panel[data-edge="none"] { border-radius: 14px; padding: 16px; gap: 8px; }
+
+/* Ask: a question or something to settle, with its buttons */
+.ui-ask { background: var(--sky); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.ui-ask[data-danger] { background: var(--danger-soft); }
+.ui-ask h2 { font-size: 15px; font-weight: 600; margin-bottom: -6px; }
+.ui-ask p { font-size: 14px; }
+
+/* Switch */
+.ui-switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; }
+.ui-switch label { cursor: pointer; }
+.ui-switch .ui-hint { grid-column: 1; }
+.ui-switch input { appearance: none; margin: 0; width: 42px; height: 24px; border-radius: 99px; background: var(--stone-dark); cursor: pointer; transition: background 140ms; }
+.ui-switch input::before { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: #fff; transition: transform 140ms; }
+.ui-switch input:checked { background: var(--accent); }
+.ui-switch input:checked::before { transform: translateX(18px); background: var(--accent-ink); }
+
+/* Choice: one of a few */
+.ui-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-choice legend { margin-bottom: 6px; }
+.ui-choice label { position: relative; flex: 1 1 auto; }
+.ui-choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ui-choice span { display: block; text-align: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--round); background: var(--field); }
+.ui-choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.ui-choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Field */
+.ui-field { display: grid; gap: 4px; width: 100%; }
+.ui-field label { font-size: 14px; font-weight: 500; }
+.ui-field input { width: 100%; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); min-height: 38px; padding: 5px 11px; user-select: text; }
+.ui-field input::placeholder { color: var(--ink-2); opacity: 1; }
+
+/* Meters: how full each of several things is, lined up */
+.ui-meters { width: 100%; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; gap: 4px 12px; align-items: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ui-meters li { display: contents; }
+.ui-meters li > :first-child { grid-column: 1; }
+.ui-meters b { font-weight: 600; text-align: right; }
+.ui-meters small { grid-column: 4; font-size: inherit; color: var(--ink-2); }
+.ui-track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.ui-track > span { display: block; height: 100%; background: var(--stone-dark); }
+[data-full] > .ui-track > span { background: var(--danger); }
+[data-full] > b { color: var(--danger); }
+
+/* Stone: a program or a provider. Whole when it is there, an outline when it is not, half filled when
+   something is missing, and still half in the ground when it is being made. */
+.ui-stone {
+  --stone: linear-gradient(107deg, var(--stone-dark) 0 37%, var(--stone-light) 37.4%);
+  position: relative;
+  overflow: hidden;
+  width: 78px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border-radius: 34px 34px 7px 7px;
+  color: #232125;
+  background: var(--stone);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ui-stone > svg { position: relative; }
+.ui-stone[data-state="outline"], .ui-stone[data-state="half"] { color: var(--ink-2); background: none; border: 2px solid var(--stone-dark); }
+.ui-stone[data-state="half"] { background: linear-gradient(to top, var(--stone-dark) 50%, transparent 50%); }
+.ui-stone[data-state="buried"] { transform: translateY(42px); opacity: 0.62; place-items: start center; padding-top: 18px; }
+.ui-stone[data-busy] { color: var(--ink); }
+.ui-stone > .ui-fill { position: absolute; inset: auto 0 0; background: var(--stone); transition: height 160ms linear; }
+.ui-stone[data-small] { width: 24px; height: 32px; border-radius: 11px 11px 3px 3px; }
+
+/* Keys on the keyboard */
+.ui-keys { display: inline-flex; align-items: center; gap: 5px; }
+.ui-keys kbd { font: inherit; font-size: 14px; font-weight: 600; min-width: 30px; text-align: center; padding: 2px 9px; background: var(--field); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  [data-turning] { animation: none; }
+}

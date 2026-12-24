@@ -1,27 +1,13 @@
+import { Choice, Problem, Switch } from "@noah/ui";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings } from "./api";
 import { problemText, type Key, type T } from "./i18n";
-import { Switch } from "./Switch";
 
 function selfText(self: SelfUpdate, t: T): string {
   if (self.step === "failed") return t(`self.${self.reason}`);
   if (self.step === "downloading") return t("self.downloading", { version: self.version, percent: self.percent });
   if (self.step === "available" || self.step === "ready") return t(`self.${self.step}`, { version: self.version });
   return t(`self.${self.step}`);
-}
-
-function Choice<V extends string>({ label, value, options, onPick }: { label: string; value: V; options: Array<[V, string]>; onPick: (value: V) => void }) {
-  return (
-    <fieldset className="choice">
-      <legend>{label}</legend>
-      {options.map(([option, text]) => (
-        <label key={option}>
-          <input type="radio" name={label} checked={value === option} onChange={() => onPick(option)} />
-          <span>{text}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
 }
 
 export function SettingsPanel({ overview, self, t, onChanged }: { overview: Overview; self: SelfUpdate; t: T; onChanged: () => void }) {
@@ -36,7 +22,7 @@ export function SettingsPanel({ overview, self, t, onChanged }: { overview: Over
   return (
     <>
       <h2>{t("settings")}</h2>
-      {failed && <p className="problem" role="alert">{problemText(settings.language, "disk")}</p>}
+      {failed && <Problem>{problemText(settings.language, "disk")}</Problem>}
       <Choice label={t("language")} value={settings.language} options={[["th", "ไทย"], ["en", "English"]]} onPick={(language) => change({ language })} />
       <Choice label={t("theme")} value={settings.theme} options={themes} onPick={(theme) => change({ theme })} />
       <Switch label={t("startWithWindows")} hint={t("startHint")} on={overview.startWithWindows} onChange={(on) => keep(api.setStartWithWindows(on))} />

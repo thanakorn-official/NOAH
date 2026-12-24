@@ -1,4 +1,5 @@
 /** The window: programs standing on their two platforms, and a panel about the chosen one or the settings. */
+import { Button, IconButton, Panel, Stone } from "@noah/ui";
 import { Bot, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
@@ -34,10 +35,9 @@ function Platform({ title, programs, chosen, onChoose, t }: {
             <li key={program.id}>
               <button type="button" className="program" aria-pressed={chosen === program.id} onClick={() => onChoose(program.id)}>
                 <span className="ground">
-                  <span className="stone" data-stance={stance(program)} data-busy={program.work ? "" : undefined}>
-                    {percent !== undefined && <span className="fill" style={{ height: `${percent}%` }} />}
-                    <Icon size={30} strokeWidth={1.75} aria-hidden="true" />
-                  </span>
+                  <Stone state={stance(program)} busy={program.work !== null} filled={percent}>
+                    <Icon size={30} strokeWidth={1.75} />
+                  </Stone>
                 </span>
                 <span className="program-name">{program.name}</span>
                 <span className="program-state" data-update={program.update ? "" : undefined}>{statusText(program, t)}</span>
@@ -103,32 +103,27 @@ export function App() {
         <h1>NOAH</h1>
         <span className="spacer" />
         {(self.step === "ready" || self.step === "available") && (
-          <button type="button" className="primary" onClick={() => void api.installSelfUpdate()}>{t("updateSelf", { version: self.version })}</button>
+          <Button kind="primary" onClick={() => void api.installSelfUpdate()}>{t("updateSelf", { version: self.version })}</Button>
         )}
         <span className="checked" role="status">
           {offline && <CloudOff size={15} aria-hidden="true" />}
           {overview.checking ? t("checking") : time ? t("checkedAt", { time }) : t("neverChecked")}
         </span>
-        <button type="button" disabled={overview.checking} onClick={() => void api.check()}>
-          <RefreshCw size={16} aria-hidden="true" data-turning={overview.checking ? "" : undefined} />
-          {t("check")}
-        </button>
-        <button type="button" className="icon" aria-pressed={chosen === SETTINGS} aria-label={t("settings")} title={t("settings")} onClick={() => setChosen(chosen === SETTINGS ? "microphone" : SETTINGS)}>
-          <Gear size={18} aria-hidden="true" />
-        </button>
+        <Button icon={RefreshCw} turning={overview.checking} disabled={overview.checking} onClick={() => void api.check()}>{t("check")}</Button>
+        <IconButton name={t("settings")} icon={Gear} aria-pressed={chosen === SETTINGS} onClick={() => setChosen(chosen === SETTINGS ? "microphone" : SETTINGS)} />
       </header>
       <main>
         {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : (["extensions", "toolkits"] as const).map((section) => (
           <Platform key={section} title={t(section)} programs={overview.programs.filter((item) => item.section === section)} chosen={chosen} onChoose={setChosen} t={t} />
         ))}
       </main>
-      <aside className="panel">
+      <Panel edge="side">
         {program ? (
           <ProgramPanel key={program.id} program={program} state={statusText(program, t)} problem={shown ? problemText(language, shown) : null} language={language} t={t} run={(work) => run(program.id, work)} />
         ) : (
           <SettingsPanel overview={overview} self={self} t={t} onChanged={load} />
         )}
-      </aside>
+      </Panel>
     </div>
   );
 }

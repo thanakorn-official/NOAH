@@ -1,12 +1,12 @@
-import { Download, ExternalLink, Play, Trash2, type LucideIcon } from "lucide-react";
+import { Actions, Ask, Button, Hint, Problem, Switch, type Icon } from "@noah/ui";
+import { Download, ExternalLink, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Program, type Qr } from "./api";
 import type { Language, T } from "./i18n";
 import { actions, type Action } from "./model";
 import { blocks } from "./notes";
-import { Switch } from "./Switch";
 
-const ICON: Record<Action, LucideIcon> = { open: Play, install: Download, update: Download, link: ExternalLink };
+const ICON: Record<Action, Icon> = { open: Play, install: Download, update: Download, link: ExternalLink };
 
 function QrCode({ id, label }: { id: string; label: string }) {
   const [code, setCode] = useState<Qr | null>(null);
@@ -48,23 +48,18 @@ export function ProgramPanel({ program, state, problem, language, t, run }: {
     <>
       <h2>{program.name}</h2>
       <p className="summary">{program.summary[language]}</p>
-      {problem && <p className="problem" role="alert">{problem}</p>}
+      {problem && <Problem>{problem}</Problem>}
       {program.android && latest && <QrCode id={id} label={t("scan")} />}
-      <div className="actions">
+      <Actions fill>
         {program.work && <p className="working" role="status">{state}</p>}
-        {actions(program).map((action, index) => {
-          const Icon = ICON[action];
-          return (
-            <button key={action} type="button" className={index === 0 && !program.android ? "primary" : undefined} onClick={act[action]}>
-              <Icon size={16} aria-hidden="true" />{label[action]}
-            </button>
-          );
-        })}
-      </div>
-      {program.soon && <p className="hint">{t("soonHint")}</p>}
-      {program.android && <p className="hint">{t("phoneUpdates")}</p>}
-      {!program.android && latest?.manual && <p className="hint">{t("pageHint")}</p>}
-      {program.update && program.running && byNoah && !program.work && <p className="hint">{t("waits")}</p>}
+        {actions(program).map((action, index) => (
+          <Button key={action} kind={index === 0 && !program.android ? "primary" : "plain"} icon={ICON[action]} onClick={act[action]}>{label[action]}</Button>
+        ))}
+      </Actions>
+      {program.soon && <Hint>{t("soonHint")}</Hint>}
+      {program.android && <Hint>{t("phoneUpdates")}</Hint>}
+      {!program.android && latest?.manual && <Hint>{t("pageHint")}</Hint>}
+      {program.update && program.running && byNoah && !program.work && <Hint>{t("waits")}</Hint>}
 
       {(installed || latest) && (
         <dl>
@@ -87,15 +82,12 @@ export function ProgramPanel({ program, state, problem, language, t, run }: {
       )}
       {installed && !program.work && (
         asking ? (
-          <div className="ask" role="alertdialog" aria-label={t("uninstall")}>
-            <p>{t("uninstallAsk", { name: program.name })}{program.running && ` ${t("uninstallRunning")}`}</p>
-            <div className="actions">
-              <button type="button" className="danger" onClick={() => { setAsking(false); run(api.uninstall(id)); }}>{t("uninstall")}</button>
-              <button type="button" autoFocus onClick={() => setAsking(false)}>{t("cancel")}</button>
-            </div>
-          </div>
+          <Ask danger text={t("uninstallAsk", { name: program.name }) + (program.running ? ` ${t("uninstallRunning")}` : "")}>
+            <Button kind="danger" onClick={() => { setAsking(false); run(api.uninstall(id)); }}>{t("uninstall")}</Button>
+            <Button autoFocus onClick={() => setAsking(false)}>{t("cancel")}</Button>
+          </Ask>
         ) : (
-          <button type="button" className="quiet" onClick={() => setAsking(true)}><Trash2 size={15} aria-hidden="true" />{t("uninstall")}</button>
+          <Button kind="quiet" icon={Trash2} onClick={() => setAsking(true)}>{t("uninstall")}</Button>
         )
       )}
     </>

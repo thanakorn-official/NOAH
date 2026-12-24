@@ -1,13 +1,12 @@
 /** What the window shows about a program, worked out from what Rust says. */
+import type { StoneState } from "@noah/ui";
 import type { Cli, Limit, Program } from "./api";
 import type { Key, Language, T } from "./i18n";
 
-/** How a program stands on its platform: whole, as an outline, or still half in the ground. */
-export type Stance = "standing" | "outline" | "buried";
-
-export function stance(program: Program): Stance {
+/** How a program stands on its platform. */
+export function stance(program: Program): StoneState {
   if (program.soon) return "buried";
-  return program.installed ? "standing" : "outline";
+  return program.installed ? "whole" : "outline";
 }
 
 export function status(program: Program): { key: Key; percent?: number } {

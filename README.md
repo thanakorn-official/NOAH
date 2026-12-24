@@ -51,6 +51,7 @@ pnpm tauri dev
 src/                        หน้าต่าง (React)
 src-tauri/src/              รายการโปรแกรม การโหลด ตรวจลายเซ็น และติดตั้ง
 src-tauri/src/providers/    ผู้ให้บริการ AI และบริการที่โปรแกรมอื่นเรียกใช้
+packages/ui                 หน้าตาที่ทุกโปรแกรมใช้ร่วมกัน: สี ตัวอักษร คอมโพเนนต์ (ดูด้วย pnpm gallery)
 src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรมใช้ร่วมกัน: อัปเดตตัวเอง เปิดพร้อม Windows
 ```
 

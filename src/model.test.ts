@@ -27,7 +27,7 @@ test("without a signed installer NOAH only shows the way", () => {
 
 test("an update comes before opening", () => {
   const old = program({ installed: "2.0.0", update: true, running: true });
-  expect([stance(old), status(old).key, actions(old)]).toEqual(["standing", "state.update", ["update", "open"]]);
+  expect([stance(old), status(old).key, actions(old)]).toEqual(["whole", "state.update", ["update", "open"]]);
 });
 
 test("nothing can be started while it is being worked on", () => {

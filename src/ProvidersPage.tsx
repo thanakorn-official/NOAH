@@ -1,26 +1,17 @@
 /** The AI providers all programs share: command line programs with an account, and APIs with a key. */
+import { Actions, Button, Field, Hint, Meters, Panel, Problem as Wrong, Stone, type StoneState } from "@noah/ui";
 import { Download, ExternalLink, LogIn, RefreshCw, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { api, onProviders, type Api, type Cli, type Limit, type Problem, type Providers } from "./api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, onProviders, type Api, type Cli, type Problem, type Providers } from "./api";
 import { problemText, type Key, type Language, type T } from "./i18n";
 import { cliState, resetText, windowText } from "./model";
 
 const NOTES: Partial<Record<string, Key>> = { gemini: "cli.gemini", qwen: "cli.qwen", ollama: "cli.ollama" };
 const OWN = "own";
 
-function Meter({ limit, language, t }: { limit: Limit; language: Language; t: T }) {
-  const name = windowText(limit, t);
-  return (
-    <li className="meter" data-full={limit.usedPercent >= 90 ? "" : undefined}>
-      <span>{name}</span>
-      <span className="track" role="meter" aria-label={name} aria-valuenow={limit.usedPercent} aria-valuemin={0} aria-valuemax={100}>
-        <span style={{ width: `${limit.usedPercent}%` }} />
-      </span>
-      <b>{limit.usedPercent}%</b>
-      {limit.resetsAt !== null && <span className="resets">{t("usage.resets", { time: resetText(limit.resetsAt, Date.now(), language) })}</span>}
-    </li>
-  );
-}
+const STONES: Record<ReturnType<typeof cliState>, StoneState> = {
+  looking: "outline", missing: "outline", signedOut: "half", present: "half", full: "half", ready: "whole",
+};
 
 function CliRow({ cli, looked, busy, language, t, run }: {
   cli: Cli; looked: boolean; busy: boolean; language: Language; t: T; run: (work: Promise<void>) => void;
@@ -31,35 +22,32 @@ function CliRow({ cli, looked, busy, language, t, run }: {
   const details = [cli.version, plan && plan.charAt(0).toUpperCase() + plan.slice(1)].filter(Boolean).join(", ");
   return (
     <li className="provider">
-      <span className="pebble" data-state={state} aria-hidden="true" />
+      <Stone small state={STONES[state]} />
       <div className="provider-text">
         <h3>{cli.name} <span>{cli.maker}</span></h3>
         <p role="status">{cli.work ? t(`cli.${cli.work}`) : t(`cli.${state}`)}{!cli.work && details && <span className="details">{details}</span>}</p>
-        {note && <p className="hint">{t(note)}</p>}
-        {!cli.installed && cli.needsNode && looked && <p className="hint">{t("cli.needsNode")}</p>}
-        {cli.problem && <p className="problem" role="alert">{problemText(language, cli.problem)}</p>}
+        {note && <Hint>{t(note)}</Hint>}
+        {!cli.installed && cli.needsNode && looked && <Hint>{t("cli.needsNode")}</Hint>}
+        {cli.problem && <Wrong>{problemText(language, cli.problem)}</Wrong>}
         {cli.usage && cli.usage.limits.length > 0 && (
-          <ul className="meters">
-            {cli.usage.limits.map((limit) => <Meter key={`${limit.minutes}${limit.scope}`} limit={limit} language={language} t={t} />)}
-          </ul>
+          <Meters items={cli.usage.limits.map((limit) => ({
+            name: windowText(limit, t),
+            percent: limit.usedPercent,
+            note: limit.resetsAt === null ? undefined : t("usage.resets", { time: resetText(limit.resetsAt, Date.now(), language) }),
+          }))} />
         )}
       </div>
       {state === "missing" && (
-        <button type="button" disabled={busy} aria-label={`${t("install")} ${cli.name}`} onClick={() => run(api.installCli(cli.id))}>
-          <Download size={16} aria-hidden="true" />{t("install")}
-        </button>
+        <Button icon={Download} disabled={busy} aria-label={`${t("install")} ${cli.name}`} onClick={() => run(api.installCli(cli.id))}>{t("install")}</Button>
       )}
       {(state === "signedOut" || state === "present") && (
-        <button type="button" aria-label={`${t("cli.signIn")} ${cli.name}`} onClick={() => run(api.signInCli(cli.id))}>
-          <LogIn size={16} aria-hidden="true" />{t("cli.signIn")}
-        </button>
+        <Button icon={LogIn} aria-label={`${t("cli.signIn")} ${cli.name}`} onClick={() => run(api.signInCli(cli.id))}>{t("cli.signIn")}</Button>
       )}
     </li>
   );
 }
 
 function ApiRow({ item, first, language, t, run }: { item: Api; first: boolean; language: Language; t: T; run: (work: Promise<void>) => void }) {
-  const id = useId();
   const [model, setModel] = useState(item.model ?? "");
   const [asking, setAsking] = useState(false);
   const keep = (value: string) => {
@@ -67,31 +55,27 @@ function ApiRow({ item, first, language, t, run }: { item: Api; first: boolean; 
   };
   return (
     <li className="provider">
-      <span className="pebble" data-state={item.problem ? "signedOut" : "ready"} aria-hidden="true" />
+      <Stone small state={item.problem || !item.model ? "half" : "whole"} />
       <div className="provider-text">
         <h3>{item.name} {first && <span>{t("api.first")}</span>}</h3>
         <p className="details address">{item.url}</p>
-        {item.problem && <p className="problem" role="alert">{problemText(language, item.problem)}</p>}
-        <label className="field" htmlFor={id}>{t("api.model")}</label>
-        <input id={id} list={`${id}-models`} value={model} placeholder={t("api.chooseModel")} spellCheck={false}
+        {item.problem && <Wrong>{problemText(language, item.problem)}</Wrong>}
+        <Field label={t("api.model")} value={model} placeholder={t("api.chooseModel")} suggestions={item.models} hint={item.model ? undefined : t("api.modelHint")}
           onChange={(event) => { setModel(event.target.value); if (item.models.includes(event.target.value)) keep(event.target.value); }}
           onBlur={() => keep(model)} onKeyDown={(event) => { if (event.key === "Enter") keep(model); }} />
-        <datalist id={`${id}-models`}>{item.models.map((name) => <option key={name} value={name} />)}</datalist>
-        {!item.model && <p className="hint">{t("api.modelHint")}</p>}
       </div>
       <div className="provider-actions">
-        {!first && <button type="button" onClick={() => run(api.preferApi(item.id))}>{t("api.prefer")}</button>}
-        <button type="button" className={asking ? "danger" : undefined} aria-label={`${t(asking ? "api.removeAsk" : "api.remove")} ${item.name}`}
+        {!first && <Button onClick={() => run(api.preferApi(item.id))}>{t("api.prefer")}</Button>}
+        <Button kind={asking ? "danger" : "plain"} icon={Trash2} aria-label={`${t(asking ? "api.removeAsk" : "api.remove")} ${item.name}`}
           onBlur={() => setAsking(false)} onClick={() => (asking ? run(api.disconnectApi(item.id)) : setAsking(true))}>
-          <Trash2 size={16} aria-hidden="true" />{t(asking ? "api.removeAsk" : "api.remove")}
-        </button>
+          {t(asking ? "api.removeAsk" : "api.remove")}
+        </Button>
       </div>
     </li>
   );
 }
 
 function AddApi({ providers, language, t, onDone }: { providers: Providers; language: Language; t: T; onDone: () => void }) {
-  const id = useId();
   const [chosen, setChosen] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [trying, setTrying] = useState(false);
@@ -112,32 +96,27 @@ function AddApi({ providers, language, t, onDone }: { providers: Providers; lang
       <h3>{t("api.add")}</h3>
       <div className="presets">
         {[...providers.presets, { id: OWN, name: t("api.own") }].map((item) => (
-          <button key={item.id} type="button" aria-pressed={chosen === item.id} onClick={() => { setChosen(chosen === item.id ? null : item.id); setProblem(null); }}>{item.name}</button>
+          <Button key={item.id} aria-pressed={chosen === item.id} onClick={() => { setChosen(chosen === item.id ? null : item.id); setProblem(null); }}>{item.name}</Button>
         ))}
       </div>
       {chosen && (
         <form key={chosen} onSubmit={(event) => { event.preventDefault(); connect(new FormData(event.currentTarget)); }}>
+          <Panel>
           {preset ? <p className="details address">{preset.url}</p> : (
             <>
-              <label className="field" htmlFor={`${id}-name`}>{t("api.name")}</label>
-              <input id={`${id}-name`} name="name" maxLength={40} autoFocus />
-              <label className="field" htmlFor={`${id}-url`}>{t("api.url")}</label>
-              <input id={`${id}-url`} name="url" required placeholder="https://example.com/v1" spellCheck={false} aria-describedby={`${id}-hint`} />
-              <p id={`${id}-hint`} className="hint">{t("api.urlHint")}</p>
+              <Field label={t("api.name")} name="name" maxLength={40} autoFocus />
+              <Field label={t("api.url")} name="url" required placeholder="https://example.com/v1" hint={t("api.urlHint")} />
             </>
           )}
-          {local ? <p className="hint">{t("api.localHint", { name: preset.name })}</p> : (
-            <>
-              <label className="field" htmlFor={`${id}-key`}>{t(preset ? "api.key" : "api.keyMaybe")}</label>
-              <input id={`${id}-key`} name="key" type="password" autoComplete="off" required={preset !== undefined} autoFocus={preset !== undefined} aria-describedby={`${id}-key-hint`} />
-              <p id={`${id}-key-hint`} className="hint">{t("api.keyHint")}</p>
-            </>
+          {local ? <Hint>{t("api.localHint", { name: preset.name })}</Hint> : (
+            <Field label={t(preset ? "api.key" : "api.keyMaybe")} name="key" type="password" required={preset !== undefined} autoFocus={preset !== undefined} hint={t("api.keyHint")} />
           )}
-          {problem && <p className="problem" role="alert">{problemText(language, problem)}</p>}
-          <div className="actions">
-            <button type="submit" className="primary" disabled={trying}>{t(trying ? "api.trying" : "api.connect")}</button>
-            {preset && !local && <button type="button" onClick={() => void api.openKeyPage(preset.id)}><ExternalLink size={16} aria-hidden="true" />{t("api.getKey")}</button>}
-          </div>
+          {problem && <Wrong>{problemText(language, problem)}</Wrong>}
+          <Actions>
+            <Button type="submit" kind="primary" disabled={trying}>{t(trying ? "api.trying" : "api.connect")}</Button>
+            {preset && !local && <Button icon={ExternalLink} onClick={() => void api.openKeyPage(preset.id)}>{t("api.getKey")}</Button>}
+          </Actions>
+          </Panel>
         </form>
       )}
     </div>
@@ -180,15 +159,13 @@ export function ProvidersPage({ language, t }: { language: Language; t: T }) {
     <div className="providers">
       <div className="providers-top">
         <h2>{t("providers")}</h2>
-        <button type="button" disabled={looking} onClick={() => look(true)}>
-          <RefreshCw size={16} aria-hidden="true" data-turning={looking ? "" : undefined} />{t(looking ? "checking" : "providers.look")}
-        </button>
+        <Button icon={RefreshCw} turning={looking} disabled={looking} onClick={() => look(true)}>{t(looking ? "checking" : "providers.look")}</Button>
       </div>
       <p className="lead">{t("providers.lead")}</p>
-      {problem && <p className="problem" role="alert">{problemText(language, problem)}</p>}
+      {problem && <Wrong>{problemText(language, problem)}</Wrong>}
       <section aria-label={t("cli.title")}>
         <h2>{t("cli.title")}</h2>
-        <p className="hint">{t("cli.hint")}</p>
+        <Hint>{t("cli.hint")}</Hint>
         <ul>
           {providers.clis.map((cli) => (
             <CliRow key={cli.id} cli={cli} looked={providers.looked} busy={busy} language={language} t={t} run={cli.installed ? run : install} />
