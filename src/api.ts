@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 export type Problem =
   | "offline" | "notReleased" | "badRelease" | "badSignature" | "disk"
   | "installFailed" | "uninstallFailed" | "notInstalled" | "openFailed" | "busy"
-  | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi";
+  | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang";
 
 export type Work =
   | { step: "downloading"; percent: number }
@@ -87,6 +87,21 @@ export interface Providers {
   presets: Array<{ id: string; name: string; url: string; keyPage: string | null }>;
 }
 
+/** Amounts are in satang, months are `2026-12`. */
+export interface Report {
+  /** When KeepTang wrote it. */
+  at: number;
+  month: string;
+  months: Array<{ month: string; income: number; spent: number }>;
+  unfinished: boolean;
+  usualSpent: number | null;
+  categories: Array<{ name: string; spent: number; usual: number | null }>;
+  regular: Array<{ title: string; amount: number; day: number }>;
+  regularSum: number;
+  large: Array<{ title: string; category: string; amount: number; date: string }>;
+}
+export type Unanswered = { kind: "noProvider" } | { kind: "provider"; text: string };
+
 export interface Qr { size: number; dots: boolean[] }
 
 export const api = {
@@ -111,10 +126,17 @@ export const api = {
   chooseApiModel: (id: string, model: string) => invoke<void>("choose_api_model", { id, model }),
   preferApi: (id: string) => invoke<void>("prefer_api", { id }),
   disconnectApi: (id: string) => invoke<void>("disconnect_api", { id }),
+  moneyReport: (month: string | null) => invoke<Report | null>("money_report", { month }),
+  moneyImport: (text: string) => invoke<void>("money_import", { text }),
+  moneyForget: () => invoke<void>("money_forget"),
+  /** Id and name of what can be asked, the default first. */
+  moneyAdvisers: () => invoke<Array<[string, string]>>("money_advisers"),
+  moneyAsk: (month: string, question: string, adviser: string) => invoke<string>("money_ask", { month, question, adviser }),
   openKeyPage: (id: string) => invoke<void>("open_key_page", { id }),
 };
 
 export const onOverview = (run: () => void) => listen("noah://overview", run);
 export const onProviders = (run: () => void) => listen("noah://providers", run);
+export const onMoney = (run: () => void) => listen("noah://money", run);
 export const onSelfUpdate = (run: (state: SelfUpdate) => void) =>
   listen<SelfUpdate>("noah://self-update", (event) => run(event.payload));

@@ -72,14 +72,14 @@ pub struct Overview {
 pub struct Hub {
     releases: Releases,
     key: String,
-    data: PathBuf,
+    pub data: PathBuf,
     settings: Mutex<Settings>,
     entries: Mutex<HashMap<&'static str, Entry>>,
     checked: Mutex<(bool, Option<u64>)>,
     job: tokio::sync::Mutex<()>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 

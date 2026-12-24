@@ -288,7 +288,7 @@ impl Providers {
     }
 
     /// For a program that asks before NOAH's window ever looked.
-    async fn look_once(&self, app: &AppHandle) {
+    pub async fn look_once(&self, app: &AppHandle) {
         if !*lock(&self.looked) {
             self.look(app).await;
         }

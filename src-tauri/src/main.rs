@@ -4,23 +4,28 @@
 mod catalog;
 mod hub;
 mod installed;
+mod money;
 mod providers;
 mod releases;
 mod settings;
 
 use hub::{Hub, Overview};
+use money::{Money, Report};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
 use noah_kit::{HIDDEN_ARG, autostart};
 use providers::Providers;
+use providers::service::Unanswered;
 use releases::Releases;
 use serde::Serialize;
 use settings::{Language, Settings, Theme};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 const PRODUCT: &str = "NOAH";
 const TRAY: &str = "noah";
+/// Tells the window that KeepTang sent something.
+pub const MONEY: &str = "noah://money";
 
 /// What went wrong, as the window words it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -41,6 +46,7 @@ pub enum Problem {
     BadAddress,
     NoAnswer,
     NotAnApi,
+    NotKeepTang,
 }
 
 type Answer<T = ()> = Result<T, Problem>;
@@ -214,6 +220,52 @@ fn open_key_page(id: String) -> Answer {
     installed::open_page(page.ok_or(Problem::OpenFailed)?).map_err(|_| Problem::OpenFailed)
 }
 
+#[tauri::command(async)]
+fn money_report(money: tauri::State<'_, Money>, month: Option<String>) -> Option<Report> {
+    money.report(month.as_deref())
+}
+
+/// Takes in the file KeepTang saves with "download my data".
+#[tauri::command(async)]
+fn money_import(app: AppHandle, money: tauri::State<'_, Money>, text: String) -> Answer {
+    money.take(text.as_bytes())?;
+    let _ = app.emit(MONEY, ());
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn money_forget(app: AppHandle, money: tauri::State<'_, Money>) -> Answer {
+    let forgotten = money.forget();
+    let _ = app.emit(MONEY, ());
+    forgotten
+}
+
+/// What can be asked about the money: id and name, the default first.
+#[tauri::command]
+async fn money_advisers(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+) -> Answer<Vec<(String, String)>> {
+    providers.look_once(&app).await;
+    Ok(providers::service::models(&providers).await)
+}
+
+/// Sends the sums of the last months and the question to the AI the user picked. The only way out for them.
+#[tauri::command]
+async fn money_ask(
+    providers: tauri::State<'_, Providers>,
+    hub: tauri::State<'_, Hub>,
+    money: tauri::State<'_, Money>,
+    month: String,
+    question: String,
+    adviser: String,
+) -> Result<String, Unanswered> {
+    let thai = hub.settings().language == Language::Th;
+    let messages = money.question(&month, &question, thai);
+    let messages = messages.ok_or(Unanswered::Provider(String::new()))?;
+    providers::service::ask(&providers, &adviser, messages, &hub.data).await
+}
+
 fn show_window(app: &AppHandle) {
     let app = app.clone();
     // Not on the thread that handles events: making a webview there would wait for itself.
@@ -325,7 +377,12 @@ fn main() {
             choose_api_model,
             prefer_api,
             disconnect_api,
-            open_key_page
+            open_key_page,
+            money_report,
+            money_import,
+            money_forget,
+            money_advisers,
+            money_ask
         ])
         .setup(|app| {
             let app = app.handle();
@@ -337,6 +394,7 @@ fn main() {
             let releases = Releases::new(&site, &api).map_err(|_| "no HTTPS client")?;
             let data = app.path().app_local_data_dir()?;
             app.manage(Providers::new(&data).map_err(|_| "no HTTPS client")?);
+            app.manage(Money::new(&data));
             providers::service::start(app, &data);
             app.manage(Hub::new(releases, key, data));
             tray(app)?;

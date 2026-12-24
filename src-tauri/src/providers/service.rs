@@ -3,20 +3,22 @@
 
 use super::talk::{self, Talk};
 use super::{Providers, Speaker, api};
-use crate::{Problem, hub};
+use crate::money::Money;
+use crate::{MONEY, Problem, hub};
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Path as At, Request, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use futures_util::StreamExt;
 use noah_kit::files;
+use serde::Serialize;
 use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tokio::net::TcpListener;
 
 const LARGEST: usize = 32 * 1024 * 1024;
@@ -42,9 +44,9 @@ async fn with_pass(State(pass): State<Arc<str>>, request: Request, next: Next) -
     next.run(request).await
 }
 
-/// `{"data":[{"id":"openrouter/meta/llama","name":"OpenRouter meta/llama"}]}`: the chosen model of every
-/// API, the default first, then the programs with an account.
-async fn models(providers: &Providers) -> Value {
+/// Id and name of all that can answer, such as `openrouter/meta/llama`, "OpenRouter meta/llama": the chosen
+/// model of every API, the default first, then the programs with an account.
+pub async fn models(providers: &Providers) -> Vec<(String, String)> {
     let apis: Vec<_> = (super::lock(&providers.apis).iter())
         .filter_map(|api| {
             let model = api.model.as_ref()?;
@@ -54,8 +56,12 @@ async fn models(providers: &Providers) -> Value {
             ))
         })
         .collect();
-    let all = apis.into_iter().chain(providers.spoken_models().await);
-    let data: Vec<_> = all
+    (apis.into_iter().chain(providers.spoken_models().await)).collect()
+}
+
+/// The same as OpenAI lists it: `{"data":[{"id":"…","name":"…"}]}`.
+fn listed(models: Vec<(String, String)>) -> Value {
+    let data: Vec<_> = (models.into_iter())
         .map(|(id, name)| {
             let owner = id.split('/').next();
             json!({ "id": id, "object": "model", "owned_by": owner, "name": name })
@@ -166,6 +172,57 @@ async fn chat(providers: &Providers, body: &[u8], folder: &Path) -> Response {
         .into_response()
 }
 
+/// Why a question of NOAH's own got no answer.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", content = "text", rename_all = "camelCase")]
+pub enum Unanswered {
+    /// It was disconnected in the meantime.
+    NoProvider,
+    /// The provider's own words, if there were any.
+    Provider(String),
+}
+
+/// One question and its whole answer, on the way every program's chat takes.
+pub async fn ask(
+    providers: &Providers,
+    model: &str,
+    messages: Value,
+    data: &Path,
+) -> Result<String, Unanswered> {
+    let body = json!({ "model": model, "messages": messages }).to_string();
+    let answer = chat(providers, body.as_bytes(), &talk::folder(data)).await;
+    let status = answer.status();
+    let said = axum::body::to_bytes(answer.into_body(), LARGEST).await;
+    let said: Value = serde_json::from_slice(&said.unwrap_or_default()).unwrap_or_default();
+    if status == StatusCode::NOT_FOUND && said["error"]["type"] == "noah" {
+        return Err(Unanswered::NoProvider);
+    }
+    match said["choices"][0]["message"]["content"].as_str() {
+        Some(words) if status.is_success() && !words.trim().is_empty() => Ok(words.trim().into()),
+        _ => {
+            let why = said["error"]["message"].as_str().or(said["error"].as_str());
+            let why: String = why.unwrap_or_default().chars().take(500).collect();
+            Err(Unanswered::Provider(why))
+        }
+    }
+}
+
+/// Takes what KeepTang knows. Nothing here gives it out again: the user sees it in NOAH.
+async fn take_money(State(app): State<AppHandle>, body: Bytes) -> Response {
+    let taking = app.clone();
+    let taken = tauri::async_runtime::spawn_blocking(move || taking.state::<Money>().take(&body));
+    match taken.await {
+        Ok(Ok(())) => {
+            let _ = app.emit(MONEY, ());
+            StatusCode::NO_CONTENT.into_response()
+        }
+        Ok(Err(Problem::NotKeepTang)) => {
+            refuse(StatusCode::BAD_REQUEST, "this is not what KeepTang writes")
+        }
+        _ => refuse(StatusCode::INTERNAL_SERVER_ERROR, "NOAH could not keep it"),
+    }
+}
+
 /// Opens an installed program, as a click in NOAH does.
 async fn open(At(id): At<String>) -> Response {
     let opened = tauri::async_runtime::spawn_blocking(move || hub::open(&id)).await;
@@ -217,7 +274,7 @@ pub fn start(app: &AppHandle, data: &Path) {
                 get(|State(app): State<AppHandle>| async move {
                     let providers = app.state::<Providers>();
                     providers.look_once(&app).await;
-                    Json(models(&providers).await)
+                    Json(listed(models(&providers).await))
                 }),
             )
             .route(
@@ -235,6 +292,7 @@ pub fn start(app: &AppHandle, data: &Path) {
                 get(|| async { Json(json!({ "programs": hub::openable() })) }),
             )
             .route("/v1/programs/{id}/open", post(open))
+            .route("/v1/money", put(take_money))
             .layer(DefaultBodyLimit::max(LARGEST))
             .layer(middleware::from_fn_with_state(pass.clone(), with_pass))
             .with_state(app);
@@ -291,9 +349,41 @@ mod tests {
             );
         }
         assert_eq!(
-            models(&providers).await["data"][0]["id"],
+            listed(models(&providers).await)["data"][0]["id"],
             format!("{id}/small")
         );
+    }
+
+    #[tokio::test]
+    async fn a_question_of_noahs_own_gets_words_or_a_reason() {
+        let upstream = Router::new().route(
+            "/v1/chat/completions",
+            post(|Json(body): Json<Value>| async move {
+                let whole =
+                    |words: &str| json!({ "choices": [{ "message": { "content": words } }] });
+                match body["model"].as_str().unwrap() {
+                    "good" => (StatusCode::OK, Json(whole(" Less tea. "))),
+                    "empty" => (StatusCode::OK, Json(whole(""))),
+                    _ => (
+                        StatusCode::TOO_MANY_REQUESTS,
+                        Json(json!({ "error": { "message": "limit" } })),
+                    ),
+                }
+            }),
+        );
+        let url = serve(upstream).await + "/v1";
+        let dir = tempfile::tempdir().unwrap();
+        let providers = with(&[("test-ask", &url, Some("good"))], dir.path());
+        let why = |text: &str| Err(Unanswered::Provider(text.into()));
+        for (model, answer) in [
+            ("test-ask/good", Ok("Less tea.".into())),
+            ("test-ask/empty", why("")),
+            ("test-ask/full", why("limit")),
+            ("gone", Err(Unanswered::NoProvider)),
+        ] {
+            let said = ask(&providers, model, json!([]), dir.path()).await;
+            assert_eq!(said, answer, "{model}");
+        }
     }
 
     #[tokio::test]

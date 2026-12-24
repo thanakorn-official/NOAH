@@ -1,5 +1,5 @@
 import { Actions, Ask, Button, Hint, Problem, QrCode, Switch, type Icon } from "@noah/ui";
-import { Download, ExternalLink, Play, Trash2 } from "lucide-react";
+import { ChartColumn, Download, ExternalLink, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Program, type Qr } from "./api";
 import type { Language, T } from "./i18n";
@@ -22,8 +22,8 @@ function Link({ id, label }: { id: string; label: string }) {
   );
 }
 
-export function ProgramPanel({ program, state, problem, language, t, run }: {
-  program: Program; state: string; problem: string | null; language: Language; t: T; run: (work: Promise<void>) => void;
+export function ProgramPanel({ program, state, problem, language, t, run, onMoney }: {
+  program: Program; state: string; problem: string | null; language: Language; t: T; run: (work: Promise<void>) => void; onMoney: () => void;
 }) {
   const [asking, setAsking] = useState(false);
   const { id, latest, installed } = program;
@@ -54,6 +54,7 @@ export function ProgramPanel({ program, state, problem, language, t, run }: {
           <Button key={action} kind={index === 0 && !program.android ? "primary" : "plain"} icon={ICON[action]} onClick={act[action]}>{label[action]}</Button>
         ))}
       </Actions>
+      {id === "keeptang" && <Actions fill><Button icon={ChartColumn} onClick={onMoney}>{t("money.open")}</Button></Actions>}
       {program.soon && <Hint>{t("soonHint")}</Hint>}
       {program.android && <Hint>{t("phoneUpdates")}</Hint>}
       {!program.android && latest?.manual && <Hint>{t("pageHint")}</Hint>}

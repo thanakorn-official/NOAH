@@ -16,6 +16,8 @@
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
 | Toolkits | [KillTerminal](https://github.com/thanakorn-official/KillTerminal) | Windows |
+| Toolkits | Calendar | กำลังทำ |
+| Toolkits | Battery | กำลังทำ |
 
 แต่ละโปรแกรมมี repo เวอร์ชัน และตัวติดตั้งของตัวเอง repo นี้มีเฉพาะตัว NOAH
 
@@ -47,6 +49,19 @@
 
 โปรแกรมที่จะใช้ AI ผ่าน NOAH ดู [docs/PROVIDERS.md](docs/PROVIDERS.md)
 
+## วิเคราะห์การเงิน
+
+เลือก KeepTang ใน NOAH แล้วกดวิเคราะห์การเงิน เพื่อดูรับจ่ายรายเดือน หมวดที่ใช้มากกว่าปกติ และรายการที่จ่ายทุกเดือน
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/money-dark.png">
+  <img src="docs/money-light.png" alt="หน้าการเงิน: กราฟรับจ่ายรายเดือน ยอดแต่ละหมวดเทียบกับปกติ และช่องถาม AI (ข้อมูลตัวอย่าง)" width="860">
+</picture>
+
+- นำข้อมูลเข้าด้วยไฟล์ JSON จากเมนู ดาวน์โหลดข้อมูลของฉัน ใน KeepTang
+- ข้อมูลเก็บในเครื่องนี้ที่ `%LOCALAPPDATA%\app.noah.hub\money.json` และลบได้จากหน้าเดียวกัน
+- AI ได้ข้อมูลเฉพาะตอนกดถาม และได้แค่ยอดรวมรายเดือนกับรายหมวด ไม่ได้ชื่อรายการ ชื่อบัญชี หรือเลขอ้างอิง
+
 ## พัฒนา
 
 ต้องมี Node.js 24, Rust 1.92 ขึ้นไป (MSVC) และ WebView2
@@ -62,6 +77,7 @@ pnpm tauri dev
 ```text
 src/                        หน้าต่าง (React)
 src-tauri/src/              รายการโปรแกรม การโหลด ตรวจลายเซ็น และติดตั้ง
+src-tauri/src/money.rs      อ่านข้อมูลจาก KeepTang และสรุปยอด
 src-tauri/src/providers/    ผู้ให้บริการ AI และบริการที่โปรแกรมอื่นเรียกใช้
 packages/ui                 หน้าตาที่ทุกโปรแกรมใช้ร่วมกัน: สี ตัวอักษร คอมโพเนนต์ (ดูด้วย pnpm gallery)
 src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรมใช้ร่วมกัน: อัปเดตตัวเอง เปิดพร้อม Windows

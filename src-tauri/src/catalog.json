@@ -57,5 +57,23 @@
     },
     "repo": "thanakorn-official/KillTerminal",
     "kind": { "type": "windows", "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe" }
+  },
+  {
+    "id": "calendar", "section": "toolkits", "name": "Calendar",
+    "summary": {
+      "th": "ปฏิทินบนเดสก์ท็อป มีวันหยุดไทย เตือนนัด และดึงนัดจาก Google หรือ Outlook มาดูรวมกัน",
+      "en": "A desktop calendar with Thai holidays, reminders, and your Google or Outlook events in one place."
+    },
+    "repo": "thanakorn-official/Calendar",
+    "kind": { "type": "windows", "product": "NOAH Calendar", "exe": "noah-calendar.exe" }
+  },
+  {
+    "id": "battery", "section": "toolkits", "name": "Battery",
+    "summary": {
+      "th": "ดูแบตเตอรี่ของโน้ตบุ๊ก อุปกรณ์บลูทูธ และมือถือที่เสียบสาย แล้วเตือนก่อนแบตหมด",
+      "en": "Shows the battery of this laptop, Bluetooth devices and phones on a cable, and warns before one runs out."
+    },
+    "repo": "thanakorn-official/Battery",
+    "kind": { "type": "windows", "product": "NOAH Battery", "exe": "noah-battery.exe" }
   }
 ]

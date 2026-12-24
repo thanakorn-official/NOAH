@@ -1,20 +1,23 @@
 /** The window: programs standing on their two platforms, and a panel about the chosen one or the settings. */
 import { Button, IconButton, Panel, Stone } from "@noah/ui";
-import { Bot, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, Power, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
+import { BatteryMedium, Bot, CalendarDays, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, Power, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
 import moai from "./assets/moai.png";
 import { problemText, translator, type Language, type T } from "./i18n";
 import { stance, status } from "./model";
+import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
 import { ProgramPanel } from "./ProgramPanel";
 import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
 
 const ICONS: Record<string, LucideIcon> = {
   workspace: Bot, chat: MessageCircle, deck: LayoutGrid, keeptang: Wallet, microphone: Mic, cast: MonitorSmartphone, killterminal: Power,
+  calendar: CalendarDays, battery: BatteryMedium,
 };
 
 const SETTINGS = "settings";
+const MONEY = "money";
 
 function statusText(program: Program, t: T): string {
   const { key, percent } = status(program);
@@ -56,6 +59,8 @@ export function App() {
   const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
   const [chosen, setChosen] = useState("microphone");
   const [problem, setProblem] = useState<{ id: string; problem: Problem } | null>(null);
+
+  const money = useMoney(chosen === MONEY);
 
   const load = useCallback(() => {
     api.overview().then((next) => { setOverview(next); setFailed(false); }, () => setFailed(true));
@@ -113,13 +118,15 @@ export function App() {
         <IconButton name={t("settings")} icon={Gear} aria-pressed={chosen === SETTINGS} onClick={() => setChosen(chosen === SETTINGS ? "microphone" : SETTINGS)} />
       </header>
       <main>
-        {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : (["extensions", "toolkits"] as const).map((section) => (
+        {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : chosen === MONEY ? <MoneyPage money={money} language={language} syncs={overview.programs.some((item) => item.id === "keeptang" && !item.android)} t={t} onBack={() => setChosen("keeptang")} /> : (["extensions", "toolkits"] as const).map((section) => (
           <Platform key={section} title={t(section)} programs={overview.programs.filter((item) => item.section === section)} chosen={chosen} onChoose={setChosen} t={t} />
         ))}
       </main>
       <Panel edge="side">
         {program ? (
-          <ProgramPanel key={program.id} program={program} state={statusText(program, t)} problem={shown ? problemText(language, shown) : null} language={language} t={t} run={(work) => run(program.id, work)} />
+          <ProgramPanel key={program.id} program={program} state={statusText(program, t)} problem={shown ? problemText(language, shown) : null} language={language} t={t} run={(work) => run(program.id, work)} onMoney={() => setChosen(MONEY)} />
+        ) : chosen === MONEY ? (
+          <AskPanel money={money} t={t} onConnect={() => setChosen(SETTINGS)} />
         ) : (
           <SettingsPanel overview={overview} self={self} t={t} onChanged={load} />
         )}
