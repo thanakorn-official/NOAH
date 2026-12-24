@@ -1,0 +1,36 @@
+name: UI package
+
+# Puts packages/ui in a release of its own, tagged ui-v<version>, for the other programs to install.
+# pnpm can install a folder of a repository too, but its lockfile leaves out which folder.
+on:
+  push:
+    branches: [main]
+    paths: ["packages/ui/package.json", ".github/workflows/ui.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Release this version unless it is out already
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/ui/package.json').version")
+          if gh release view "ui-v$version" >/dev/null 2>&1; then
+            echo "$version is out already"
+            exit 0
+          fi
+          corepack enable
+          (cd packages/ui && pnpm pack --pack-destination "$RUNNER_TEMP")
+          # Not the latest: that one is NOAH itself, where programs look for its update.
+          gh release create "ui-v$version" "$RUNNER_TEMP/noah-ui-$version.tgz" \
+            --target "$GITHUB_SHA" --latest=false --title "@noah/ui $version" \
+            --notes "ชุดหน้าตาที่โปรแกรมของ NOAH ใช้ร่วมกัน สำหรับนักพัฒนา ผู้ใช้ทั่วไปไม่ต้องโหลด"

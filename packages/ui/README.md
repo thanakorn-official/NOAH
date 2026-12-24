@@ -7,8 +7,8 @@
 ## ใช้ในโปรแกรม React
 
 ```jsonc
-// package.json: ปักไว้ที่ commit ของ NOAH อัปเดตเมื่อพร้อม
-"@noah/ui": "github:thanakorn-official/NOAH#<commit>&path:/packages/ui"
+// package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.1.0/noah-ui-0.1.0.tgz"
 ```
 
 ```tsx
