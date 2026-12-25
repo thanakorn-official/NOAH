@@ -94,6 +94,16 @@ function calendar() {
     + [-140, -33, 74].map((x) => day(x, -18) + day(x, 82, x === 74 ? "#2b57d6" : undefined)).join(""))
     + line("M-92-228V-150M92-228V-150", INK, 46);
 }
+/** Two screens, and the pointer on its way from one to the other. */
+function screens() {
+  const screen = (x: number, y: number, light: string, dark: string) => {
+    const foot = box(x - 62, y + 118, 124, 66, 16, "#d9d4d9");
+    const frame = box(x - 175, y - 125, 350, 250, 42, "#4a464c");
+    return edged(foot) + edged(frame, box(x - 145, y - 95, 290, 190, 20, light) + shaded(box(x - 145, y - 95, 290, 190, 20, light), x - 20, y + 95, dark));
+  };
+  const pointer = `<path d="M-62-104L84 26L18 34L56 116L12 136L-26 54L-72 98Z" fill="#fff"/>`;
+  return screen(-118, -92, "#4a9df0", "#3179c8") + screen(118, 84, "#f7b52e", "#d88f14") + `<g transform="translate(22 6)">${edged(pointer)}</g>`;
+}
 function battery() {
   const pole = box(-56, -248, 112, 80, 26, "#d9d4d9");
   const body = box(-125, -190, 250, 410, 58, "#4a464c");
@@ -116,6 +126,7 @@ const POSES = {
   cast: { thing: phone, at: [775, 720, 1.05, 8], near: [735, 610, 1.45, 6] },
   killterminal: { thing: terminal, at: [702, 750, 1], near: [625, 690, 1.36] },
   calendar: { thing: calendar, at: [735, 765, 1.02, 6], near: [670, 660, 1.5] },
+  multidesk: { thing: screens, at: [690, 770, 0.98], near: [625, 660, 1.36] },
   battery: { thing: battery, at: [785, 735, 1.02, 8], near: [745, 620, 1.45, 6] },
 } as const satisfies Record<string, Pose>;
 export type MoaiName = keyof typeof POSES;

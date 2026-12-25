@@ -82,6 +82,7 @@ const PROGRAMS = {
     "src-tauri/icons/tray-none.png": () => png("noah", 32),
   }],
   battery: ["Toolkits/Battery", tauri("battery")],
+  multidesk: ["Toolkits/Multi-Desk", tauri("multidesk")],
   calendar: ["Toolkits/Calendar", tauri("calendar")],
   killterminal: ["Toolkits/KillTerminal", tauri("killterminal")],
   cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128) }],

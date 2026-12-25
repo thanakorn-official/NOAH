@@ -43,11 +43,20 @@
   {
     "id": "cast", "section": "toolkits", "name": "Cast",
     "summary": {
-      "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอมผ่านสาย USB และใช้เมาส์กับคีย์บอร์ดชุดเดียวกับคอมหลายเครื่อง",
-      "en": "Uses an Android phone or tablet as a screen for this PC over USB, and shares one mouse and keyboard between PCs."
+      "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอมผ่านสาย USB ทั้งแบบแสดงซ้ำและจอเสริม",
+      "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
     },
     "repo": "thanakorn-official/Cast",
     "product": "CastNoah", "exe": "castnoah.exe"
+  },
+  {
+    "id": "multidesk", "section": "toolkits", "name": "Multi-Desk",
+    "summary": {
+      "th": "ใช้เมาส์และคีย์บอร์ดชุดเดียวกับคอมหลายเครื่อง เลื่อนเมาส์ทะลุขอบจอไปอีกเครื่องได้เลย",
+      "en": "Shares one mouse and keyboard between PCs: push the pointer through the edge of the screen to the next one."
+    },
+    "repo": "thanakorn-official/Multi-Desk",
+    "product": "Multi-Desk", "exe": "multi-desk.exe"
   },
   {
     "id": "killterminal", "section": "toolkits", "name": "KillTerminal",
