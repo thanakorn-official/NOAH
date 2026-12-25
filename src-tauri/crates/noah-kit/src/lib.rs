@@ -1,7 +1,10 @@
 //! What every NOAH program shares, so each one can also live without NOAH: it updates itself, starts
-//! with Windows and keeps its settings the same way.
+//! with Windows, keeps its settings and lives in the tray the same way.
 
 pub mod autostart;
+#[cfg(windows)]
+pub mod badge;
+pub mod card;
 pub mod files;
 pub mod selfupdate;
 

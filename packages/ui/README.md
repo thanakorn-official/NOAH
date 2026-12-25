@@ -8,7 +8,7 @@
 
 ```jsonc
 // package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
-"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.3.1/noah-ui-0.3.1.tgz"
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.4.0/noah-ui-0.4.0.tgz"
 ```
 
 ```tsx
@@ -23,8 +23,9 @@ import { Button, Switch } from "@noah/ui";
 | `Hint` `Problem` | คำอธิบาย และบอกว่าอะไรผิดพร้อมวิธีแก้ |
 | `Ask` | ให้ผู้ใช้ตัดสินใจ `danger` สำหรับสิ่งที่ย้อนไม่ได้ |
 | `Panel` | พื้นที่วางการตั้งค่า |
+| `Card` กับรายการ `ui-rows` | การ์ดข้าง tray คู่กับ `noah_kit::card` ในฝั่ง Rust |
 | `Meters` | ใช้ไปแล้วกี่เปอร์เซ็นต์ เกิน 90% เป็นสีแดง |
-| `Stone` | โปรแกรมหรือผู้ให้บริการหนึ่งตัว |
+| `Moai` | โปรแกรมหนึ่งตัว: Moai ถือของของโปรแกรมนั้น จางเมื่อยังไม่ติดตั้ง เติมจากพื้นขึ้นมาตามเปอร์เซ็นต์ |
 | `Logo` | โลโก้ของผู้ให้บริการ AI ตาม id ใน NOAH เจ้าที่ไม่รู้จักได้ตัวอักษรแรกของชื่อ |
 | `Keys` | ปุ่มลัด |
 | `QrCode` | ลิงก์ให้มือถือสแกน |

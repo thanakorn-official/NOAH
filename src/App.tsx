@@ -1,9 +1,8 @@
-/** The window: programs standing on their two platforms, and a panel about the chosen one or the settings. */
-import { Button, IconButton, Panel, Stone } from "@noah/ui";
-import { BatteryMedium, Bot, CalendarDays, CloudOff, LayoutGrid, MessageCircle, Mic, MonitorSmartphone, Power, RefreshCw, Settings as Gear, Wallet, type LucideIcon } from "lucide-react";
+/** The window: programs as moai on their two platforms, and a panel about the chosen one or the settings. */
+import { Button, IconButton, Moai, MOAIS, Panel, type MoaiName } from "@noah/ui";
+import { CloudOff, RefreshCw, Settings as Gear } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
-import moai from "./assets/moai.png";
 import { problemText, translator, type Language, type T } from "./i18n";
 import { stance, status } from "./model";
 import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
@@ -11,10 +10,8 @@ import { ProgramPanel } from "./ProgramPanel";
 import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
 
-const ICONS: Record<string, LucideIcon> = {
-  workspace: Bot, chat: MessageCircle, deck: LayoutGrid, keeptang: Wallet, microphone: Mic, cast: MonitorSmartphone, killterminal: Power,
-  calendar: CalendarDays, battery: BatteryMedium,
-};
+/** A program the catalogue has and @noah/ui has no picture of yet stands there as NOAH's own moai. */
+const moaiOf = (id: string): MoaiName => MOAIS.find((name) => name === id) ?? "noah";
 
 const SETTINGS = "settings";
 const MONEY = "money";
@@ -32,15 +29,12 @@ function Platform({ title, programs, chosen, onChoose, t }: {
       <h2>{title}</h2>
       <ul>
         {programs.map((program) => {
-          const Icon = ICONS[program.id] ?? LayoutGrid;
           const { percent } = status(program);
           return (
             <li key={program.id}>
               <button type="button" className="program" aria-pressed={chosen === program.id} onClick={() => onChoose(program.id)}>
                 <span className="ground">
-                  <Stone state={stance(program)} busy={program.work !== null} filled={percent}>
-                    <Icon size={30} strokeWidth={1.75} />
-                  </Stone>
+                  <Moai of={moaiOf(program.id)} size={124} state={stance(program)} filled={percent} />
                 </span>
                 <span className="program-name">{program.name}</span>
                 <span className="program-state" data-update={program.update ? "" : undefined}>{statusText(program, t)}</span>
@@ -104,7 +98,7 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <img src={moai} alt="" width={34} height={34} />
+        <Moai of="noah" size={38} />
         <h1>NOAH</h1>
         <span className="spacer" />
         {(self.step === "ready" || self.step === "available") && (

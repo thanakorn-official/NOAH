@@ -1,10 +1,10 @@
 /** Every component on one page, to look at while changing them: `pnpm gallery`. */
 import "../ui.css";
 import "./gallery.css";
-import { Download, Mic, RefreshCw, Settings, Trash2 } from "lucide-react";
+import { Download, RefreshCw, Settings, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Actions, Ask, Button, Choice, Field, Hint, IconButton, Keys, Logo, LOGOS, Meters, Panel, Problem, QrCode, Stone, Switch } from "../src";
+import { Actions, Ask, Button, Card, Choice, Field, Hint, IconButton, Keys, Logo, LOGOS, Meters, Moai, MOAIS, Panel, Problem, QrCode, Switch } from "../src";
 
 type Theme = "auto" | "light" | "dark";
 const COLOURS = ["sky", "panel", "field", "hover", "line", "ink", "ink-2", "stone-light", "stone-dark", "slab", "accent", "danger", "danger-soft", "live", "cut"];
@@ -39,17 +39,27 @@ function Gallery() {
         <Ask danger text="ถอน Cast ออกจากเครื่องนี้?"><Button kind="danger">ถอนการติดตั้ง</Button><Button>ยกเลิก</Button></Ask>
       </Part>
       <Part name="Meters"><Meters items={[{ name: "5 ชั่วโมง", percent: 47, note: "รีเซ็ต 01:50" }, { name: "30 วัน", percent: 100, note: "รีเซ็ต 12 ม.ค." }, { name: "7 วัน", percent: 4 }]} /></Part>
-      <Part name="Stone">
+      <Part name="Moai">
         <div className="stones">
-          {(["whole", "half", "outline", "buried"] as const).map((state) => <Stone key={state} state={state}><Mic size={30} strokeWidth={1.75} /></Stone>)}
-          <Stone state="outline" busy filled={40}><Mic size={30} strokeWidth={1.75} /></Stone>
-          {(["whole", "half", "outline"] as const).map((state) => <Stone key={state} small state={state} />)}
+          {MOAIS.map((name) => <Moai key={name} of={name} size={112} />)}
+          {MOAIS.map((name) => <Moai key={name} of={name} size={32} />)}
+          <Moai of="chat" size={112} state="ghost" />
+          <Moai of="chat" size={112} filled={40} />
+          <Moai of="noah" size={112} filled={64} tone="live" />
+          <Moai of="noah" size={112} filled={12} tone="cut" />
         </div>
       </Part>
       <Part name="Logo"><ul className="logos">{[...Object.keys(LOGOS), "own"].map((id) => <li key={id}><Logo of={id} size={32} />{id}</li>)}</ul></Part>
       <Part name="Keys"><Keys keys={["Alt", "Shift", "V"]} /></Part>
       <Part name="QrCode"><QrCode size={21} dots={Array.from({ length: 441 }, (_, i) => (i * i) % 7 < 3)} label="ตัวอย่าง" /></Part>
       <Part name="Panel"><Panel><p>พื้นที่วางการตั้งค่า</p></Panel></Part>
+      <Part name="Card">
+        <div style={{ width: 340 }}>
+          <Card of="battery" title="เฉลี่ย 52%" text="4 อุปกรณ์" onFit={() => undefined} onClose={() => undefined}>
+            <ul className="ui-rows"><li><span>MX Master 3S<small>ใกล้หมด</small></span><b>12%</b></li><li><span>Keychron K3</span><b>55%</b></li></ul>
+          </Card>
+        </div>
+      </Part>
       <Part name="Colours"><ul className="colours">{COLOURS.map((name) => <li key={name}><span style={{ background: `var(--${name})` }} />{name}</li>)}</ul></Part>
     </main>
   );

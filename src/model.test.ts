@@ -16,7 +16,7 @@ test("a program not released yet is buried and offers nothing", () => {
 });
 
 test("a program that is not here can be installed", () => {
-  expect([stance(program({})), status(program({})).key, actions(program({}))]).toEqual(["outline", "state.get", ["install"]]);
+  expect([stance(program({})), status(program({})).key, actions(program({}))]).toEqual(["ghost", "state.get", ["install"]]);
 });
 
 test("without a signed installer NOAH only shows the way", () => {

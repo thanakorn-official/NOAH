@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { MoaiName, Tone } from "./moai";
+import { Moai } from "./pictures";
 
 /** The ground settings lie on: at the side or the bottom of the window, or a piece of its own. */
 export function Panel({ edge = "none", children }: { edge?: "side" | "bottom" | "none"; children: ReactNode }) {
@@ -14,5 +16,38 @@ export function Ask({ title, text, danger, children }: { title?: string; text: s
       <p>{text}</p>
       <div className="ui-actions">{children}</div>
     </section>
+  );
+}
+
+/** The card beside the tray. Its window has no height of its own: `onFit` gets the height of the page, the
+ *  first time and whenever it changes. `onClose` is for the Escape key. */
+export function Card({ of, tone, title, text, onFit, onClose, children }: {
+  of: MoaiName; tone?: Tone; title: string; text?: string | undefined;
+  onFit: (height: number, first: boolean) => void; onClose: () => void; children?: ReactNode;
+}) {
+  const card = useRef<HTMLDivElement>(null);
+  const calls = useRef({ onFit, onClose });
+  calls.current = { onFit, onClose };
+  useEffect(() => {
+    if (!card.current) return;
+    let first = true;
+    const watch = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      calls.current.onFit(Math.ceil(entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height), first);
+      first = false;
+    });
+    watch.observe(card.current);
+    const down = (event: KeyboardEvent) => { if (event.key === "Escape") calls.current.onClose(); };
+    window.addEventListener("keydown", down);
+    return () => { watch.disconnect(); window.removeEventListener("keydown", down); };
+  }, []);
+  return (
+    <div ref={card} className="ui-card">
+      <header>
+        <Moai of={of} size={52} {...(tone && { tone })} />
+        <div><h1>{title}</h1>{text && <p>{text}</p>}</div>
+      </header>
+      {children}
+    </div>
   );
 }

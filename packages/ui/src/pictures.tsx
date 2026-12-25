@@ -1,16 +1,29 @@
-import type { ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { LOGOS } from "./logos";
+import { drawMoai, type MoaiName, type Tone } from "./moai";
 
-export type StoneState = "whole" | "half" | "outline" | "buried";
+/** A ghost is not here yet; a buried one shows only its head, because it cannot be had yet. */
+export type MoaiState = "whole" | "ghost" | "buried";
 
-/** A program or a provider as a stone. `filled` is how much of it has arrived, in percent. */
-export function Stone({ state, small, busy, filled, children }: {
-  state: StoneState; small?: boolean; busy?: boolean; filled?: number | undefined; children?: ReactNode;
+const drawn = new Map<string, string>();
+function picture(of: MoaiName, near: boolean, tone: Tone): string {
+  const key = `${of} ${near} ${tone}`;
+  let url = drawn.get(key);
+  if (!url) drawn.set(key, url = `data:image/svg+xml,${encodeURIComponent(drawMoai(of, { near, tone }))}`);
+  return url;
+}
+
+/** The moai of a program, with its thing. `filled` is how much of it has arrived, in percent, from the
+ *  ground up; the rest is a ghost. */
+export function Moai({ of, size, state = "whole", tone = "stone", filled }: {
+  of: MoaiName; size: number; state?: MoaiState; tone?: Tone; filled?: number | undefined;
 }) {
+  const url = picture(of, size <= 32, tone);
+  const image = (style?: CSSProperties) => <img src={url} alt="" draggable={false} style={style} />;
   return (
-    <span className="ui-stone" data-state={state} data-small={small ? "" : undefined} data-busy={busy ? "" : undefined} aria-hidden="true">
-      {filled !== undefined && <span className="ui-fill" style={{ height: `${filled}%` }} />}
-      {children}
+    <span className="ui-moai" data-state={filled === undefined ? state : "ghost"} style={{ width: size, height: size }} aria-hidden="true">
+      {image()}
+      {filled !== undefined && image({ clipPath: `inset(${100 - filled}% 0 0)` })}
     </span>
   );
 }
