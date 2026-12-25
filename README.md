@@ -9,7 +9,7 @@
 
 | หมวด | โปรแกรม | สถานะ |
 |---|---|---|
-| Extensions | AI Workspace | กำลังทำ |
+| Extensions | [AI Workspace](https://github.com/thanakorn-official/AI-Workspace) | Windows |
 | Extensions | [Chat](https://github.com/thanakorn-official/Chat) | Windows |
 | Extensions | [Deck](https://github.com/thanakorn-official/Deck) | Windows |
 | Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | โหลดลงมือถือ Android ผ่าน QR |

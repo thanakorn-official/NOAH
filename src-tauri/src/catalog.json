@@ -5,7 +5,7 @@
       "th": "สั่งงานครั้งเดียว ให้ทีม AI แบ่งงานและแก้โปรเจกต์ให้ พร้อมดูทุกขั้นแบบสด",
       "en": "Give one request. A team of AI agents splits it up and edits your project while you watch each step."
     },
-    "repo": "thanakorn-official/Workspace", "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
+    "repo": "thanakorn-official/AI-Workspace", "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
   },
   {
     "id": "chat", "section": "extensions", "name": "Chat",
