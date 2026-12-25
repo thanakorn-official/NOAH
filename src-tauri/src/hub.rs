@@ -24,7 +24,11 @@ const RETRY_FAILED: Duration = Duration::from_secs(24 * 60 * 60);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(tag = "step", rename_all = "camelCase")]
 pub enum Work {
-    Downloading { percent: u8 },
+    /// Its turn is still to come.
+    Waiting,
+    Downloading {
+        percent: u8,
+    },
     Installing,
     Uninstalling,
 }
@@ -222,11 +226,55 @@ impl Hub {
         let _ = app.emit(EVENT, ());
     }
 
+    /// The installed programs NOAH has a newer version of, and whether each is open.
+    fn outdated(&self) -> Vec<(&'static Program, bool)> {
+        let running = installed::running();
+        let entries = lock(&self.entries);
+        let programs = catalog::programs().iter().filter_map(|program| {
+            let here = installed(program)?;
+            let latest = entries.get(program.id.as_str())?.latest.as_ref()?;
+            let newer = !latest.manual && is_newer(&latest.version, &here.version);
+            let exe = exe(program, Some(&here))?;
+            newer.then(|| (program, installed::is_running(&running, &exe)))
+        });
+        programs.collect()
+    }
+
+    /// The names of those that did not work.
+    pub async fn update_all(
+        &self,
+        app: &AppHandle,
+        open_too: bool,
+    ) -> Result<Vec<&'static str>, Problem> {
+        let job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        let mut programs = self.outdated();
+        programs.retain(|(_, open)| open_too || !open);
+        for (program, _) in &programs {
+            self.change(app, &program.id, |entry| entry.work = Some(Work::Waiting));
+        }
+        let mut failed = Vec::new();
+        for (program, _) in programs {
+            if self.install_now(app, &program.id, &job).await.is_err() {
+                failed.push(program.name.as_str());
+            }
+        }
+        Ok(failed)
+    }
+
     /// Installs or updates a program: download, check the signature, run the installer, and look
     /// whether Windows now lists the new version.
     pub async fn install(&self, app: &AppHandle, id: &str) -> Result<(), Problem> {
+        let job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        self.install_now(app, id, &job).await
+    }
+
+    async fn install_now(
+        &self,
+        app: &AppHandle,
+        id: &str,
+        _job: &tokio::sync::MutexGuard<'_, ()>,
+    ) -> Result<(), Problem> {
         let (program, product) = windows_program(id)?;
-        let _job = self.job.try_lock().map_err(|_| Problem::Busy)?;
         let release = lock(&self.entries)
             .get(program.id.as_str())
             .and_then(|entry| entry.latest.clone())

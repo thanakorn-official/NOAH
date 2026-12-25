@@ -1,8 +1,8 @@
 /** What KeepTang knows about the user's money, one month at a time, and a question to an AI about it. */
 import { Actions, Ask, Button, Hint, IconButton, Problem as Wrong } from "@noah/ui";
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, FileInput, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, FileInput, Play, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { api, onMoney, type Problem, type Report, type Unanswered } from "./api";
+import { api, onMoney, onProviders, type Problem, type Report, type Unanswered } from "./api";
 import { problemText, type Language, type T } from "./i18n";
 import { around, baht, compared, monthName, ticks } from "./money";
 
@@ -84,7 +84,7 @@ function Categories({ report, language, t }: { report: Report; language: Languag
   );
 }
 
-function OpenFile({ first, language, t }: { first: boolean; language: Language; t: T }) {
+function OpenFile({ first, again, language, t }: { first: boolean; again?: boolean; language: Language; t: T }) {
   const input = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const open = (file: File | undefined) => {
@@ -94,13 +94,13 @@ function OpenFile({ first, language, t }: { first: boolean; language: Language; 
   return (
     <>
       <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => open(event.target.files?.[0])} />
-      <Button kind={first ? "primary" : "plain"} icon={FileInput} onClick={() => input.current?.click()}>{t(first ? "money.file" : "money.again")}</Button>
+      <Button kind={first ? "primary" : "plain"} icon={FileInput} onClick={() => input.current?.click()}>{t(again ? "money.again" : "money.file")}</Button>
       {problem && <Wrong>{problemText(language, problem)}</Wrong>}
     </>
   );
 }
 
-export function MoneyPage({ money, language, syncs, t, onBack }: { money: Money; language: Language; syncs: boolean; t: T; onBack: () => void }) {
+export function MoneyPage({ money, language, syncs, t, onBack, onKeepTang }: { money: Money; language: Language; syncs: boolean; t: T; onBack: () => void; onKeepTang: (() => void) | null }) {
   const { report, loaded, choose } = money;
   const [asking, setAsking] = useState(false);
   if (!loaded) return null;
@@ -109,9 +109,12 @@ export function MoneyPage({ money, language, syncs, t, onBack }: { money: Money;
       <div className="money" data-empty="">
         <Button kind="quiet" icon={ArrowLeft} onClick={onBack}>{t("money.back")}</Button>
         <h2>{t("money.empty")}</h2>
-        <p>{t("money.how")}</p>
         {syncs && <p>{t("money.sync")}</p>}
-        <Actions><OpenFile first language={language} t={t} /></Actions>
+        <p>{t("money.how")}</p>
+        <Actions>
+          {onKeepTang && <Button kind="primary" icon={Play} onClick={onKeepTang}>{t("money.openKeepTang")}</Button>}
+          <OpenFile first={!onKeepTang} language={language} t={t} />
+        </Actions>
         <Hint>{t("money.private")}</Hint>
       </div>
     );
@@ -154,7 +157,7 @@ export function MoneyPage({ money, language, syncs, t, onBack }: { money: Money;
           <Ask danger text={t("money.forgetAsk")} close={{ name: t("cancel"), run: () => setAsking(false) }}>
             <Button kind="danger" onClick={() => { setAsking(false); void api.moneyForget(); }}>{t("money.forgetYes")}</Button>
           </Ask>
-        ) : <Actions><OpenFile first={false} language={language} t={t} /><Button kind="quiet" icon={Trash2} onClick={() => setAsking(true)}>{t("money.forget")}</Button></Actions>}
+        ) : <Actions><OpenFile first={false} again language={language} t={t} /><Button kind="quiet" icon={Trash2} onClick={() => setAsking(true)}>{t("money.forget")}</Button></Actions>}
       </footer>
     </div>
   );
@@ -172,7 +175,17 @@ export function AskPanel({ money, t, onConnect }: { money: Money; t: T; onConnec
   const asked = useRef(0);
   const month = money.report?.month;
 
-  useEffect(() => { void api.moneyAdvisers().then((all) => { setAdvisers(all); setAdviser((now) => now || (all[0]?.[0] ?? "")); }, () => setAdvisers([])); }, []);
+  useEffect(() => {
+    const load = () => void api.moneyAdvisers().then((all) => {
+      setAdvisers(all);
+      setAdviser((now) => (all.some(([id]) => id === now) ? now : all[0]?.[0] ?? ""));
+    }, () => setAdvisers([]));
+    load();
+    // Looking at the providers tells of every one of them.
+    let soon = 0;
+    const stop = onProviders(() => { window.clearTimeout(soon); soon = window.setTimeout(load, 500); });
+    return () => { window.clearTimeout(soon); void stop.then((off) => off()); };
+  }, []);
   // An answer belongs to the month it was asked about.
   useEffect(() => { asked.current += 1; setAnswer(null); setWhy(null); setAsking(false); }, [month]);
   if (!month) return null;

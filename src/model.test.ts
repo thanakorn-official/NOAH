@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Cli, Program } from "./api";
 import { translator } from "./i18n";
-import { accountName, actions, cliState, resetText, signOutAsk, stance, status, windowText } from "./model";
+import { accountName, actions, cliState, outdated, resetText, signOutAsk, stance, status, windowText } from "./model";
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
@@ -28,6 +28,13 @@ test("without a signed installer NOAH only shows the way", () => {
 test("an update comes before opening", () => {
   const old = program({ installed: "2.0.0", update: true, running: true });
   expect([stance(old), status(old).key, actions(old)]).toEqual(["whole", "state.update", ["update", "open"]]);
+});
+
+test("update all takes on what NOAH can install, and knows what is open", () => {
+  const old = { installed: "2.0.0", update: true };
+  const programs = [program({ id: "a", ...old }), program({ id: "b", ...old, running: true }), program({ id: "c", ...old, latest: { ...release, manual: true } }), program({ id: "d", installed: "2.0.1" })];
+  const { all, open } = outdated(programs);
+  expect([all.map(({ id }) => id), open.map(({ id }) => id)]).toEqual([["a", "b"], ["b"]]);
 });
 
 test("nothing can be started while it is being worked on", () => {

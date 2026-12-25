@@ -12,13 +12,19 @@ export function stance(program: Program): MoaiState {
 export function status(program: Program): { key: Key; percent?: number } {
   const { work } = program;
   if (work?.step === "downloading") return { key: "state.downloading", percent: work.percent };
-  if (work) return { key: work.step === "installing" ? "state.installing" : "state.uninstalling" };
+  if (work) return { key: `state.${work.step}` };
   if (program.soon) return { key: "state.soon" };
   if (program.android) return { key: "state.phone" };
   if (program.update) return { key: "state.update" };
   if (program.installed) return { key: program.running ? "state.running" : "state.installed" };
   if (!program.latest) return { key: "state.unknown" };
   return { key: program.latest.manual ? "state.page" : "state.get" };
+}
+
+/** The programs "update all" takes on, and those of them that are open and would be closed for it. */
+export function outdated(programs: Program[]): { all: Program[]; open: Program[] } {
+  const all = programs.filter((program) => program.update && program.latest?.manual === false);
+  return { all, open: all.filter((program) => program.running) };
 }
 
 export type Action = "open" | "install" | "update" | "link";

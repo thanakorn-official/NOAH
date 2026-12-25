@@ -17,9 +17,11 @@ use run::Exe;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::process::Child;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use usage::Usage;
 
 /// Tells the window to read the providers again.
@@ -31,6 +33,9 @@ const GEMINI_KEPT: &str = "gemini-cli-api-key/default-api-key";
 const INSTALL: Duration = Duration::from_secs(20 * 60);
 /// Usage moves slowly, and asking starts a program each time.
 const USAGE_AGE: Duration = Duration::from_secs(5 * 60);
+/// How often a program is looked at while the user signs in to it, and for how long.
+const FOLLOW_EVERY: Duration = Duration::from_secs(3);
+const FOLLOW: Duration = Duration::from_secs(15 * 60);
 
 enum Source {
     Winget(&'static str),
@@ -161,6 +166,8 @@ struct CliState {
     signed_in: Option<bool>,
     plan: Option<String>,
     usage: Option<Usage>,
+    /// The console window where the user signs in or out, by its number.
+    window: Option<u32>,
     work: Option<Work>,
     problem: Option<Problem>,
 }
@@ -183,6 +190,8 @@ struct CliView {
     accounts: Vec<accounts::View>,
     /// "here" when NOAH can sign it out, "window" when it does so in a window of its own.
     sign_out: Option<&'static str>,
+    /// A console window is open for signing in or out.
+    waiting: bool,
     work: Option<Work>,
     problem: Option<Problem>,
 }
@@ -226,6 +235,8 @@ pub struct Providers {
     looking: tokio::sync::Mutex<()>,
     installing: tokio::sync::Mutex<()>,
     usage_read: tokio::sync::Mutex<Option<Instant>>,
+    /// Someone signed in since, so what was read says nothing about them.
+    usage_due: AtomicBool,
     /// The models Antigravity listed, once they were asked for.
     listed: tokio::sync::Mutex<Vec<(String, String)>>,
 }
@@ -258,6 +269,7 @@ impl Providers {
             looking: tokio::sync::Mutex::default(),
             installing: tokio::sync::Mutex::default(),
             usage_read: tokio::sync::Mutex::default(),
+            usage_due: AtomicBool::default(),
             listed: tokio::sync::Mutex::default(),
         })
     }
@@ -291,6 +303,7 @@ impl Providers {
                             SignOut::Window(_) => Some("window"),
                             SignOut::Unknown => None,
                         },
+                        waiting: state.window.is_some(),
                         work: state.work,
                         problem: state.problem,
                     }
@@ -374,9 +387,14 @@ impl Providers {
             }
         }
         self.change(app, cli.id, |state| {
+            let signed_in = found.signed_in == Some(true);
+            if signed_in && state.signed_in != Some(true) {
+                self.usage_due.store(true, Ordering::Relaxed);
+            }
+            found.window = state.window;
             found.work = state.work;
             found.problem = state.problem.filter(|_| found.file.is_none());
-            found.usage = state.usage.take().filter(|_| found.signed_in == Some(true));
+            found.usage = state.usage.take().filter(|_| signed_in);
             *state = found;
         });
     }
@@ -423,10 +441,63 @@ impl Providers {
             .ok_or(Problem::InstallFailed)
     }
 
-    pub fn sign_in(&self, id: &str) -> Answer {
+    pub fn sign_in(&self, app: &AppHandle, id: &str) -> Answer {
         let cli = cli(id)?;
         let args = cli.sign_in.ok_or(Problem::OpenFailed)?;
-        run::in_console(&self.found(cli)?, args).map_err(|_| Problem::OpenFailed)
+        self.in_window(app, cli, &self.found(cli)?, args, true)
+    }
+
+    /// Lets the user sign in or out in a console window, and follows how it goes: what comes of it shows up
+    /// without anyone asking.
+    fn in_window(
+        &self,
+        app: &AppHandle,
+        cli: &'static Cli,
+        exe: &Exe,
+        args: &[&str],
+        sign_in: bool,
+    ) -> Answer {
+        let window = run::in_console(exe, args).map_err(|_| Problem::OpenFailed)?;
+        self.change(app, cli.id, |state| state.window = Some(window.id()));
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            (app.state::<Self>())
+                .follow(&app, cli, window, sign_in)
+                .await;
+        });
+        Ok(())
+    }
+
+    /// Until it is done, the window is closed, or another one or another account took its place.
+    async fn follow(&self, app: &AppHandle, cli: &'static Cli, mut window: Child, sign_in: bool) {
+        let number = window.id();
+        let state =
+            |read: fn(&CliState) -> Option<bool>| lock(&self.clis).get(cli.id).and_then(read);
+        let mine =
+            || (lock(&self.clis).get(cli.id)).is_some_and(|state| state.window == Some(number));
+        let account = self.accounts.active(cli.id);
+        let started = Instant::now();
+        loop {
+            tokio::time::sleep(FOLLOW_EVERY).await;
+            // Looked at before the program is, so that what it did last is seen.
+            let over = started.elapsed() > FOLLOW || !matches!(window.try_wait(), Ok(None));
+            let Ok(exe) = self.found(cli) else { break };
+            let home = self.accounts.home(cli.id);
+            let now = signed_in(cli.id, &exe, home.as_deref()).await.signed_in;
+            if !mine() || self.accounts.active(cli.id) != account {
+                break;
+            }
+            if now != state(|state| state.signed_in) {
+                self.look_again(app, cli).await;
+            }
+            if over || now == Some(sign_in) {
+                break;
+            }
+        }
+        if mine() {
+            self.change(app, cli.id, |state| state.window = None);
+        }
+        self.read_usage(app, false).await;
     }
 
     fn exe(&self, cli: &Cli, file: impl Into<PathBuf>) -> Exe {
@@ -451,7 +522,7 @@ impl Providers {
         match cli.sign_out {
             SignOut::Quiet(args) => drop(run::output(&exe, args, ASK).await),
             SignOut::Window(args) => {
-                return run::in_console(&exe, args).map_err(|_| Problem::OpenFailed);
+                return self.in_window(app, cli, &exe, args, false);
             }
             SignOut::Kept => forget_gemini()?,
             SignOut::Unknown => return Err(Problem::SignOutFailed),
@@ -481,9 +552,8 @@ impl Providers {
     pub async fn add_account(&self, app: &AppHandle, id: &str) -> Answer {
         let cli = cli(id)?;
         self.accounts.add(cli.id)?;
-        let opened = self.sign_in(id);
         self.look_again(app, cli).await;
-        opened
+        self.sign_in(app, id)
     }
 
     pub async fn choose_account(
@@ -554,7 +624,8 @@ impl Providers {
         } else {
             USAGE_AGE
         };
-        if read.is_some_and(|read| read.elapsed() < age) {
+        let due = self.usage_due.swap(false, Ordering::Relaxed);
+        if !due && read.is_some_and(|read| read.elapsed() < age) {
             return;
         }
         if !*lock(&self.looked) {
@@ -602,6 +673,11 @@ impl Providers {
             })
         });
         known.collect()
+    }
+
+    /// The APIs are other ones now.
+    pub fn changed(&self, app: &AppHandle) {
+        let _ = app.emit(EVENT, ());
     }
 
     fn change_apis<T>(&self, change: impl FnOnce(&mut Vec<Api>) -> T) -> Answer<T> {

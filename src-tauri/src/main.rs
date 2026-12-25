@@ -73,6 +73,28 @@ async fn install_program(app: AppHandle, hub: tauri::State<'_, Hub>, id: String)
     hub.install(&app, &id).await
 }
 
+/// Updates every program that has a newer version, one after the other, and NOAH itself last. Says which
+/// did not work. Programs that are open are closed for it and opened again, unless `open_too` is false.
+#[tauri::command]
+async fn update_all(
+    app: AppHandle,
+    hub: tauri::State<'_, Hub>,
+    open_too: bool,
+) -> Answer<Vec<&'static str>> {
+    let failed = hub.update_all(&app, open_too).await?;
+    let updater = app.state::<SelfUpdate>();
+    let newer = matches!(
+        updater.state(),
+        State::Available { .. } | State::Ready { .. }
+    );
+    // NOAH comes back without what it had to say.
+    if newer && failed.is_empty() {
+        updater.check(&app, true).await;
+        updater.install(&app, After::Show);
+    }
+    Ok(failed)
+}
+
 #[tauri::command]
 async fn uninstall_program(app: AppHandle, hub: tauri::State<'_, Hub>, id: String) -> Answer {
     hub.uninstall(&app, &id).await
@@ -180,8 +202,8 @@ async fn install_cli(app: AppHandle, providers: tauri::State<'_, Providers>, id:
 }
 
 #[tauri::command(async)]
-fn sign_in_cli(providers: tauri::State<'_, Providers>, id: String) -> Answer {
-    providers.sign_in(&id)
+fn sign_in_cli(app: AppHandle, providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.sign_in(&app, &id)
 }
 
 #[tauri::command]
@@ -235,6 +257,7 @@ async fn remove_cli_account(
 
 #[tauri::command]
 async fn connect_api(
+    app: AppHandle,
     providers: tauri::State<'_, Providers>,
     preset: Option<String>,
     name: String,
@@ -243,22 +266,35 @@ async fn connect_api(
 ) -> Answer {
     providers
         .connect(preset.as_deref(), &name, &url, &key)
-        .await
+        .await?;
+    providers.changed(&app);
+    Ok(())
 }
 
 #[tauri::command(async)]
-fn choose_api_model(providers: tauri::State<'_, Providers>, id: String, model: String) -> Answer {
-    providers.choose_model(&id, &model)
+fn choose_api_model(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+    model: String,
+) -> Answer {
+    providers.choose_model(&id, &model)?;
+    providers.changed(&app);
+    Ok(())
 }
 
 #[tauri::command(async)]
-fn prefer_api(providers: tauri::State<'_, Providers>, id: String) -> Answer {
-    providers.prefer(&id)
+fn prefer_api(app: AppHandle, providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.prefer(&id)?;
+    providers.changed(&app);
+    Ok(())
 }
 
 #[tauri::command(async)]
-fn disconnect_api(providers: tauri::State<'_, Providers>, id: String) -> Answer {
-    providers.disconnect(&id)
+fn disconnect_api(app: AppHandle, providers: tauri::State<'_, Providers>, id: String) -> Answer {
+    providers.disconnect(&id)?;
+    providers.changed(&app);
+    Ok(())
 }
 
 /// Opens the page where a provider hands out keys.
@@ -411,6 +447,7 @@ fn main() {
             overview,
             check_updates,
             install_program,
+            update_all,
             uninstall_program,
             open_program,
             open_link,

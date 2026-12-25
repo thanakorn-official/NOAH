@@ -8,6 +8,7 @@ export type Problem =
   | "inUse" | "signOutFailed" | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang";
 
 export type Work =
+  | { step: "waiting" }
   | { step: "downloading"; percent: number }
   | { step: "installing" }
   | { step: "uninstalling" };
@@ -83,6 +84,8 @@ export interface Cli {
   accounts: CliAccount[];
   /** "window" when the program asks which account in a window of its own. */
   signOut: "here" | "window" | null;
+  /** A console window is open in which the user signs in or out. */
+  waiting: boolean;
   work: "installing" | "installingNode" | "uninstalling" | null;
   problem: Problem | null;
 }
@@ -118,6 +121,8 @@ export const api = {
   overview: () => invoke<Overview>("overview"),
   check: () => invoke<void>("check_updates"),
   install: (id: string) => invoke<void>("install_program", { id }),
+  /** Answers with the names of the programs that did not work. */
+  updateAll: (openToo: boolean) => invoke<string[]>("update_all", { openToo }),
   uninstall: (id: string) => invoke<void>("uninstall_program", { id }),
   open: (id: string) => invoke<void>("open_program", { id }),
   openLink: (id: string) => invoke<void>("open_link", { id }),

@@ -1,10 +1,10 @@
 /** The window: programs as moai on their two platforms, and a panel about the chosen one or the settings. */
-import { Button, IconButton, Moai, MOAIS, Panel, type MoaiName } from "@noah/ui";
-import { CloudOff, RefreshCw, Settings as Gear } from "lucide-react";
+import { Ask, Button, IconButton, Moai, MOAIS, Panel, Problem as Wrong, type MoaiName } from "@noah/ui";
+import { CloudOff, Download, RefreshCw, Settings as Gear } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
 import { problemText, translator, type Language, type T } from "./i18n";
-import { stance, status } from "./model";
+import { outdated, stance, status } from "./model";
 import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
 import { ProgramPanel } from "./ProgramPanel";
 import { ProvidersPage } from "./ProvidersPage";
@@ -54,6 +54,9 @@ export function App() {
   const [chosen, setChosen] = useState("microphone");
   const [problem, setProblem] = useState<{ id: string; problem: Problem } | null>(null);
 
+  const [asking, setAsking] = useState(false);
+  const [notUpdated, setNotUpdated] = useState<string | null>(null);
+
   const money = useMoney(chosen === MONEY);
 
   const load = useCallback(() => {
@@ -90,6 +93,19 @@ export function App() {
     void work.catch((error: Problem) => setProblem({ id, problem: error })).finally(load);
   };
 
+  const { all, open } = outdated(overview.programs);
+  const newer = self.step === "ready" || self.step === "available" ? 1 : 0;
+  const working = overview.programs.some((item) => item.work);
+  const names = open.map((item) => item.name).join(", ");
+  const updateAll = (openToo: boolean) => {
+    setAsking(false);
+    setNotUpdated(null);
+    void api.updateAll(openToo).then(
+      (failed) => { if (failed.length > 0) setNotUpdated(t("updateFailed", { names: failed.join(", ") })); },
+      (error: Problem) => setNotUpdated(problemText(language, error)),
+    ).finally(load);
+  };
+
   const program = overview.programs.find((item) => item.id === chosen);
   const shown = problem?.id === chosen ? problem.problem : program?.problem;
   const time = overview.checkedAt && new Date(overview.checkedAt).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
@@ -101,7 +117,9 @@ export function App() {
         <Moai of="noah" size={38} />
         <h1>NOAH</h1>
         <span className="spacer" />
-        {(self.step === "ready" || self.step === "available") && (
+        {all.length > 0 ? (
+          <Button kind="primary" icon={Download} disabled={working} onClick={() => (open.length > 0 ? setAsking(true) : updateAll(true))}>{t("updateAll", { count: all.length + newer })}</Button>
+        ) : (self.step === "ready" || self.step === "available") && (
           <Button kind="primary" onClick={() => void api.installSelfUpdate()}>{t("updateSelf", { version: self.version })}</Button>
         )}
         <span className="checked" role="status">
@@ -112,7 +130,14 @@ export function App() {
         <IconButton name={t("settings")} icon={Gear} aria-pressed={chosen === SETTINGS} onClick={() => setChosen(chosen === SETTINGS ? "microphone" : SETTINGS)} />
       </header>
       <main>
-        {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : chosen === MONEY ? <MoneyPage money={money} language={language} syncs={overview.programs.some((item) => item.id === "keeptang" && !item.android)} t={t} onBack={() => setChosen("keeptang")} /> : (["extensions", "toolkits"] as const).map((section) => (
+        {asking && open.length > 0 && !working && (
+          <Ask danger text={t("updateAllAsk", { names })} close={{ name: t("cancel"), run: () => setAsking(false) }}>
+            {all.length > open.length && <Button onClick={() => updateAll(false)}>{t("updateClosed", { count: all.length - open.length })}</Button>}
+            <Button kind="primary" onClick={() => updateAll(true)}>{t("updateAllYes")}</Button>
+          </Ask>
+        )}
+        {notUpdated && <Wrong close={{ name: t("cancel"), run: () => setNotUpdated(null) }}>{notUpdated}</Wrong>}
+        {chosen === SETTINGS ? <ProvidersPage language={language} t={t} /> : chosen === MONEY ? <MoneyPage money={money} language={language} syncs={overview.programs.some((item) => item.id === "keeptang" && !item.android)} t={t} onBack={() => setChosen("keeptang")} onKeepTang={overview.programs.some((item) => item.id === "keeptang" && item.installed) ? () => run(MONEY, api.open("keeptang")) : null} /> : (["extensions", "toolkits"] as const).map((section) => (
           <Platform key={section} title={t(section)} programs={overview.programs.filter((item) => item.section === section)} chosen={chosen} onChoose={setChosen} t={t} />
         ))}
       </main>

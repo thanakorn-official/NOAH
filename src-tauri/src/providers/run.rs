@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 use std::path::PathBuf;
-use std::process::{Command as Spawn, Stdio};
+use std::process::{Child, Command as Spawn, Stdio};
 use std::time::Duration;
 use tokio::process::Command;
 use winreg::RegKey;
@@ -157,7 +157,7 @@ pub async fn output(exe: &Exe, args: &[&str], limit: Duration) -> Option<Output>
 }
 
 /// Opens a program in a console window of its own, which stays open so that its last words can be read.
-pub fn in_console(exe: &Exe, args: &[&str]) -> std::io::Result<()> {
+pub fn in_console(exe: &Exe, args: &[&str]) -> std::io::Result<Child> {
     use std::os::windows::process::CommandExt;
     let line = format!(r#"/d /s /k ""{}" {}""#, exe.file.display(), args.join(" "));
     let mut command = Spawn::new("cmd.exe");
@@ -171,7 +171,6 @@ pub fn in_console(exe: &Exe, args: &[&str]) -> std::io::Result<()> {
         .current_dir(std::env::home_dir().unwrap_or_else(std::env::temp_dir))
         .creation_flags(CREATE_NEW_CONSOLE)
         .spawn()
-        .map(drop)
 }
 
 /// The first thing in the text that looks like a version: `codex-cli 0.179.0` is 0.179.0.
@@ -240,7 +239,7 @@ mod tests {
             file,
             env: vec![("CODEX_HOME", "there".into())],
         };
-        in_console(&exe, &["login"]).unwrap();
+        in_console(&exe, &["login"]).unwrap().wait().unwrap();
         for _ in 0..50 {
             std::thread::sleep(Duration::from_millis(100));
             if let Ok(text) = std::fs::read_to_string(&said)

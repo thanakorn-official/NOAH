@@ -23,7 +23,7 @@ function CliRow({ cli, looked, busy, language, t, run }: {
       <span className="provider-logo" data-off={state === "missing" || state === "looking" ? "" : undefined}><Logo of={cli.id} name={cli.name} size={26} /></span>
       <div className="provider-text">
         <h3>{cli.name} <span>{cli.maker}</span></h3>
-        <p role="status">{cli.work ? t(`cli.${cli.work}`) : t(`cli.${state}`)}{!cli.work && details && <span className="details">{details}</span>}</p>
+        <p role="status">{cli.work ? t(`cli.${cli.work}`) : cli.waiting ? t("cli.waiting") : t(`cli.${state}`)}{!cli.work && !cli.waiting && details && <span className="details">{details}</span>}</p>
         {note && <Hint>{t(note)}</Hint>}
         {!cli.installed && cli.needsNode && looked && <Hint>{t("cli.needsNode")}</Hint>}
         {cli.problem && <Wrong>{problemText(language, cli.problem)}</Wrong>}
