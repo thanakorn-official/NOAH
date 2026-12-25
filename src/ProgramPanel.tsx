@@ -82,9 +82,8 @@ export function ProgramPanel({ program, state, problem, language, t, run, onMone
       )}
       {installed && !program.work && (
         asking ? (
-          <Ask danger text={t("uninstallAsk", { name: program.name }) + (program.running ? ` ${t("uninstallRunning")}` : "")}>
+          <Ask danger text={t("uninstallAsk", { name: program.name }) + (program.running ? ` ${t("uninstallRunning")}` : "")} close={{ name: t("cancel"), run: () => setAsking(false) }}>
             <Button kind="danger" onClick={() => { setAsking(false); run(api.uninstall(id)); }}>{t("uninstall")}</Button>
-            <Button autoFocus onClick={() => setAsking(false)}>{t("cancel")}</Button>
           </Ask>
         ) : (
           <Button kind="quiet" icon={Trash2} onClick={() => setAsking(true)}>{t("uninstall")}</Button>

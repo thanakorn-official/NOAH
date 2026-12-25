@@ -8,5 +8,8 @@ pub mod card;
 pub mod files;
 pub mod selfupdate;
 
+/// Who made these programs. Every one of them carries it, whatever name a copy is given.
+pub const CREDIT: &str = "(c) 2026 Thanakorn Ruenayu, https://github.com/thanakorn-official";
+
 /// Passed by Windows at sign-in and by installers after a quiet update: start without a window.
 pub const HIDDEN_ARG: &str = "--hidden";

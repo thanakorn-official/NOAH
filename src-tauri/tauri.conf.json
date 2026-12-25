@@ -17,6 +17,8 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "Thanakorn Ruenayu",
+    "copyright": "© 2026 Thanakorn Ruenayu (github.com/thanakorn-official)",
     "targets": ["nsis"],
     "createUpdaterArtifacts": true,
     "resources": { "../LICENSE": "LICENSE.txt" },

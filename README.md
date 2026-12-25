@@ -87,3 +87,7 @@ src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรม�
 โลโก้ของผู้ให้บริการ AI มาจาก [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) ยกเว้น Typhoon ที่มาจากเว็บของ Typhoon เอง เครื่องหมายการค้าเป็นของเจ้าของแต่ละราย
 
 วิธีปล่อยเวอร์ชันและเพิ่มโปรแกรมใหม่อยู่ใน [docs/RELEASING.md](docs/RELEASING.md)
+
+## ผู้สร้าง
+
+© 2026 Thanakorn Ruenayu ([@thanakorn-official](https://github.com/thanakorn-official)) เป็นผู้ออกแบบและพัฒนา NOAH กับทุกโปรแกรมในนี้ โค้ดใช้สัญญาอนุญาต [MIT](LICENSE) ซึ่งให้นำไปใช้ต่อได้ แต่ต้องคงชื่อผู้สร้างไว้

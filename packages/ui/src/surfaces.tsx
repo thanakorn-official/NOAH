@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { Close, type Closing } from "./Close";
 import type { MoaiName, Tone } from "./moai";
 import { Moai } from "./pictures";
 
@@ -8,10 +9,13 @@ export function Panel({ edge = "none", children }: { edge?: "side" | "bottom" | 
   return <Tag className="ui-panel" data-edge={edge}>{children}</Tag>;
 }
 
-/** Something for the user to decide, with its buttons in `children`. `danger` is for what cannot be undone. */
-export function Ask({ title, text, danger, children }: { title?: string; text: string; danger?: boolean; children: ReactNode }) {
+/** Something for the user to decide, with its buttons in `children`. `danger` is for what cannot be undone.
+ *  `close` puts an X in the corner: the question goes away and nothing happens. Where
+ *  something would be lost, Enter does that too. */
+export function Ask({ title, text, danger, close, children }: { title?: string; text: string; danger?: boolean; close?: Closing; children: ReactNode }) {
   return (
-    <section className="ui-ask" role={danger ? "alertdialog" : undefined} aria-label={title ?? text} data-danger={danger ? "" : undefined}>
+    <section className="ui-ask" role={danger ? "alertdialog" : undefined} aria-label={title ?? text} data-danger={danger ? "" : undefined} data-closes={close ? "" : undefined}>
+      {close && <Close {...close} focus={danger} />}
       {title && <h2>{title}</h2>}
       <p>{text}</p>
       <div className="ui-actions">{children}</div>

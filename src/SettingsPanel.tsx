@@ -1,4 +1,4 @@
-import { Choice, Problem, Switch } from "@noah/ui";
+import { Choice, Credit, Problem, Switch } from "@noah/ui";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings } from "./api";
 import { problemText, type Key, type T } from "./i18n";
@@ -31,6 +31,7 @@ export function SettingsPanel({ overview, self, t, onChanged }: { overview: Over
       <section className="notes">
         <h3>{t("aboutNoah", { version: overview.version })}</h3>
         <p role="status">{selfText(self, t)}</p>
+        <Credit />
       </section>
     </>
   );

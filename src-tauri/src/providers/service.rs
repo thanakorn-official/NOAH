@@ -390,7 +390,8 @@ mod tests {
     async fn only_programs_of_the_catalog_are_opened() {
         let url = serve(Router::new().route("/v1/programs/{id}/open", post(open))).await;
         let http = reqwest::Client::new();
-        for id in ["nothing", "keeptang", "..%5C..%5Ccalc.exe"] {
+        // Not one of the catalog: it may be installed here, and would really open.
+        for id in ["nothing", "noah", "..%5C..%5Ccalc.exe"] {
             let answer = http
                 .post(format!("{url}/v1/programs/{id}/open"))
                 .send()

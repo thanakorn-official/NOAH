@@ -54,9 +54,8 @@ export function CliManage({ cli, busy, t, run }: { cli: Cli; busy: boolean; t: T
           </fieldset>
         )}
         {question ? (
-          <Ask danger text={question.text}>
+          <Ask danger text={question.text} close={{ name: t("cancel"), run: () => setAsking(null) }}>
             <Button kind="danger" onClick={question.yes}>{question.button}</Button>
-            <Button autoFocus onClick={() => setAsking(null)}>{t("cancel")}</Button>
           </Ask>
         ) : (
           <Actions>

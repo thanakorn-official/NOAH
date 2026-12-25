@@ -64,6 +64,7 @@ pub struct SelfUpdate {
     state: Mutex<Option<State>>,
     ready: Mutex<Option<(Update, Vec<u8>)>>,
     working: tokio::sync::Mutex<()>,
+    before: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -102,6 +103,12 @@ pub fn came_back_hidden<R: Runtime>(app: &AppHandle<R>) -> bool {
 impl SelfUpdate {
     pub fn state(&self) -> State {
         lock(&self.state).clone().unwrap_or(State::Idle)
+    }
+
+    /// What to tidy up before an installer ends this program: nothing else runs by then, not even what
+    /// a program does when it is quit.
+    pub fn before_install(&self, tidy: impl Fn() + Send + 'static) {
+        *lock(&self.before) = Some(Box::new(tidy));
     }
 
     fn set<R: Runtime>(&self, app: &AppHandle<R>, state: State) {
@@ -180,6 +187,9 @@ impl SelfUpdate {
             };
             let _ = files::save(&file, &attempt);
         }
+        if let Some(tidy) = &*lock(&self.before) {
+            tidy();
+        }
         if update
             .restart_after_install(after != After::Quit)
             .install(bytes)
@@ -217,6 +227,8 @@ pub fn watch<R: Runtime>(
     app: &AppHandle<R>,
     auto: impl Fn(&AppHandle<R>) -> bool + Send + 'static,
 ) {
+    // Every program comes through here, so every one of them holds the text.
+    std::hint::black_box(crate::CREDIT);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(FIRST).await;

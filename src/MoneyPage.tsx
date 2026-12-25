@@ -151,9 +151,8 @@ export function MoneyPage({ money, language, syncs, t, onBack }: { money: Money;
       <footer>
         <Hint>{t("money.at", { time: at })} {t("money.private")} {t("money.leftOut")}</Hint>
         {asking ? (
-          <Ask danger text={t("money.forgetAsk")}>
+          <Ask danger text={t("money.forgetAsk")} close={{ name: t("cancel"), run: () => setAsking(false) }}>
             <Button kind="danger" onClick={() => { setAsking(false); void api.moneyForget(); }}>{t("money.forgetYes")}</Button>
-            <Button autoFocus onClick={() => setAsking(false)}>{t("cancel")}</Button>
           </Ask>
         ) : <Actions><OpenFile first={false} language={language} t={t} /><Button kind="quiet" icon={Trash2} onClick={() => setAsking(true)}>{t("money.forget")}</Button></Actions>}
       </footer>
