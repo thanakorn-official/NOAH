@@ -19,6 +19,9 @@ export interface Program {
   section: "extensions" | "toolkits";
   name: string;
   summary: { th: string; en: string };
+  /** There is an APK to get with the phone. */
+  phone: boolean;
+  /** Nothing for this PC, only that APK. */
   android: boolean;
   soon: boolean;
   installed: string | null;

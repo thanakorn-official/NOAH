@@ -5,7 +5,7 @@
       "th": "สั่งงานครั้งเดียว ให้ทีม AI แบ่งงานและแก้โปรเจกต์ให้ พร้อมดูทุกขั้นแบบสด",
       "en": "Give one request. A team of AI agents splits it up and edits your project while you watch each step."
     },
-    "repo": "thanakorn-official/AI-Workspace", "kind": { "type": "windows", "product": "AI Workspace", "exe": "noah.exe" }
+    "repo": "thanakorn-official/AI-Workspace", "product": "AI Workspace", "exe": "noah.exe"
   },
   {
     "id": "chat", "section": "extensions", "name": "Chat",
@@ -13,7 +13,7 @@
       "th": "ถาม AI เจ้าไหนก็ได้ในหน้าต่างเดียว แยกออกมาจาก AI Workspace",
       "en": "Ask any of your AI services from one window, on its own outside AI Workspace."
     },
-    "repo": "thanakorn-official/Chat", "kind": { "type": "windows", "product": "NOAH Chat", "exe": "noah-chat.exe" }
+    "repo": "thanakorn-official/Chat", "product": "NOAH Chat", "exe": "noah-chat.exe"
   },
   {
     "id": "deck", "section": "extensions", "name": "Deck",
@@ -21,15 +21,15 @@
       "th": "เปลี่ยนมือถือและแท็บเล็ตให้เป็นแผงปุ่มสั่งงานคอม ใช้ได้หลายเครื่องพร้อมกัน",
       "en": "Turns phones and tablets into button panels for this PC, several at a time."
     },
-    "repo": "thanakorn-official/Deck", "kind": { "type": "windows", "product": "NOAH Deck", "exe": "noah-deck.exe" }
+    "repo": "thanakorn-official/Deck", "product": "NOAH Deck", "exe": "noah-deck.exe"
   },
   {
     "id": "keeptang", "section": "extensions", "name": "KeepTang",
     "summary": {
-      "th": "เปลี่ยนสลิปโอนเงินเป็นบัญชีรายรับรายจ่าย สำหรับมือถือ Android 7.0 ขึ้นไป",
-      "en": "Turns bank slips into a record of your money. For phones with Android 7.0 or later."
+      "th": "บันทึกรายรับรายจ่าย บนมือถือ Android 7.0 ขึ้นไปอ่านจากสลิปโอนเงินให้เอง",
+      "en": "Keeps a record of your money. On phones with Android 7.0 or later it reads your bank slips."
     },
-    "repo": "thanakorn-official/KeepTang", "kind": { "type": "android" }
+    "repo": "thanakorn-official/KeepTang", "product": "KeepTang", "exe": "keeptang.exe", "phone": true
   },
   {
     "id": "microphone", "section": "toolkits", "name": "Microphone",
@@ -38,7 +38,7 @@
       "en": "Mutes and unmutes your microphone with one hotkey from any screen, full-screen games included."
     },
     "repo": "thanakorn-official/Microphone",
-    "kind": { "type": "windows", "product": "NOAH Microphone", "exe": "noah-microphone.exe" }
+    "product": "NOAH Microphone", "exe": "noah-microphone.exe"
   },
   {
     "id": "cast", "section": "toolkits", "name": "Cast",
@@ -47,7 +47,7 @@
       "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
     },
     "repo": "thanakorn-official/Cast",
-    "kind": { "type": "windows", "product": "CastNoah", "exe": "castnoah.exe" }
+    "product": "CastNoah", "exe": "castnoah.exe"
   },
   {
     "id": "killterminal", "section": "toolkits", "name": "KillTerminal",
@@ -56,7 +56,7 @@
       "en": "Shows which programs left a port open, and closes them in two clicks."
     },
     "repo": "thanakorn-official/KillTerminal",
-    "kind": { "type": "windows", "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe" }
+    "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe"
   },
   {
     "id": "calendar", "section": "toolkits", "name": "Calendar",
@@ -65,7 +65,7 @@
       "en": "A desktop calendar with Thai holidays, reminders, and your Google or Outlook events in one place."
     },
     "repo": "thanakorn-official/Calendar",
-    "kind": { "type": "windows", "product": "NOAH Calendar", "exe": "noah-calendar.exe" }
+    "product": "NOAH Calendar", "exe": "noah-calendar.exe"
   },
   {
     "id": "battery", "section": "toolkits", "name": "Battery",
@@ -74,6 +74,6 @@
       "en": "Shows the battery of this laptop, Bluetooth devices and phones on a cable, and warns before one runs out."
     },
     "repo": "thanakorn-official/Battery",
-    "kind": { "type": "windows", "product": "NOAH Battery", "exe": "noah-battery.exe" }
+    "product": "NOAH Battery", "exe": "noah-battery.exe"
   }
 ]

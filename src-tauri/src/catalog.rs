@@ -19,15 +19,6 @@ pub struct Text {
 }
 
 #[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
-pub enum Kind {
-    /// Installed by its own installer. `product` names its entry in Windows' list of programs.
-    Windows { product: String, exe: String },
-    /// An APK the user gets with the phone.
-    Android,
-}
-
-#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Program {
     pub id: String,
@@ -36,7 +27,12 @@ pub struct Program {
     pub summary: Text,
     /// `owner/name` on GitHub; none while the program has nothing to download.
     pub repo: Option<String>,
-    pub kind: Kind,
+    /// Names its entry in Windows' list of programs.
+    pub product: String,
+    pub exe: String,
+    /// Its releases also have an APK, which the user gets with the phone.
+    #[serde(default)]
+    pub phone: bool,
 }
 
 static PROGRAMS: LazyLock<Vec<Program>> = LazyLock::new(|| {
@@ -66,12 +62,10 @@ mod tests {
             if let Some(repo) = &program.repo {
                 assert_eq!(repo.split('/').count(), 2, "{repo}");
             }
-            if let Kind::Windows { product, exe } = &program.kind {
-                assert!(products.insert(product));
-                // "NOAH" is this program: a second one under that name would replace it.
-                assert_ne!(product, "NOAH");
-                assert!(exe.ends_with(".exe") && !exe.contains(['/', '\\']));
-            }
+            assert!(products.insert(&program.product));
+            // "NOAH" is this program: a second one under that name would replace it.
+            assert_ne!(program.product, "NOAH");
+            assert!(program.exe.ends_with(".exe") && !program.exe.contains(['/', '\\']));
         }
     }
 }

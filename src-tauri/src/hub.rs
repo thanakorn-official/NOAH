@@ -2,7 +2,7 @@
 //! may run at a time.
 
 use crate::Problem;
-use crate::catalog::{self, Kind, Program, Section, Text};
+use crate::catalog::{self, Program, Section, Text};
 use crate::installed::{self, Installed};
 use crate::releases::{Release, Releases, is_newer, verify};
 use crate::settings::Settings;
@@ -32,6 +32,8 @@ pub enum Work {
 #[derive(Default)]
 struct Entry {
     latest: Option<Release>,
+    /// The APK of a program that is also for phones.
+    apk: Option<String>,
     problem: Option<Problem>,
     work: Option<Work>,
     /// A version that did not install, and when.
@@ -45,6 +47,9 @@ pub struct ProgramView {
     section: Section,
     name: &'static str,
     summary: &'static Text,
+    /// There is an APK to get with the phone.
+    phone: bool,
+    /// Only for phones as far as this PC is concerned: nothing here, and nothing to install.
     android: bool,
     /// Nothing to download yet.
     soon: bool,
@@ -132,12 +137,16 @@ impl Hub {
                 let entry = entries.get(program.id.as_str());
                 let installed = installed(program);
                 let latest = entry.and_then(|entry| entry.latest.clone());
+                let android = program.phone && latest.as_ref().is_none_or(|latest| latest.manual);
+                // A new APK is no news for the program on this PC.
+                let latest = latest.filter(|_| !android || installed.is_none());
                 ProgramView {
                     id: &program.id,
                     section: program.section,
                     name: &program.name,
                     summary: &program.summary,
-                    android: matches!(program.kind, Kind::Android),
+                    phone: entry.is_some_and(|entry| entry.apk.is_some()),
+                    android: android && installed.is_none(),
                     soon: installed.is_none()
                         && (program.repo.is_none()
                             || entry.is_some_and(|entry| {
@@ -186,21 +195,25 @@ impl Hub {
         let asked = catalog::programs().iter().filter_map(|program| {
             let repo = program.repo.as_deref()?;
             Some(async move {
-                let answer = match program.kind {
-                    Kind::Windows { .. } => self.releases.desktop(repo).await,
-                    Kind::Android => self.releases.android(repo).await,
+                let (answer, apk) = if program.phone {
+                    self.releases.desktop_and_phone(repo).await
+                } else {
+                    (self.releases.desktop(repo).await, None)
                 };
-                (program, answer)
+                (program, answer, apk)
             })
         });
-        for (program, answer) in futures_util::future::join_all(asked).await {
-            self.change(app, &program.id, |entry| match answer {
-                Ok(release) => {
-                    entry.latest = Some(release);
-                    entry.problem = None;
-                }
+        for (program, answer, apk) in futures_util::future::join_all(asked).await {
+            self.change(app, &program.id, |entry| {
                 // What was known before stays usable.
-                Err(problem) => entry.problem = Some(problem),
+                entry.apk = apk.or(entry.apk.take());
+                match answer {
+                    Ok(release) => {
+                        entry.latest = Some(release);
+                        entry.problem = None;
+                    }
+                    Err(problem) => entry.problem = Some(problem),
+                }
             });
         }
         let time = SystemTime::now().duration_since(UNIX_EPOCH);
@@ -292,7 +305,10 @@ impl Hub {
     pub fn link(&self, id: &str) -> Result<String, Problem> {
         lock(&self.entries)
             .get(id)
-            .and_then(|entry| Some(entry.latest.as_ref()?.url.clone()))
+            .and_then(|entry| {
+                let page = || Some(entry.latest.as_ref()?.url.clone());
+                entry.apk.clone().or_else(page)
+            })
             .ok_or(Problem::NotReleased)
     }
 
@@ -353,24 +369,15 @@ async fn blocking(
 
 fn windows_program(id: &str) -> Result<(&'static Program, &'static str), Problem> {
     let program = catalog::find(id).ok_or(Problem::NotInstalled)?;
-    match &program.kind {
-        Kind::Windows { product, .. } => Ok((program, product)),
-        Kind::Android => Err(Problem::NotInstalled),
-    }
+    Ok((program, &program.product))
 }
 
 fn installed(program: &Program) -> Option<Installed> {
-    match &program.kind {
-        Kind::Windows { product, .. } => installed::find(product),
-        Kind::Android => None,
-    }
+    installed::find(&program.product)
 }
 
 fn exe(program: &Program, installed: Option<&Installed>) -> Option<PathBuf> {
-    match &program.kind {
-        Kind::Windows { exe, .. } => Some(installed?.folder.join(exe)),
-        Kind::Android => None,
-    }
+    Some(installed?.folder.join(&program.exe))
 }
 
 /// A program that another program can ask NOAH to open.
@@ -435,7 +442,7 @@ mod tests {
     }
 
     #[test]
-    fn settings_are_kept_and_a_phone_app_is_never_installed_here() {
+    fn settings_are_kept_and_the_apk_is_the_link_of_a_phone_app() {
         let dir = tempfile::tempdir().unwrap();
         let hub = |path: PathBuf| {
             Hub::new(
@@ -449,10 +456,39 @@ mod tests {
             .change_settings(|settings| settings.keep_running = false)
             .unwrap();
         assert!(!hub(dir.path().into()).settings().keep_running);
-        assert_eq!(
-            windows_program("keeptang").err(),
-            Some(Problem::NotInstalled)
-        );
         assert_eq!(first.link("keeptang"), Err(Problem::NotReleased));
+        let release = |url: &str, manual| Release {
+            version: "1.5.0".into(),
+            notes: String::new(),
+            url: url.into(),
+            manual,
+            signature: String::new(),
+        };
+        let shown = |latest, apk: &str| {
+            let entry = Entry {
+                latest: Some(latest),
+                apk: Some(apk.into()),
+                ..Entry::default()
+            };
+            lock(&first.entries).insert("keeptang", entry);
+            let overview = first.overview(String::new());
+            let mut programs = overview.programs.into_iter();
+            let view = programs.find(|program| program.id == "keeptang").unwrap();
+            (
+                view.phone,
+                view.android,
+                view.update,
+                first.link("keeptang"),
+            )
+        };
+        // This holds on a PC that has the program, too.
+        let here = installed::find("KeepTang").is_some();
+        let link = || Ok("a.apk".to_string());
+        assert_eq!(
+            shown(release("a.apk", true), "a.apk"),
+            (true, !here, false, link())
+        );
+        let (phone, android, _, url) = shown(release("a.exe", false), "a.apk");
+        assert_eq!((phone, android, url), (true, false, link()));
     }
 }

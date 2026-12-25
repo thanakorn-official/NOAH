@@ -56,7 +56,8 @@ export function ProgramPanel({ program, state, problem, language, t, run, onMone
       </Actions>
       {id === "keeptang" && <Actions fill><Button icon={ChartColumn} onClick={onMoney}>{t("money.open")}</Button></Actions>}
       {program.soon && <Hint>{t("soonHint")}</Hint>}
-      {program.android && <Hint>{t("phoneUpdates")}</Hint>}
+      {program.phone && !program.android && <Link id={id} label={t("scan")} />}
+      {program.phone && <Hint>{t("phoneUpdates")}</Hint>}
       {!program.android && latest?.manual && <Hint>{t("pageHint")}</Hint>}
       {program.update && program.running && byNoah && !program.work && <Hint>{t("waits")}</Hint>}
 

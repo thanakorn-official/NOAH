@@ -5,7 +5,7 @@ import { accountName, actions, cliState, resetText, signOutAsk, stance, status, 
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
-  id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, android: false, soon: false,
+  id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, phone: false, android: false, soon: false,
   installed: null, running: false, latest: release, update: false, autoUpdate: true, work: null, problem: null,
   ...change,
 });

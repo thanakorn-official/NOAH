@@ -164,6 +164,21 @@ impl Releases {
         })
     }
 
+    /// What a program for Windows and phones has out, and its APK. While a release has only the APK,
+    /// which is so for a while after each one, that is what comes back, as something to get elsewhere.
+    pub async fn desktop_and_phone(
+        &self,
+        repo: &str,
+    ) -> (Result<Release, Problem>, Option<String>) {
+        let (windows, android) = tokio::join!(self.windows(repo), self.android(repo));
+        let apk = android.as_ref().ok().map(|release| release.url.clone());
+        let release = match windows {
+            Err(Problem::NotReleased) => android,
+            answer => answer,
+        };
+        (release, apk)
+    }
+
     pub async fn download(
         &self,
         url: &str,
@@ -368,6 +383,39 @@ mod tests {
         let release = releases(&site).android("o/r").await.unwrap();
         assert_eq!(release.version, "1.5.0");
         assert!(release.url.ends_with("/app.apk"));
+    }
+
+    #[tokio::test]
+    async fn the_phone_app_stands_in_only_while_there_is_none_for_windows() {
+        let files = |status: Option<u16>| {
+            server(move |site| {
+                let file = |name| format!("{site}/o/r/releases/download/v1.5.0/{name}");
+                let body = format!(
+                    r#"{{"tag_name":"v1.5.0","assets":[{{"name":"a.apk","browser_download_url":"{}"}}]}}"#,
+                    file("a.apk")
+                );
+                let mut routes =
+                    vec![("/repos/o/r/releases/latest".into(), 200, body.into_bytes())];
+                if let Some(status) = status {
+                    let path = "/o/r/releases/latest/download/latest.json".into();
+                    routes.push((path, status, latest("1.5.0", &file("a.exe"))));
+                }
+                routes
+            })
+        };
+        let (release, apk) = releases(&files(Some(200))).desktop_and_phone("o/r").await;
+        let release = release.unwrap();
+        assert!(release.url.ends_with("a.exe") && !release.manual);
+        assert!(apk.unwrap().ends_with("a.apk"));
+
+        let (release, apk) = releases(&files(None)).desktop_and_phone("o/r").await;
+        let release = release.unwrap();
+        assert!(release.manual);
+        assert_eq!(Some(release.url), apk);
+
+        let (release, apk) = releases(&files(Some(503))).desktop_and_phone("o/r").await;
+        assert_eq!(release, Err(Problem::Offline));
+        assert!(apk.is_some());
     }
 
     #[tokio::test]
