@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Cli, Program } from "./api";
 import { translator } from "./i18n";
-import { actions, cliState, resetText, stance, status, windowText } from "./model";
+import { accountName, actions, cliState, resetText, signOutAsk, stance, status, windowText } from "./model";
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
@@ -51,6 +51,19 @@ test("a command line program says what stands between it and use", () => {
   const used = (scope: string | null) => ({ usage: { plan: null, limits: [{ minutes: 300, scope, usedPercent: 100, resetsAt: null }] } });
   expect(cliState(cli(used(null)), true)).toBe("full");
   expect(cliState(cli(used("Opus")), true)).toBe("ready");
+});
+
+test("accounts go by their name once it is known", () => {
+  const t = translator("en");
+  expect(accountName({ id: null, name: null, active: true }, 0, t)).toBe("Main account");
+  expect(accountName({ id: "a1", name: null, active: true }, 1, t)).toBe("Account 2");
+  expect(accountName({ id: "a1", name: "me@example.com", active: true }, 1, t)).toBe("me@example.com");
+});
+
+test("signing out says what it does", () => {
+  const said = (id: string, signOut: Cli["signOut"]) => signOutAsk({ id, signOut });
+  expect([said("claude", "here"), said("gemini", "here"), said("copilot", "window"), said("opencode", "window")])
+    .toEqual(["cli.signOutAsk", "cli.signOutKeyAsk", "cli.signOutTypeAsk", "cli.signOutWindowAsk"]);
 });
 
 test("usage windows and their resets are said in words", () => {

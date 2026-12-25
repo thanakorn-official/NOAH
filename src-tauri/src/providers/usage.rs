@@ -1,10 +1,9 @@
 //! How much of a plan is used, as the provider's own CLI reports it. None of these spends any of it.
 
-use super::run;
+use super::run::{self, Exe};
 use chrono::{Datelike, Days, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
 use serde::Serialize;
 use serde_json::Value;
-use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -34,7 +33,7 @@ fn percent(value: f64) -> u8 {
 }
 
 /// `/usage` is answered by Claude Code itself, without a model.
-pub async fn claude(exe: &Path) -> Option<Usage> {
+pub async fn claude(exe: &Exe) -> Option<Usage> {
     let args = [
         "-p",
         "/usage",
@@ -114,8 +113,8 @@ fn claude_time(text: &str, now: NaiveDateTime) -> Option<NaiveDateTime> {
     Some(date.and_time(time))
 }
 
-/// Codex tells it to programs that speak its app server's JSON lines.
-pub async fn codex(exe: &Path) -> Option<Usage> {
+/// Codex tells it to programs that speak its app server's JSON lines, and whose account it is.
+pub async fn codex(exe: &Exe) -> Option<(Usage, Option<String>)> {
     let ask = async {
         let mut child = run::quiet(exe, &["app-server"])
             .stdin(Stdio::piped())
@@ -126,19 +125,25 @@ pub async fn codex(exe: &Path) -> Option<Usage> {
         let version = env!("CARGO_PKG_VERSION");
         let lines = format!(
             "{{\"id\":1,\"method\":\"initialize\",\"params\":{{\"clientInfo\":{{\"name\":\"noah\",\"version\":\"{version}\"}}}}}}\n\
-             {{\"method\":\"initialized\"}}\n{{\"id\":2,\"method\":\"account/rateLimits/read\"}}\n"
+             {{\"method\":\"initialized\"}}\n{{\"id\":2,\"method\":\"account/read\",\"params\":{{\"refreshToken\":false}}}}\n\
+             {{\"id\":3,\"method\":\"account/rateLimits/read\"}}\n"
         );
         input.write_all(lines.as_bytes()).await.ok()?;
         let mut answers = BufReader::new(child.stdout.take()?).lines();
+        let (mut name, mut usage) = (None, None);
         // `input` stays open until here: the server ends with it.
-        while let Some(line) = answers.next_line().await.ok()? {
+        while name.is_none() || usage.is_none() {
+            let line = answers.next_line().await.ok()??;
             let answer: Value = serde_json::from_str(&line).unwrap_or_default();
             if answer["id"] == 2 {
-                drop(input);
-                return parse_codex(&answer["result"]["rateLimits"]);
+                let email = answer["result"]["account"]["email"].as_str();
+                name = Some(email.map(String::from));
+            } else if answer["id"] == 3 {
+                usage = Some(parse_codex(&answer["result"]["rateLimits"]));
             }
         }
-        None
+        drop(input);
+        Some((usage??, name?))
     };
     tokio::time::timeout(LIMIT, ask).await.ok()?
 }
@@ -164,7 +169,7 @@ fn parse_codex(limits: &Value) -> Option<Usage> {
     (usage.plan.is_some() || !usage.limits.is_empty()).then_some(usage)
 }
 
-pub async fn antigravity(exe: &Path) -> Option<Usage> {
+pub async fn antigravity(exe: &Exe) -> Option<Usage> {
     parse_antigravity(
         &run::output(exe, &["usage", "--output-format", "json"], LIMIT)
             .await?

@@ -1,15 +1,19 @@
 //! The AI providers the user connected once for all programs: command line programs that sign in to an
 //! account, and APIs with a key. The other programs reach them through `service`.
 
+mod accounts;
 pub mod api;
+mod remove;
 mod run;
 pub mod service;
 mod talk;
 mod usage;
 
 use crate::{Answer, Problem};
+use accounts::Accounts;
 use api::{Api, Preset};
 use noah_kit::files;
+use run::Exe;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -22,6 +26,8 @@ use usage::Usage;
 pub const EVENT: &str = "noah://providers";
 const ASK: Duration = Duration::from_secs(20);
 const GEMINI_KEY: &str = "GEMINI_API_KEY";
+/// Where Gemini CLI puts a key in Windows' Credential Manager.
+const GEMINI_KEPT: &str = "gemini-cli-api-key/default-api-key";
 const INSTALL: Duration = Duration::from_secs(20 * 60);
 /// Usage moves slowly, and asking starts a program each time.
 const USAGE_AGE: Duration = Duration::from_secs(5 * 60);
@@ -40,6 +46,20 @@ struct Cli {
     source: Source,
     /// What signs in, in a console window; none when there is no account.
     sign_in: Option<&'static [&'static str]>,
+    sign_out: SignOut,
+    /// Its npm package, when people can have it from there although NOAH installs it another way.
+    also_npm: Option<&'static str>,
+}
+
+/// How a program lets go of its own account.
+enum SignOut {
+    /// A command that asks nothing.
+    Quiet(&'static [&'static str]),
+    /// It asks which account, in a console window.
+    Window(&'static [&'static str]),
+    /// There is no command, and NOAH removes what Gemini CLI kept.
+    Kept,
+    Unknown,
 }
 
 static CLIS: [Cli; 8] = [
@@ -50,6 +70,8 @@ static CLIS: [Cli; 8] = [
         command: "claude",
         source: Source::Winget("Anthropic.ClaudeCode"),
         sign_in: Some(&["auth", "login"]),
+        sign_out: SignOut::Quiet(&["auth", "logout"]),
+        also_npm: Some("@anthropic-ai/claude-code"),
     },
     Cli {
         id: "codex",
@@ -58,6 +80,8 @@ static CLIS: [Cli; 8] = [
         command: "codex",
         source: Source::Winget("OpenAI.Codex"),
         sign_in: Some(&["login"]),
+        sign_out: SignOut::Quiet(&["logout"]),
+        also_npm: Some("@openai/codex"),
     },
     Cli {
         id: "gemini",
@@ -66,6 +90,8 @@ static CLIS: [Cli; 8] = [
         command: "gemini",
         source: Source::Npm("@google/gemini-cli", 20),
         sign_in: Some(&[]),
+        sign_out: SignOut::Kept,
+        also_npm: None,
     },
     Cli {
         id: "copilot",
@@ -74,6 +100,8 @@ static CLIS: [Cli; 8] = [
         command: "copilot",
         source: Source::Winget("GitHub.Copilot"),
         sign_in: Some(&["login"]),
+        sign_out: SignOut::Window(&[]),
+        also_npm: Some("@github/copilot"),
     },
     Cli {
         id: "antigravity",
@@ -82,6 +110,8 @@ static CLIS: [Cli; 8] = [
         command: "agy",
         source: Source::Winget("Google.AntigravityCLI"),
         sign_in: Some(&["login"]),
+        sign_out: SignOut::Quiet(&["logout"]),
+        also_npm: None,
     },
     Cli {
         id: "opencode",
@@ -90,6 +120,8 @@ static CLIS: [Cli; 8] = [
         command: "opencode",
         source: Source::Winget("Anomaly.OpenCode"),
         sign_in: Some(&["auth", "login"]),
+        sign_out: SignOut::Window(&["auth", "logout"]),
+        also_npm: Some("opencode-ai"),
     },
     Cli {
         id: "qwen",
@@ -98,6 +130,8 @@ static CLIS: [Cli; 8] = [
         command: "qwen",
         source: Source::Npm("@qwen-code/qwen-code", 22),
         sign_in: Some(&["auth"]),
+        sign_out: SignOut::Unknown,
+        also_npm: None,
     },
     Cli {
         id: "ollama",
@@ -106,6 +140,8 @@ static CLIS: [Cli; 8] = [
         command: "ollama",
         source: Source::Winget("Ollama.Ollama"),
         sign_in: None,
+        sign_out: SignOut::Unknown,
+        also_npm: None,
     },
 ];
 
@@ -114,6 +150,7 @@ static CLIS: [Cli; 8] = [
 enum Work {
     InstallingNode,
     Installing,
+    Uninstalling,
 }
 
 #[derive(Clone, Default)]
@@ -142,6 +179,10 @@ struct CliView {
     plan: Option<String>,
     usage: Option<Usage>,
     needs_node: bool,
+    /// Empty when the program can have only its own account.
+    accounts: Vec<accounts::View>,
+    /// "here" when NOAH can sign it out, "window" when it does so in a window of its own.
+    sign_out: Option<&'static str>,
     work: Option<Work>,
     problem: Option<Problem>,
 }
@@ -180,6 +221,7 @@ pub struct Providers {
     /// The models of each API and what was wrong when it was last asked.
     answers: Mutex<HashMap<String, Result<Vec<String>, Problem>>>,
     clis: Mutex<HashMap<&'static str, CliState>>,
+    accounts: Accounts,
     looked: Mutex<bool>,
     looking: tokio::sync::Mutex<()>,
     installing: tokio::sync::Mutex<()>,
@@ -211,6 +253,7 @@ impl Providers {
             file,
             answers: Mutex::default(),
             clis: Mutex::default(),
+            accounts: Accounts::new(data),
             looked: Mutex::default(),
             looking: tokio::sync::Mutex::default(),
             installing: tokio::sync::Mutex::default(),
@@ -240,6 +283,14 @@ impl Providers {
                         plan: state.plan,
                         usage: state.usage,
                         needs_node: matches!(cli.source, Source::Npm(..)),
+                        accounts: self.accounts.view(cli.id),
+                        sign_out: match cli.sign_out {
+                            // An added account goes with its folder.
+                            _ if self.accounts.active(cli.id).is_some() => None,
+                            SignOut::Quiet(_) | SignOut::Kept => Some("here"),
+                            SignOut::Window(_) => Some("window"),
+                            SignOut::Unknown => None,
+                        },
                         work: state.work,
                         problem: state.problem,
                     }
@@ -297,18 +348,30 @@ impl Providers {
 
     async fn look_at(&self, app: &AppHandle, cli: &'static Cli, folders: &[PathBuf]) {
         let file = run::find(cli.command, folders);
+        let account = self.accounts.active(cli.id);
         let mut found = CliState {
             file: file.clone(),
             ..CliState::default()
         };
-        if let Some(file) = &file {
-            let (version, (signed_in, plan)) = tokio::join!(
-                run::output(file, &["--version"], ASK),
-                signed_in(cli.id, file)
+        if let Some(file) = file {
+            let exe = self.exe(cli, file);
+            let home = self.accounts.home(cli.id);
+            let (version, said) = tokio::join!(
+                run::output(&exe, &["--version"], ASK),
+                signed_in(cli.id, &exe, home.as_deref())
             );
+            // Another account was chosen meanwhile, and is looked at on its own.
+            if self.accounts.active(cli.id) != account {
+                return;
+            }
             found.version = version.and_then(|said| run::version(&said.out));
-            found.signed_in = signed_in;
-            found.plan = plan;
+            found.signed_in = said.signed_in;
+            found.plan = said.plan;
+            if said.signed_in != Some(true) {
+                self.accounts.name(cli.id, account.as_deref(), None);
+            } else if said.name.is_some() {
+                self.accounts.name(cli.id, account.as_deref(), said.name);
+            }
         }
         self.change(app, cli.id, |state| {
             found.work = state.work;
@@ -354,7 +417,7 @@ impl Providers {
             self.change(app, cli.id, |state| state.work = Some(Work::Installing));
         }
         let npm = run::find("npm", &run::path()).ok_or(Problem::InstallFailed)?;
-        let done = run::output(&npm, &["install", "--global", package], INSTALL).await;
+        let done = run::output(&npm.into(), &["install", "--global", package], INSTALL).await;
         done.filter(|done| done.ok)
             .map(drop)
             .ok_or(Problem::InstallFailed)
@@ -363,8 +426,124 @@ impl Providers {
     pub fn sign_in(&self, id: &str) -> Answer {
         let cli = cli(id)?;
         let args = cli.sign_in.ok_or(Problem::OpenFailed)?;
+        run::in_console(&self.found(cli)?, args).map_err(|_| Problem::OpenFailed)
+    }
+
+    fn exe(&self, cli: &Cli, file: impl Into<PathBuf>) -> Exe {
+        Exe {
+            file: file.into(),
+            env: self.accounts.env(cli.id),
+        }
+    }
+
+    fn found(&self, cli: &Cli) -> Answer<Exe> {
         let file = run::find(cli.command, &run::path()).ok_or(Problem::NotInstalled)?;
-        run::in_console(&file, args).map_err(|_| Problem::OpenFailed)
+        Ok(self.exe(cli, file))
+    }
+
+    /// Signs the program's own account out, for all that use it on this PC.
+    pub async fn sign_out(&self, app: &AppHandle, id: &str) -> Answer {
+        let cli = cli(id)?;
+        if self.accounts.active(cli.id).is_some() {
+            return Err(Problem::SignOutFailed);
+        }
+        let exe = self.found(cli)?;
+        match cli.sign_out {
+            SignOut::Quiet(args) => drop(run::output(&exe, args, ASK).await),
+            SignOut::Window(args) => {
+                return run::in_console(&exe, args).map_err(|_| Problem::OpenFailed);
+            }
+            SignOut::Kept => forget_gemini()?,
+            SignOut::Unknown => return Err(Problem::SignOutFailed),
+        }
+        self.look_again(app, cli).await;
+        let still = lock(&self.clis)
+            .get(cli.id)
+            .is_some_and(|state| state.signed_in == Some(true));
+        if still {
+            return Err(Problem::SignOutFailed);
+        }
+        Ok(())
+    }
+
+    /// After another account came into use: what was known is about the one before.
+    async fn look_again(&self, app: &AppHandle, cli: &'static Cli) {
+        self.change(app, cli.id, |state| {
+            state.signed_in = None;
+            state.plan = None;
+            state.usage = None;
+        });
+        self.listed.lock().await.clear();
+        self.look_at(app, cli, &run::path()).await;
+        *self.usage_read.lock().await = None;
+    }
+
+    pub async fn add_account(&self, app: &AppHandle, id: &str) -> Answer {
+        let cli = cli(id)?;
+        self.accounts.add(cli.id)?;
+        let opened = self.sign_in(id);
+        self.look_again(app, cli).await;
+        opened
+    }
+
+    pub async fn choose_account(
+        &self,
+        app: &AppHandle,
+        id: &str,
+        account: Option<String>,
+    ) -> Answer {
+        let cli = cli(id)?;
+        self.accounts.choose(cli.id, account)?;
+        self.look_again(app, cli).await;
+        Ok(())
+    }
+
+    pub async fn remove_account(&self, app: &AppHandle, id: &str, account: &str) -> Answer {
+        let cli = cli(id)?;
+        // These end the sign-in at the maker too. Antigravity is left out: not tried whether its command
+        // keeps to the folder.
+        if let (SignOut::Quiet(args), "claude" | "codex", Ok(mut exe)) =
+            (&cli.sign_out, cli.id, self.found(cli))
+        {
+            exe.env = self.accounts.env_of(cli.id, account);
+            run::output(&exe, args, ASK).await;
+        }
+        let was_active = self.accounts.active(cli.id).as_deref() == Some(account);
+        self.accounts.remove(cli.id, account)?;
+        if was_active {
+            self.look_again(app, cli).await;
+        } else {
+            let _ = app.emit(EVENT, ());
+        }
+        Ok(())
+    }
+
+    /// Takes a program off this PC. Its accounts and settings stay for the next time.
+    pub async fn uninstall(&self, app: &AppHandle, id: &str) -> Answer {
+        let cli = cli(id)?;
+        let _installing = self.installing.try_lock().map_err(|_| Problem::Busy)?;
+        self.change(app, cli.id, |state| {
+            state.problem = None;
+            state.work = Some(Work::Uninstalling);
+        });
+        let names = remove::Names {
+            id: cli.id,
+            npm: match cli.source {
+                Source::Npm(package, _) => Some(package),
+                Source::Winget(_) => cli.also_npm,
+            },
+            winget: match cli.source {
+                Source::Npm(..) => None,
+                Source::Winget(package) => Some(package),
+            },
+        };
+        let result = remove::all(cli.command, &names, run::path).await;
+        self.look_at(app, cli, &run::path()).await;
+        self.change(app, cli.id, |state| {
+            state.work = None;
+            state.problem = result.err();
+        });
+        result
     }
 
     /// Asks the programs that can tell how much of the plan is used, unless that was done just now.
@@ -390,11 +569,19 @@ impl Providers {
                     .clone()
                     .filter(|_| state.signed_in == Some(true))?
             };
-            let usage = match id {
-                "claude" => usage::claude(&file).await,
-                "codex" => usage::codex(&file).await,
-                _ => usage::antigravity(&file).await,
-            }?;
+            let account = self.accounts.active(id);
+            let exe = self.exe(cli(id).ok()?, file);
+            let (usage, name) = match id {
+                "claude" => (usage::claude(&exe).await?, None),
+                "codex" => usage::codex(&exe).await?,
+                _ => (usage::antigravity(&exe).await?, None),
+            };
+            if self.accounts.active(id) != account {
+                return None;
+            }
+            if name.is_some() {
+                self.accounts.name(id, account.as_deref(), name);
+            }
             self.change(app, id, |state| state.usage = Some(usage));
             Some(())
         };
@@ -508,7 +695,7 @@ impl Providers {
 pub struct Speaker {
     pub id: &'static str,
     pub name: &'static str,
-    pub exe: PathBuf,
+    pub exe: Exe,
 }
 
 impl Providers {
@@ -522,7 +709,7 @@ impl Providers {
                 Some(Speaker {
                     id: cli.id,
                     name: cli.name,
-                    exe: state.file.clone()?,
+                    exe: self.exe(cli, state.file.clone()?),
                 })
             })
             .collect()
@@ -568,47 +755,73 @@ impl Providers {
     }
 }
 
-/// Whether a program has an account signed in, and its plan. Only its own answer or its own files count.
-async fn signed_in(id: &str, file: &Path) -> (Option<bool>, Option<String>) {
-    match id {
-        "claude" => match run::output(file, &["auth", "status", "--json"], ASK).await {
-            Some(said) => claude_account(&said.out),
-            None => (None, None),
-        },
-        "codex" => {
-            let said = run::output(file, &["login", "status"], ASK).await;
-            (
-                said.map(|said| said.ok && (said.out + &said.err).contains("Logged in")),
-                None,
-            )
+/// What a program says about its account. Only its own answer or its own files count.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Account {
+    signed_in: Option<bool>,
+    plan: Option<String>,
+    name: Option<String>,
+}
+
+impl From<Option<bool>> for Account {
+    fn from(signed_in: Option<bool>) -> Self {
+        Self {
+            signed_in,
+            ..Self::default()
         }
-        "antigravity" => {
-            let said = run::output(file, &["login", "--status"], ASK).await;
-            (said.map(|said| said.ok), None)
-        }
-        "copilot" => (
-            has_entries(
-                r".copilot\config.json",
-                &["loggedInUsers", "logged_in_users"],
-            ),
-            None,
-        ),
-        "gemini" => {
-            let account =
-                std::env::home_dir().and_then(|home| gemini_account(&home, gemini_has_key));
-            (account, None)
-        }
-        "opencode" => (has_entries(r".local\share\opencode\auth.json", &[]), None),
-        _ => (None, None),
     }
 }
 
-fn claude_account(json: &str) -> (Option<bool>, Option<String>) {
+/// `home` is the folder of an added account.
+async fn signed_in(id: &str, exe: &Exe, home: Option<&Path>) -> Account {
+    match id {
+        "claude" => match run::output(exe, &["auth", "status", "--json"], ASK).await {
+            Some(said) => claude_account(&said.out),
+            None => Account::default(),
+        },
+        "codex" => {
+            let said = run::output(exe, &["login", "status"], ASK).await;
+            said.map(|said| said.ok && (said.out + &said.err).contains("Logged in"))
+                .into()
+        }
+        "antigravity" => match run::output(exe, &["login", "--status"], ASK).await {
+            Some(said) => Account {
+                signed_in: Some(said.ok),
+                name: antigravity_name(&(said.out + &said.err)),
+                plan: None,
+            },
+            None => Account::default(),
+        },
+        "copilot" => has_entries(
+            r".copilot\config.json",
+            &["loggedInUsers", "logged_in_users"],
+        )
+        .into(),
+        "gemini" => match home {
+            Some(home) => gemini_account(home, || kept_in_file(home)).into(),
+            None => std::env::home_dir()
+                .and_then(|home| gemini_account(&home, gemini_has_key))
+                .into(),
+        },
+        "opencode" => has_entries(r".local\share\opencode\auth.json", &[]).into(),
+        _ => Account::default(),
+    }
+}
+
+fn claude_account(json: &str) -> Account {
     let said: serde_json::Value = serde_json::from_str(json.trim()).unwrap_or_default();
-    (
-        said["loggedIn"].as_bool(),
-        said["subscriptionType"].as_str().map(String::from),
-    )
+    let text = |name: &str| said[name].as_str().map(String::from);
+    Account {
+        signed_in: said["loggedIn"].as_bool(),
+        plan: text("subscriptionType"),
+        name: text("email"),
+    }
+}
+
+/// `Signed in as me@example.com`
+fn antigravity_name(said: &str) -> Option<String> {
+    let name = said.split("Signed in as ").nth(1)?;
+    name.split_whitespace().next().map(String::from)
 }
 
 /// Gemini CLI has no command that tells. It writes down the way to sign in before the user went through with
@@ -644,8 +857,23 @@ fn key_in_file(file: &Path) -> bool {
 
 /// Whether Gemini CLI keeps an API key in Windows' Credential Manager, or gets one from the environment.
 fn gemini_has_key() -> bool {
-    std::env::var(GEMINI_KEY).is_ok_and(|key| !key.is_empty())
-        || api::is_kept("gemini-cli-api-key/default-api-key")
+    std::env::var(GEMINI_KEY).is_ok_and(|key| !key.is_empty()) || api::is_kept(GEMINI_KEPT)
+}
+
+/// Whether Gemini CLI, told to use no Credential Manager, has a key in this account's folder.
+fn kept_in_file(home: &Path) -> bool {
+    let kept = std::fs::read(home.join(r".gemini\gemini-credentials.json")).unwrap_or_default();
+    !kept.is_empty()
+}
+
+/// What Gemini CLI does when its user signs out in it.
+fn forget_gemini() -> Answer {
+    api::forget_kept(GEMINI_KEPT).map_err(|_| Problem::SignOutFailed)?;
+    let home = std::env::home_dir().ok_or(Problem::SignOutFailed)?;
+    match std::fs::remove_file(home.join(r".gemini\oauth_creds.json")) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(Problem::SignOutFailed),
+        _ => Ok(()),
+    }
 }
 
 /// Some(true) when the JSON file in the user's folder has something in it, or under one of the names.
@@ -679,7 +907,7 @@ async fn winget(package: &str) -> Answer {
         "--accept-source-agreements",
         "--disable-interactivity",
     ];
-    let done = run::output(&winget, &args, INSTALL).await;
+    let done = run::output(&winget.into(), &args, INSTALL).await;
     done.filter(|done| done.ok)
         .map(drop)
         .ok_or(Problem::InstallFailed)
@@ -689,7 +917,7 @@ async fn has_node(oldest: u32) -> bool {
     let Some(node) = run::find("node", &run::path()) else {
         return false;
     };
-    let said = run::output(&node, &["--version"], ASK).await;
+    let said = run::output(&node.into(), &["--version"], ASK).await;
     let major = said.and_then(|said| {
         run::version(&said.out)?
             .split('.')
@@ -744,9 +972,21 @@ mod tests {
     #[test]
     fn claude_code_says_who_is_signed_in() {
         let said = r#"{"loggedIn":true,"email":"x","subscriptionType":"pro"}"#;
-        assert_eq!(claude_account(said), (Some(true), Some("pro".into())));
-        assert_eq!(claude_account(r#"{"loggedIn":false}"#), (Some(false), None));
-        assert_eq!(claude_account("unknown command"), (None, None));
+        let account = Account {
+            signed_in: Some(true),
+            plan: Some("pro".into()),
+            name: Some("x".into()),
+        };
+        assert_eq!(claude_account(said), account);
+        assert_eq!(claude_account(r#"{"loggedIn":false}"#), Some(false).into());
+        assert_eq!(claude_account("unknown command"), None.into());
+    }
+
+    #[test]
+    fn antigravity_says_who_is_signed_in() {
+        let said = "Signed in as me@example.com (personal)\n";
+        assert_eq!(antigravity_name(said), Some("me@example.com".into()));
+        assert_eq!(antigravity_name("Not signed in"), None);
     }
 
     #[test]
@@ -779,6 +1019,35 @@ mod tests {
         // Gemini lets these be chosen only when they are set up.
         choose("vertex-ai");
         assert_eq!(account(false), Some(true));
+    }
+
+    /// Asks the real programs, and only whether someone is signed in: nothing is spent or changed.
+    #[tokio::test]
+    #[ignore = "needs the programs on this PC"]
+    async fn an_added_account_is_apart_from_the_programs_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let providers = with(&[], dir.path());
+        for id in ["claude", "codex", "gemini", "antigravity"] {
+            let cli = cli(id).unwrap();
+            let Ok(own) = providers.found(cli) else {
+                println!("{id} is not here");
+                continue;
+            };
+            let before = signed_in(id, &own, None).await;
+            providers.accounts.add(id).unwrap();
+            let home = providers.accounts.home(id);
+            let added = signed_in(id, &providers.found(cli).unwrap(), home.as_deref()).await;
+            println!(
+                "{id}: own {:?}, added {:?}",
+                before.signed_in, added.signed_in
+            );
+            assert_ne!(added.signed_in, Some(true), "{id}");
+            assert_eq!(signed_in(id, &own, None).await, before, "{id}");
+            providers
+                .accounts
+                .remove(id, &providers.accounts.active(id).unwrap())
+                .unwrap();
+        }
     }
 
     #[tokio::test]

@@ -1,6 +1,6 @@
 /** What the window shows about a program, worked out from what Rust says. */
 import type { StoneState } from "@noah/ui";
-import type { Cli, Limit, Program } from "./api";
+import type { Cli, CliAccount, Limit, Program } from "./api";
 import type { Key, Language, T } from "./i18n";
 
 /** How a program stands on its platform. */
@@ -41,6 +41,17 @@ export function cliState(cli: Cli, looked: boolean): "looking" | "missing" | "si
   if (cli.usage?.limits.some((limit) => limit.scope === null && limit.usedPercent >= 100)) return "full";
   if (!cli.hasAccount || cli.signedIn) return "ready";
   return cli.signedIn === false ? "signedOut" : "present";
+}
+
+export function accountName({ id, name }: CliAccount, at: number, t: T): string {
+  return name ?? (id === null ? t("cli.ownAccount") : t("cli.accountNumber", { number: at + 1 }));
+}
+
+/** What signing out means differs: a command, a key that has to be typed again, or a window of the program's. */
+export function signOutAsk(cli: Pick<Cli, "id" | "signOut">): Key {
+  if (cli.id === "gemini") return "cli.signOutKeyAsk";
+  if (cli.id === "copilot") return "cli.signOutTypeAsk";
+  return cli.signOut === "window" ? "cli.signOutWindowAsk" : "cli.signOutAsk";
 }
 
 export function windowText({ minutes, scope }: Limit, t: T): string {

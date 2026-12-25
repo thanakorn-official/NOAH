@@ -1,8 +1,9 @@
 /** The AI providers all programs share: command line programs with an account, and APIs with a key. */
 import { Actions, Button, Field, Hint, Logo, Meters, Panel, Problem as Wrong } from "@noah/ui";
-import { Download, ExternalLink, LogIn, RefreshCw, Trash2 } from "lucide-react";
+import { Download, ExternalLink, LogIn, RefreshCw, Settings2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, onProviders, type Api, type Cli, type Problem, type Providers } from "./api";
+import { CliManage } from "./CliManage";
 import { problemText, type Key, type Language, type T } from "./i18n";
 import { cliState, resetText, windowText } from "./model";
 
@@ -12,6 +13,7 @@ const OWN = "own";
 function CliRow({ cli, looked, busy, language, t, run }: {
   cli: Cli; looked: boolean; busy: boolean; language: Language; t: T; run: (work: Promise<void>) => void;
 }) {
+  const [managing, setManaging] = useState(false);
   const state = cliState(cli, looked);
   const note = NOTES[cli.id];
   const plan = cli.usage?.plan ?? cli.plan;
@@ -36,9 +38,15 @@ function CliRow({ cli, looked, busy, language, t, run }: {
       {state === "missing" && (
         <Button icon={Download} disabled={busy} aria-label={`${t("install")} ${cli.name}`} onClick={() => run(api.installCli(cli.id))}>{t("install")}</Button>
       )}
-      {(state === "signedOut" || state === "present") && (
-        <Button icon={LogIn} aria-label={`${t("cli.signIn")} ${cli.name}`} onClick={() => run(api.signInCli(cli.id))}>{t("cli.signIn")}</Button>
+      {cli.installed && !cli.work && (
+        <div className="provider-actions">
+          {(state === "signedOut" || state === "present") && (
+            <Button icon={LogIn} aria-label={`${t("cli.signIn")} ${cli.name}`} onClick={() => run(api.signInCli(cli.id))}>{t("cli.signIn")}</Button>
+          )}
+          <Button icon={Settings2} aria-expanded={managing} aria-label={`${t("cli.manage")} ${cli.name}`} onClick={() => setManaging(!managing)}>{t("cli.manage")}</Button>
+        </div>
       )}
+      {managing && cli.installed && !cli.work && <CliManage cli={cli} busy={busy} t={t} run={run} />}
     </li>
   );
 }

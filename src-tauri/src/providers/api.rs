@@ -146,6 +146,16 @@ pub fn is_kept(target: &str) -> bool {
         .is_ok_and(|entry| entry.get_attributes().is_ok())
 }
 
+/// Removes it again.
+pub fn forget_kept(target: &str) -> Result<(), Problem> {
+    let _alone = super::lock(&ONE_KEY);
+    let entry = keyring::Entry::new_with_target(target, "", "").map_err(|_| Problem::Disk)?;
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(_) => Err(Problem::Disk),
+    }
+}
+
 pub fn keep_key(id: &str, key: &str) -> Result<(), Problem> {
     if key.is_empty() {
         return forget_key(id);

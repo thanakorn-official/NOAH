@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 export type Problem =
   | "offline" | "notReleased" | "badRelease" | "badSignature" | "disk"
   | "installFailed" | "uninstallFailed" | "notInstalled" | "openFailed" | "busy"
-  | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang";
+  | "inUse" | "signOutFailed" | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang";
 
 export type Work =
   | { step: "downloading"; percent: number }
@@ -60,6 +60,9 @@ export interface Limit {
   resetsAt: number | null;
 }
 
+/** The program's own account, which all else on this PC uses too, has no id. */
+export interface CliAccount { id: string | null; name: string | null; active: boolean }
+
 export interface Cli {
   id: string;
   name: string;
@@ -73,7 +76,11 @@ export interface Cli {
   plan: string | null;
   usage: { plan: string | null; limits: Limit[] } | null;
   needsNode: boolean;
-  work: "installing" | "installingNode" | null;
+  /** Empty when it can have only its own account. */
+  accounts: CliAccount[];
+  /** "window" when the program asks which account in a window of its own. */
+  signOut: "here" | "window" | null;
+  work: "installing" | "installingNode" | "uninstalling" | null;
   problem: Problem | null;
 }
 
@@ -122,6 +129,11 @@ export const api = {
   lookForProviders: (fresh: boolean) => invoke<void>("look_for_providers", { fresh }),
   installCli: (id: string) => invoke<void>("install_cli", { id }),
   signInCli: (id: string) => invoke<void>("sign_in_cli", { id }),
+  signOutCli: (id: string) => invoke<void>("sign_out_cli", { id }),
+  uninstallCli: (id: string) => invoke<void>("uninstall_cli", { id }),
+  addCliAccount: (id: string) => invoke<void>("add_cli_account", { id }),
+  chooseCliAccount: (id: string, account: string | null) => invoke<void>("choose_cli_account", { id, account }),
+  removeCliAccount: (id: string, account: string) => invoke<void>("remove_cli_account", { id, account }),
   connectApi: (to: { preset: string | null; name: string; url: string; key: string }) => invoke<void>("connect_api", to),
   chooseApiModel: (id: string, model: string) => invoke<void>("choose_api_model", { id, model }),
   preferApi: (id: string) => invoke<void>("prefer_api", { id }),

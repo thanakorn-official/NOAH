@@ -38,6 +38,8 @@ pub enum Problem {
     Disk,
     InstallFailed,
     UninstallFailed,
+    InUse,
+    SignOutFailed,
     NotInstalled,
     OpenFailed,
     Busy,
@@ -180,6 +182,55 @@ async fn install_cli(app: AppHandle, providers: tauri::State<'_, Providers>, id:
 #[tauri::command(async)]
 fn sign_in_cli(providers: tauri::State<'_, Providers>, id: String) -> Answer {
     providers.sign_in(&id)
+}
+
+#[tauri::command]
+async fn sign_out_cli(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+) -> Answer {
+    providers.sign_out(&app, &id).await
+}
+
+#[tauri::command]
+async fn uninstall_cli(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+) -> Answer {
+    providers.uninstall(&app, &id).await
+}
+
+/// Adds an account to a program and opens its sign-in.
+#[tauri::command]
+async fn add_cli_account(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+) -> Answer {
+    providers.add_account(&app, &id).await
+}
+
+/// `account` is none for the program's own.
+#[tauri::command]
+async fn choose_cli_account(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+    account: Option<String>,
+) -> Answer {
+    providers.choose_account(&app, &id, account).await
+}
+
+#[tauri::command]
+async fn remove_cli_account(
+    app: AppHandle,
+    providers: tauri::State<'_, Providers>,
+    id: String,
+    account: String,
+) -> Answer {
+    providers.remove_account(&app, &id, &account).await
 }
 
 #[tauri::command]
@@ -373,6 +424,11 @@ fn main() {
             look_for_providers,
             install_cli,
             sign_in_cli,
+            sign_out_cli,
+            uninstall_cli,
+            add_cli_account,
+            choose_cli_account,
+            remove_cli_account,
             connect_api,
             choose_api_model,
             prefer_api,

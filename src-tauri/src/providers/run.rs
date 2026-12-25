@@ -1,6 +1,7 @@
 //! Finding command line programs on this PC and running them without a window.
 
-use std::path::{Path, PathBuf};
+use std::ffi::OsString;
+use std::path::PathBuf;
 use std::process::{Command as Spawn, Stdio};
 use std::time::Duration;
 use tokio::process::Command;
@@ -80,20 +81,60 @@ pub fn find(command: &str, folders: &[PathBuf]) -> Option<PathBuf> {
     })
 }
 
+/// What a program is told besides Windows' own settings.
+pub type Env = Vec<(&'static str, OsString)>;
+
+/// A program, and the account it is to use.
+#[derive(Debug, Clone)]
+pub struct Exe {
+    pub file: PathBuf,
+    pub env: Env,
+}
+
+impl From<PathBuf> for Exe {
+    fn from(file: PathBuf) -> Self {
+        Self {
+            file,
+            env: Env::new(),
+        }
+    }
+}
+
+/// A key in NOAH's environment would be used, and paid for, instead of the account.
+pub const KEYS: [&str; 8] = [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "OPENAI_API_KEY",
+    "OPENAI_BASE_URL",
+    "CODEX_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+];
+
+/// Keys that are not wanted beside this environment: those of the program's own account.
+fn unwanted(env: &Env) -> &'static [&'static str] {
+    if env.is_empty() { &[] } else { &KEYS }
+}
+
 pub struct Output {
     pub ok: bool,
     pub out: String,
     pub err: String,
 }
 
-fn joined_path() -> std::ffi::OsString {
+fn joined_path() -> OsString {
     std::env::join_paths(path()).unwrap_or_default()
 }
 
-pub fn quiet(exe: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(exe);
+pub fn quiet(exe: &Exe, args: &[&str]) -> Command {
+    let mut command = Command::new(&exe.file);
+    for key in unwanted(&exe.env) {
+        command.env_remove(key);
+    }
     command
         .args(args)
+        .envs(exe.env.iter().cloned())
         .env("PATH", joined_path())
         .current_dir(std::env::temp_dir())
         .stdin(Stdio::null())
@@ -105,7 +146,7 @@ pub fn quiet(exe: &Path, args: &[&str]) -> Command {
 }
 
 /// Runs a program to its end; none when it does not start or takes longer than `limit`.
-pub async fn output(exe: &Path, args: &[&str], limit: Duration) -> Option<Output> {
+pub async fn output(exe: &Exe, args: &[&str], limit: Duration) -> Option<Output> {
     let done = tokio::time::timeout(limit, quiet(exe, args).output());
     let done = done.await.ok()?.ok()?;
     Some(Output {
@@ -116,11 +157,16 @@ pub async fn output(exe: &Path, args: &[&str], limit: Duration) -> Option<Output
 }
 
 /// Opens a program in a console window of its own, which stays open so that its last words can be read.
-pub fn in_console(exe: &Path, args: &[&str]) -> std::io::Result<()> {
+pub fn in_console(exe: &Exe, args: &[&str]) -> std::io::Result<()> {
     use std::os::windows::process::CommandExt;
-    let line = format!(r#"/d /s /k ""{}" {}""#, exe.display(), args.join(" "));
-    Spawn::new("cmd.exe")
+    let line = format!(r#"/d /s /k ""{}" {}""#, exe.file.display(), args.join(" "));
+    let mut command = Spawn::new("cmd.exe");
+    for key in unwanted(&exe.env) {
+        command.env_remove(key);
+    }
+    command
         .raw_arg(line)
+        .envs(exe.env.iter().cloned())
         .env("PATH", joined_path())
         .current_dir(std::env::home_dir().unwrap_or_else(std::env::temp_dir))
         .creation_flags(CREATE_NEW_CONSOLE)
@@ -179,13 +225,41 @@ mod tests {
         assert_eq!(version("Warning: 3 things"), None);
     }
 
+    #[test]
+    #[ignore = "opens a window for a moment"]
+    fn a_sign_in_window_is_for_the_account() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("sign in.cmd");
+        let said = dir.path().join("said.txt");
+        std::fs::write(
+            &file,
+            format!("@echo %CODEX_HOME% %1>\"{}\"\r\n@exit", said.display()),
+        )
+        .unwrap();
+        let exe = Exe {
+            file,
+            env: vec![("CODEX_HOME", "there".into())],
+        };
+        in_console(&exe, &["login"]).unwrap();
+        for _ in 0..50 {
+            std::thread::sleep(Duration::from_millis(100));
+            if let Ok(text) = std::fs::read_to_string(&said)
+                && !text.is_empty()
+            {
+                assert_eq!(text.trim(), "there login");
+                return;
+            }
+        }
+        panic!("it did not run");
+    }
+
     #[tokio::test]
     async fn a_program_that_hangs_is_given_up() {
-        let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
-        let said = output(cmd, &["/c", "echo hi"], Duration::from_secs(10)).await;
+        let cmd: Exe = PathBuf::from(r"C:\Windows\System32\cmd.exe").into();
+        let said = output(&cmd, &["/c", "echo hi"], Duration::from_secs(10)).await;
         assert!(said.is_some_and(|said| said.ok && said.out.trim() == "hi"));
         assert!(
-            output(cmd, &["/c", "pause"], Duration::from_millis(1))
+            output(&cmd, &["/c", "pause"], Duration::from_millis(1))
                 .await
                 .is_none()
         );

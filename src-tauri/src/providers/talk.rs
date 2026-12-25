@@ -14,17 +14,6 @@ use tokio::process::{Child, ChildStdout};
 const SILENCE: Duration = Duration::from_secs(300);
 const PERSONA: &str = "You are a helpful assistant in a chat window. Answer in the language of the user's \
     last message. You have no tools and cannot see files on this computer.";
-/// A key in NOAH's environment would be used, and paid for, instead of the account.
-const KEYS: [&str; 8] = [
-    "ANTHROPIC_API_KEY",
-    "ANTHROPIC_AUTH_TOKEN",
-    "ANTHROPIC_BASE_URL",
-    "OPENAI_API_KEY",
-    "OPENAI_BASE_URL",
-    "CODEX_API_KEY",
-    "GEMINI_API_KEY",
-    "GOOGLE_API_KEY",
-];
 
 /// The programs whose way of answering was tried: see docs/PROVIDERS.md.
 pub fn can(id: &str) -> bool {
@@ -246,7 +235,7 @@ pub struct Talk {
 impl Talk {
     pub async fn start(
         id: &str,
-        exe: &Path,
+        exe: &run::Exe,
         folder: &Path,
         model: Option<&str>,
         prompt: &str,
@@ -260,7 +249,7 @@ impl Talk {
             .current_dir(folder)
             .stdin(Stdio::piped())
             .stderr(Stdio::null());
-        for key in KEYS {
+        for key in run::KEYS {
             command.env_remove(key);
         }
         let mut child = command.spawn()?;
@@ -450,7 +439,7 @@ mod tests {
         let talk = |lines: &str| {
             std::fs::write(dir.path().join("said.txt"), lines).unwrap();
             let mut child = run::quiet(
-                Path::new(r"C:\Windows\System32\cmd.exe"),
+                &PathBuf::from(r"C:\Windows\System32\cmd.exe").into(),
                 &["/c", "type", "said.txt"],
             )
             .current_dir(dir.path())

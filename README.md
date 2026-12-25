@@ -43,6 +43,7 @@
 </picture>
 
 - **CLI**: ตรวจว่ามีในเครื่องและลงชื่อเข้าใช้หรือยัง ติดตั้งให้ได้ รองรับ Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Antigravity CLI, OpenCode, Qwen Code และ Ollama
+- **จัดการ CLI**: ออกจากระบบ ถอนการติดตั้ง และเพิ่มได้หลายบัญชีใน Claude Code, Codex, Gemini CLI และ Antigravity CLI แล้วเลือกว่าจะใช้บัญชีไหน
 - **แชตผ่าน CLI**: Claude Code, Codex และ Antigravity CLI ใช้บัญชีที่ลงชื่อเข้าใช้ไว้ ไม่ต้องมีคีย์
 - **โควตาที่ใช้ไป**: Claude Code, Codex และ Antigravity CLI
 - **API**: มีผู้ให้บริการให้เลือก 18 ราย หรือใส่ที่อยู่ของคุณเองที่ใช้รูปแบบเดียวกับ OpenAI คีย์เก็บใน Credential Manager ของ Windows
