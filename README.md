@@ -12,7 +12,7 @@
 | Extensions | [AI Workspace](https://github.com/thanakorn-official/AI-Workspace) | Windows |
 | Extensions | [Chat](https://github.com/thanakorn-official/Chat) | Windows |
 | Extensions | [Deck](https://github.com/thanakorn-official/Deck) | Windows |
-| Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | โหลดลงมือถือ Android ผ่าน QR ส่วนรุ่น Windows ติดตั้งจาก NOAH ได้ทันทีที่ KeepTang ปล่อยออกมา |
+| Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | Windows และมือถือ Android ผ่าน QR |
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
 | Toolkits | [KillTerminal](https://github.com/thanakorn-official/KillTerminal) | Windows |
