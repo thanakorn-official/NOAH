@@ -52,7 +52,7 @@ function microphone(colour = "#f0604a", shade = "#c8432f", mesh = "#7c241a") {
 }
 const live = () => microphone("#45c480", "#2f9b61", "#1d5c3a");
 /** Off: a grey microphone with a bar across. */
-const silent = () => microphone("#a7a0a6", "#857e85", "#5d5960") + line("M-118 52L118-202", INK, 104) + line("M-118 52L118-202", "#ec4f3c", 50);
+const silent = () => microphone("#a7a0a6", "#857e85", "#5d5960") + line("M-118 32L104-196", INK, 100) + line("M-118 32L104-196", "#ec4f3c", 48);
 /** What keeps a muted moai quiet, on its mouth. */
 const tape = `<g transform="translate(728 742) rotate(14)">${edged(box(-150, -48, 300, 96, 16, "#ec4f3c"), line("M-96-22L-60 22M-60-22L-96 22M-18-22L18 22M18-22L-18 22M60-22L96 22M96-22L60 22", "#fff", 15))}</g>`;
 function bubble() {
@@ -108,7 +108,7 @@ const POSES = {
   noah: { moai: [-4, -165, 0.94], nearMoai: [-4, -165, 0.94] },
   microphone: { thing: microphone, at: [842, 632, 1.02, 18], near: [800, 560, 1.35, 14] },
   live: { thing: live, at: [842, 632, 1.02, 18], near: [800, 560, 1.35, 14] },
-  muted: { thing: silent, at: [836, 716, 0.98, 18], near: [780, 560, 1.35, 14], onFace: tape },
+  muted: { thing: silent, at: [812, 712, 0.96, 18], near: [752, 560, 1.3, 14], onFace: tape },
   chat: { thing: bubble, at: [758, 812, 0.98], near: [690, 770, 1.3] },
   deck: { thing: deck, at: [700, 800, 1.02, -6], near: [650, 740, 1.42] },
   workspace: { thing: helmet, at: [516, 214, 0.7, -5], near: [496, 254, 0.9, -5], moai: [120, 36, 0.78], nearMoai: [52, 56, 0.9] },

@@ -112,7 +112,7 @@ html:has(> body > #root > .ui-card) { overflow: hidden; background: var(--panel)
 .ui-card > header > div { flex: 1; min-width: 0; }
 .ui-card h1 { font-size: 20px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ui-card > header p { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
-.ui-rows { display: grid; border-top: 1px solid var(--line); max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
+.ui-card .ui-rows { display: grid; margin: 0; padding: 0; border-radius: 0; background: none; border-top: 1px solid var(--line); max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
 .ui-rows > li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 5px 0; }
 .ui-rows > li + li { border-top: 1px solid var(--line); }
 .ui-rows > li > svg { flex: none; color: var(--ink-2); }

@@ -13,6 +13,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const render = (name, size, tone) => new Resvg(drawMoai(name, { near: size <= 32, tone }), { fitTo: { mode: "width", value: size } }).render();
 const png = (name, size, tone) => render(name, size, tone).asPng();
 
+/** For Android, which cuts a round or square icon out of the middle. */
+const framed = (name, size) => new Resvg(drawMoai(name).replace('viewBox="0 0 1024 1024"', 'viewBox="-470 -440 1964 1964"'), { fitTo: { mode: "width", value: size } }).render().asPng();
+
 /** One picture of an .ico as a bitmap: what every reader of icons knows, unlike a PNG below 256 pixels. */
 function bitmap(name, size) {
   const { pixels } = render(name, size);
@@ -64,7 +67,13 @@ const tauri = (name) => ({
 const PROGRAMS = {
   noah: [".", { ...tauri("noah"), "src-tauri/icons/tray.png": () => png("noah", 32) }],
   chat: ["Extensions/chat", tauri("chat")],
-  deck: ["Extensions/deck", { ...tauri("deck"), "web/public/icon.png": () => png("deck", 512) }],
+  deck: ["Extensions/deck", {
+    ...tauri("deck"),
+    "web/public/icon.png": () => png("deck", 512),
+    "android/res/drawable-nodpi/moai.png": () => png("deck", 384),
+    "android/res/drawable-nodpi/front.png": () => framed("deck", 432),
+    "android/res/mipmap-xxhdpi/icon.png": () => png("deck", 144),
+  }],
   workspace: ["Extensions/workspace", tauri("workspace")],
   microphone: ["Toolkits/Microphone", {
     ...tauri("microphone"),
