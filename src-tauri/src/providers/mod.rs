@@ -21,6 +21,7 @@ use usage::Usage;
 /// Tells the window to read the providers again.
 pub const EVENT: &str = "noah://providers";
 const ASK: Duration = Duration::from_secs(20);
+const GEMINI_KEY: &str = "GEMINI_API_KEY";
 const INSTALL: Duration = Duration::from_secs(20 * 60);
 /// Usage moves slowly, and asking starts a program each time.
 const USAGE_AGE: Duration = Duration::from_secs(5 * 60);
@@ -592,6 +593,11 @@ async fn signed_in(id: &str, file: &Path) -> (Option<bool>, Option<String>) {
             ),
             None,
         ),
+        "gemini" => {
+            let account =
+                std::env::home_dir().and_then(|home| gemini_account(&home, gemini_has_key));
+            (account, None)
+        }
         "opencode" => (has_entries(r".local\share\opencode\auth.json", &[]), None),
         _ => (None, None),
     }
@@ -603,6 +609,43 @@ fn claude_account(json: &str) -> (Option<bool>, Option<String>) {
         said["loggedIn"].as_bool(),
         said["subscriptionType"].as_str().map(String::from),
     )
+}
+
+/// Gemini CLI has no command that tells. It writes down the way to sign in before the user went through with
+/// it, so what that way needs must be there too.
+fn gemini_account(home: &Path, has_key: impl FnOnce() -> bool) -> Option<bool> {
+    let folder = home.join(".gemini");
+    let settings = std::fs::read(folder.join("settings.json")).ok()?;
+    let settings: serde_json::Value = serde_json::from_slice(&settings).ok()?;
+    let complete = match settings["security"]["auth"]["selectedType"].as_str()? {
+        "gemini-api-key" => {
+            has_key()
+                || [&folder, home]
+                    .iter()
+                    .any(|at| key_in_file(&at.join(".env")))
+        }
+        "oauth-personal" => folder.join("oauth_creds.json").is_file(),
+        // The others can only be chosen once they are set up.
+        way => !way.is_empty(),
+    };
+    complete.then_some(true)
+}
+
+fn key_in_file(file: &Path) -> bool {
+    std::fs::read_to_string(file).is_ok_and(|text| {
+        text.lines()
+            .filter_map(|line| line.trim_start().split_once('='))
+            .any(|(name, value)| {
+                name.trim().trim_start_matches("export ").trim() == GEMINI_KEY
+                    && !value.trim().trim_matches(['"', '\'']).is_empty()
+            })
+    })
+}
+
+/// Whether Gemini CLI keeps an API key in Windows' Credential Manager, or gets one from the environment.
+fn gemini_has_key() -> bool {
+    std::env::var(GEMINI_KEY).is_ok_and(|key| !key.is_empty())
+        || api::is_kept("gemini-cli-api-key/default-api-key")
 }
 
 /// Some(true) when the JSON file in the user's folder has something in it, or under one of the names.
@@ -704,6 +747,38 @@ mod tests {
         assert_eq!(claude_account(said), (Some(true), Some("pro".into())));
         assert_eq!(claude_account(r#"{"loggedIn":false}"#), (Some(false), None));
         assert_eq!(claude_account("unknown command"), (None, None));
+    }
+
+    #[test]
+    fn gemini_is_signed_in_once_its_way_in_is_complete() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join(".gemini");
+        let account = |key: bool| gemini_account(dir.path(), || key);
+        assert_eq!(account(true), None, "never opened");
+        std::fs::create_dir(&folder).unwrap();
+        let choose = |way: &str| {
+            let settings = format!(r#"{{"security":{{"auth":{{"selectedType":"{way}"}}}}}}"#);
+            std::fs::write(folder.join("settings.json"), settings).unwrap();
+        };
+        std::fs::write(folder.join("settings.json"), "{}").unwrap();
+        assert_eq!(account(true), None, "nothing chosen");
+
+        choose("gemini-api-key");
+        assert_eq!(account(true), Some(true));
+        assert_eq!(account(false), None, "chosen, but no key was given");
+        std::fs::write(folder.join(".env"), "# mine\nGEMINI_API_KEY=\n").unwrap();
+        assert_eq!(account(false), None);
+        std::fs::write(folder.join(".env"), "# mine\nGEMINI_API_KEY=\"k\"\n").unwrap();
+        assert_eq!(account(false), Some(true));
+
+        choose("oauth-personal");
+        assert_eq!(account(true), None, "the browser was closed");
+        std::fs::write(folder.join("oauth_creds.json"), r#"{"refresh_token":"x"}"#).unwrap();
+        assert_eq!(account(false), Some(true));
+
+        // Gemini lets these be chosen only when they are set up.
+        choose("vertex-ai");
+        assert_eq!(account(false), Some(true));
     }
 
     #[tokio::test]

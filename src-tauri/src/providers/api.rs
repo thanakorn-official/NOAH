@@ -139,6 +139,13 @@ pub fn key(id: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Whether Windows' Credential Manager has something under this name, whatever it is.
+pub fn is_kept(target: &str) -> bool {
+    let _alone = super::lock(&ONE_KEY);
+    keyring::Entry::new_with_target(target, "", "")
+        .is_ok_and(|entry| entry.get_attributes().is_ok())
+}
+
 pub fn keep_key(id: &str, key: &str) -> Result<(), Problem> {
     if key.is_empty() {
         return forget_key(id);
