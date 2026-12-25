@@ -16,8 +16,8 @@
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
 | Toolkits | [KillTerminal](https://github.com/thanakorn-official/KillTerminal) | Windows |
-| Toolkits | Calendar | กำลังทำ |
-| Toolkits | Battery | กำลังทำ |
+| Toolkits | [Calendar](https://github.com/thanakorn-official/Calendar) | Windows |
+| Toolkits | [Battery](https://github.com/thanakorn-official/Battery) | Windows |
 
 แต่ละโปรแกรมมี repo เวอร์ชัน และตัวติดตั้งของตัวเอง repo นี้มีเฉพาะตัว NOAH
 
