@@ -87,15 +87,22 @@ pub fn tray_window(app: AppHandle, window: WebviewWindow) {
     crate::show_window(&app);
 }
 
-/// Gives a program its own icon back, or takes it in again.
+/// Gives programs their own icon back, or takes them in again.
 #[tauri::command(async)]
-pub fn set_own_tray(app: AppHandle, hub: tauri::State<'_, Hub>, id: String, on: bool) -> Answer {
-    let program = catalog::find(&id).ok_or(Problem::NotInstalled)?;
+pub fn set_own_tray(
+    app: AppHandle,
+    hub: tauri::State<'_, Hub>,
+    ids: Vec<String>,
+    on: bool,
+) -> Answer {
+    let programs = hub::chosen(&ids)?;
     hub.change_settings(|settings| {
-        if on {
-            settings.own_tray.insert(program.id.clone());
-        } else {
-            settings.own_tray.remove(&program.id);
+        for program in programs {
+            if on {
+                settings.own_tray.insert(program.id.clone());
+            } else {
+                settings.own_tray.remove(&program.id);
+            }
         }
     })?;
     keep(&app);

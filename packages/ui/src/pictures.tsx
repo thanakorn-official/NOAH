@@ -1,16 +1,21 @@
 import type { CSSProperties } from "react";
 import { LOGOS } from "./logos";
+import { drawMark, type MarkName } from "./marks";
 import { drawMoai, type MoaiName, type Tone } from "./moai";
 
 /** A ghost is not here yet; a buried one shows only its head, because it cannot be had yet. */
 export type MoaiState = "whole" | "ghost" | "buried";
 
 const drawn = new Map<string, string>();
-function picture(of: MoaiName, near: boolean, tone: Tone): string {
-  const key = `${of} ${near} ${tone}`;
+function picture(key: string, draw: () => string): string {
   let url = drawn.get(key);
-  if (!url) drawn.set(key, url = `data:image/svg+xml,${encodeURIComponent(drawMoai(of, { near, tone }))}`);
+  if (!url) drawn.set(key, url = `data:image/svg+xml,${encodeURIComponent(draw())}`);
   return url;
+}
+
+/** The logo of a program: what is on its icon. NOAH's is its moai; no other has one. */
+export function Mark({ of, size }: { of: MarkName; size: number }) {
+  return <img className="ui-mark" src={picture(`mark ${of}`, () => drawMark(of))} width={size} height={size} alt="" draggable={false} />;
 }
 
 /** The moai of a program, with its thing. `filled` is how much of it has arrived, in percent, from the
@@ -18,7 +23,8 @@ function picture(of: MoaiName, near: boolean, tone: Tone): string {
 export function Moai({ of, size, state = "whole", tone = "stone", filled }: {
   of: MoaiName; size: number; state?: MoaiState; tone?: Tone; filled?: number | undefined;
 }) {
-  const url = picture(of, size <= 32, tone);
+  const near = size <= 32;
+  const url = picture(`${of} ${near} ${tone}`, () => drawMoai(of, { near, tone }));
   const image = (style?: CSSProperties) => <img src={url} alt="" draggable={false} style={style} />;
   return (
     <span className="ui-moai" data-state={filled === undefined ? state : "ghost"} style={{ width: size, height: size }} aria-hidden="true">

@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import type { Cli, Program } from "./api";
 import { translator } from "./i18n";
-import { accountName, actions, cliState, outdated, resetText, saying, signOutAsk, stance, status, windowText } from "./model";
+import { accountName, actions, alike, batch, cliState, outdated, resetText, saying, signOutAsk, stance, status, windowText } from "./model";
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
-  id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, phone: false, android: false, soon: false,
+  id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, short: { th: "", en: "" }, phone: false, android: false, soon: false,
   installed: null, running: false, latest: release, update: false, autoUpdate: true, tray: false, ownTray: false, work: null, problem: null,
   ...change,
 });
@@ -16,7 +16,7 @@ test("a program not released yet is buried and offers nothing", () => {
 });
 
 test("a program that is not here can be installed", () => {
-  expect([stance(program({})), status(program({})).key, actions(program({}))]).toEqual(["ghost", "state.get", ["install"]]);
+  expect([stance(program({})), status(program({})).key, actions(program({}))]).toEqual(["whole", "state.get", ["install"]]);
 });
 
 test("without a signed installer NOAH only shows the way", () => {
@@ -35,6 +35,19 @@ test("update all takes on what NOAH can install, and knows what is open", () => 
   const programs = [program({ id: "a", ...old }), program({ id: "b", ...old, running: true }), program({ id: "c", ...old, latest: { ...release, manual: true } }), program({ id: "d", installed: "2.0.1" })];
   const { all, open } = outdated(programs);
   expect([all.map(({ id }) => id), open.map(({ id }) => id)]).toEqual([["a", "b"], ["b"]]);
+});
+
+test("several programs at once: each order takes only those it fits", () => {
+  const programs = [
+    program({ id: "new" }), program({ id: "old", installed: "2.0.0", update: true, running: true, tray: true }), program({ id: "here", installed: "2.0.1" }),
+    program({ id: "busy", work: { step: "waiting" } }), program({ id: "soon", soon: true, latest: null }), program({ id: "page", latest: { ...release, manual: true } }),
+  ];
+  const can = Object.fromEntries(Object.entries(batch(programs)).map(([name, list]) => [name, list.map(({ id }) => id).join()]));
+  expect(can).toEqual({ install: "new", update: "old", open: "here", installed: "old,here", inTray: "old", elsewhere: "soon,page" });
+});
+
+test("one switch for several is on, off or in between", () => {
+  expect([alike([true, true]), alike([false]), alike([true, false]), alike([])]).toEqual([true, false, null, false]);
 });
 
 test("what an icon says fits in one line, and its own name says nothing", () => {

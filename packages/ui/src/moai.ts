@@ -1,5 +1,5 @@
-/** The moai of NOAH, and what it does in each program: the logos and the statues in the windows. All of it
- *  is drawn here, without a background. `pnpm icons` in NOAH's repository makes the icon files from it. */
+/** The moai of NOAH, and what each does in its program: the statues in the windows. All of it is drawn here,
+ *  without a background. A program's own logo, which has no moai, is in marks.ts. */
 
 const INK = "#252327";
 /** Around everything, so that the figure stands on any background. */
@@ -14,8 +14,10 @@ const noseShade = "M637 405L719 544L611 597L577 460C600 430 620 412 637 405Z";
 const neck = "M417 904C540 945 640 1010 707 1090L370 980Z";
 const chest = "M293 996C320 982 345 978 370 980L707 1090C770 1110 830 1125 860 1145C885 1165 905 1195 917 1222H470L431 1077C390 1045 340 1015 293 996Z";
 const arm = "M293 996C220 1040 180 1130 171 1222H470L431 1077C390 1045 340 1015 293 996Z";
-const headOutline = "M500 200C620 200 690 230 715 270C745 310 780 370 782 390C780 430 765 460 757 480C790 510 850 580 858 605C860 630 840 660 828 688C845 720 865 750 869 780C868 795 862 800 860 805C870 850 900 930 900 955C898 975 880 985 870 988L772 1020L783 1073";
-const outline = `${headOutline}C850 1090 890 1120 920 1160C940 1190 957 1215 957 1230C955 1243 945 1248 935 1248H180C155 1248 142 1225 143 1200C150 1130 180 1060 225 1010C250 985 290 970 328 963L331 955C290 925 250 900 250 880C255 800 270 730 274 672C240 650 215 625 213 600C215 530 220 450 240 390C270 290 370 200 500 200Z`;
+const headEdge = "M500 200C620 200 690 230 715 270C745 310 780 370 782 390C780 430 765 460 757 480C790 510 850 580 858 605C860 630 840 660 828 688C845 720 865 750 869 780C868 795 862 800 860 805C870 850 900 930 900 955C898 975 880 985 870 988L772 1020L783 1073";
+const bodyEdge = "C850 1090 890 1120 920 1160C940 1190 957 1215 957 1230C955 1243 945 1248 935 1248H180C155 1248 142 1225 143 1200C150 1130 180 1060 225 1010C250 985 290 970 328 963";
+const headBack = "L331 955C290 925 250 900 250 880C255 800 270 730 274 672C240 650 215 625 213 600C215 530 220 450 240 390C270 290 370 200 500 200Z";
+const outline = headEdge + bodyEdge + headBack;
 
 const fill = (colour: string, d: string) => `<path fill="${colour}" d="${d}"/>`;
 
@@ -26,8 +28,51 @@ const TONES: Record<Tone, readonly string[]> = {
   live: ["#3d9a68", "#7fd0a2", "#2c7f53", "#5bb886", "#86d6a9", "#328a5b", "#2c7f53", "#48a876", "#29764d"],
   cut: ["#c0503f", "#ef9a8b", "#9c3628", "#db705e", "#f0a092", "#a63c2d", "#9c3628", "#cb5c4a", "#913023"],
 };
-const PARTS = [cap, capLit, side, face, nose, noseShade, neck, chest, arm];
-const moai = (tone: Tone) => fill(INK, outline) + PARTS.map((part, i) => fill(TONES[tone][i] ?? INK, part)).join("");
+const HEAD = [cap, capLit, side, face, nose, noseShade];
+const BODY = [neck, chest, arm];
+const painted = (parts: readonly string[], colours: readonly string[]) => parts.map((part, i) => fill(colours[i] ?? INK, part)).join("");
+
+/** From the side. `nod` turns the head on the neck, in degrees: 0 looks up at the sky, 16 straight ahead, more
+ *  looks down. `left` faces the other way, and the light still comes from the right. */
+function sideOn(tone: Tone, { nod = 0, left = false, onFace = "" }: { nod?: number; left?: boolean; onFace?: string } = {}): string {
+  const [a, b, c, d, e, f, g, h, i] = TONES[tone] as [string, string, string, string, string, string, string, string, string];
+  const head = left ? [b, a, d, c, f, e] : [a, b, c, d, e, f];
+  const body = left ? [g, i, h] : [g, h, i];
+  const whole = nod === 0
+    ? fill(INK, outline) + painted(HEAD, head) + painted(BODY, body) + onFace
+    : fill(INK, `M783 1073${bodyEdge}L420 860L700 900Z`) + painted(BODY, body)
+      + `<g transform="rotate(${nod} 560 930)">${fill(INK, headEdge + headBack)}${painted(HEAD, head)}${onFace}</g>`;
+  return left ? `<g transform="translate(1100 0) scale(-1 1)">${whole}</g>` : whole;
+}
+
+type Eyes = "shade" | "shut" | "stern" | readonly [x: number, y: number];
+/** From the front, as those of Ahu Tongariki stand. `eyes`: only the shade under the brow, shut, stern, or the
+ *  white coral eyes some of them had, looking to where the numbers say (-1 to 1). */
+function headOn(tone: Tone, { eyes = "shade", smile = false, turn = 0, hat = "" }: { eyes?: Eyes; smile?: boolean; turn?: number; hat?: string } = {}): string {
+  const [mid, light, dark, lit, bright, shade, , plain, deep] = TONES[tone] as [string, string, string, string, string, string, string, string, string];
+  const shoulders = "M171 1222C176 1120 236 1052 372 1012H728C864 1052 924 1120 929 1222Z";
+  const ears = "M338 452L286 470L268 806L300 838L352 820ZM762 452L814 470L832 806L800 838L748 820Z";
+  const skull = "M384 262C430 226 670 226 716 262C748 320 770 400 774 470L764 640L752 868L668 962H432L348 868L336 640L326 470C330 400 352 320 384 262Z";
+  const socket = "M352 488H748L738 566L620 588L596 520H504L480 588L362 566Z";
+  const eye = (x: number) => {
+    if (eyes === "shade") return "";
+    if (eyes === "shut") return fill(x < 550 ? dark : lit, `M${x - 66} 500H${x + 66}L${x + 58} 562Q${x} 584 ${x - 58} 562Z`) + line(`M${x - 50} 556Q${x} 584 ${x + 50} 556`, INK, 16);
+    const [dx, dy] = eyes === "stern" ? [0, 0.4] : eyes;
+    return `<ellipse cx="${x}" cy="536" rx="56" ry="${eyes === "stern" ? 25 : 34}" fill="#f8f5f2"/><circle cx="${x + dx * 28}" cy="${538 + dy * 11}" r="${eyes === "stern" ? 19 : 23}" fill="${INK}"/>`
+      + (eyes === "stern" ? fill(x < 550 ? mid : light, x < 550 ? `M${x - 78} 478H${x + 76}V538Z` : `M${x + 78} 478H${x - 76}V538Z`) : "");
+  };
+  const head = edged(`<path d="${ears}" fill="${dark}"/>`) + fill(shade, "M762 452L814 470L832 806L800 838L748 820Z")
+    + edged(`<path d="${skull}" fill="${lit}"/>`)
+    // The left lies in the shade, down to the chin.
+    + fill(dark, "M326 470L336 640L348 868L432 962H506L476 800L488 560L470 470Z")
+    + fill(mid, "M384 262C402 247 452 238 506 236L484 488H326C330 400 352 320 384 262Z") + fill(light, "M506 236C600 232 694 242 716 262C748 320 770 400 774 488H484Z")
+    + fill(INK, socket) + eye(424) + eye(676)
+    + fill(shade, "M512 470H552L548 742L450 726L456 668Z") + fill(bright, "M552 470H588L644 668L650 726L548 742Z")
+    + fill(INK, "M450 726L548 742L650 726L632 764L548 778L468 764Z")
+    + line(smile ? "M446 832Q550 882 654 832" : "M452 850Q550 822 648 850", INK, 24) + fill(light, smile ? "M490 896Q550 908 612 896L598 918H504Z" : "M480 884Q550 868 622 884L604 908H498Z");
+  return edged(`<path d="${shoulders}" fill="${plain}"/>`) + fill(deep, "M171 1222C176 1120 236 1052 372 1012H470L430 1222Z") + fill(INK, "M372 1012H728L650 1050H450Z")
+    + `<g transform="rotate(${turn} 550 980)">${head}${hat}</g>`;
+}
 
 type Spot = readonly [x: number, y: number, scale: number, turn?: number];
 const place = ([x, y, scale, turn = 0]: Spot, art: string) => `<g transform="translate(${x} ${y}) scale(${scale}) rotate(${turn})">${art}</g>`;
@@ -53,6 +98,8 @@ function microphone(colour = "#f0604a", shade = "#c8432f", mesh = "#7c241a") {
 const live = () => microphone("#45c480", "#2f9b61", "#1d5c3a");
 /** Off: a grey microphone with a bar across. */
 const silent = () => microphone("#a7a0a6", "#857e85", "#5d5960") + line("M-118 32L104-196", INK, 100) + line("M-118 32L104-196", "#ec4f3c", 48);
+/** The red stone some wear on the head. */
+const pukao = () => `<g transform="translate(550 196)">${edged(`<path d="M-158-140H158L172 62Q0 100-172 62Z" fill="#b4573f"/>`, fill("#8f3f2b", "M-158-140H-20L-34 84Q-110 78-172 62Z") + fill("#cf7052", "M-20-140H158L160-112H-22Z"))}</g>`;
 /** What keeps a muted moai quiet, on its mouth. */
 const tape = `<g transform="translate(728 742) rotate(14)">${edged(box(-150, -48, 300, 96, 16, "#ec4f3c"), line("M-96-22L-60 22M-60-22L-96 22M-18-22L18 22M18-22L-18 22M60-22L96 22M96-22L60 22", "#fff", 15))}</g>`;
 function bubble() {
@@ -111,23 +158,23 @@ function battery() {
     + fill("#fff", "M22-34L-46 76H-6L-22 160L50 42H8Z"));
 }
 
-interface Pose { thing?: () => string; at?: Spot; near?: Spot; moai?: Spot; nearMoai?: Spot; onFace?: string }
-/** Where the moai and its thing stand. The `near` ones are for 32 pixels and less: more of the head and of
+interface Pose { figure: (tone: Tone, near: boolean) => string; thing?: () => string; at?: Spot; near?: Spot; moai?: Spot; nearMoai?: Spot }
+/** How each stands and what it holds. The `near` spots are for 32 pixels and less: more of the head and of
  *  the thing, and no shoulders. */
 const POSES = {
-  noah: { moai: [-4, -165, 0.94], nearMoai: [-4, -165, 0.94] },
-  microphone: { thing: microphone, at: [842, 632, 1.02, 18], near: [800, 560, 1.35, 14] },
-  live: { thing: live, at: [842, 632, 1.02, 18], near: [800, 560, 1.35, 14] },
-  muted: { thing: silent, at: [812, 712, 0.96, 18], near: [752, 560, 1.3, 14], onFace: tape },
-  chat: { thing: bubble, at: [758, 812, 0.98], near: [690, 770, 1.3] },
-  deck: { thing: deck, at: [700, 800, 1.02, -6], near: [650, 740, 1.42] },
-  workspace: { thing: helmet, at: [516, 214, 0.7, -5], near: [496, 254, 0.9, -5], moai: [120, 36, 0.78], nearMoai: [52, 56, 0.9] },
-  keeptang: { thing: coin, at: [745, 772, 1.08], near: [690, 690, 1.5] },
-  cast: { thing: phone, at: [775, 720, 1.05, 8], near: [735, 610, 1.45, 6] },
-  killterminal: { thing: terminal, at: [702, 750, 1], near: [625, 690, 1.36] },
-  calendar: { thing: calendar, at: [735, 765, 1.02, 6], near: [670, 660, 1.5] },
-  multidesk: { thing: screens, at: [690, 770, 0.98], near: [625, 660, 1.36] },
-  battery: { thing: battery, at: [785, 735, 1.02, 8], near: [745, 620, 1.45, 6] },
+  noah: { figure: (tone) => sideOn(tone), moai: [-4, -165, 0.94], nearMoai: [-4, -165, 0.94] },
+  microphone: { figure: (tone) => sideOn(tone, { nod: 13 }), thing: microphone, at: [856, 690, 0.98, 18], near: [800, 560, 1.35, 14] },
+  live: { figure: (tone) => sideOn(tone, { nod: 13 }), thing: live, at: [856, 690, 0.98, 18], near: [800, 560, 1.35, 14] },
+  muted: { figure: (tone, near) => sideOn(tone, { nod: 13, onFace: near ? "" : tape }), thing: silent, at: [846, 740, 0.88, 18], near: [752, 560, 1.3, 14] },
+  chat: { figure: (tone) => sideOn(tone, { left: true, nod: 10 }), thing: bubble, at: [282, 806, 0.92], near: [380, 770, 1.3], moai: [70, -118, 0.9], nearMoai: [70, -165, 1] },
+  deck: { figure: (tone) => headOn(tone, { eyes: [0, 1], smile: true }), thing: deck, at: [512, 850, 0.92, -4], near: [560, 760, 1.36], moai: [17, -118, 0.9], nearMoai: [-40, -165, 1] },
+  workspace: { figure: (tone) => headOn(tone, { eyes: [0.35, 0], hat: `<g transform="translate(548 300) rotate(-3) scale(0.86)">${helmet()}</g>` }), moai: [17, -18, 0.82], nearMoai: [-40, 0, 1] },
+  keeptang: { figure: (tone) => headOn(tone, { eyes: [1, 0.6], smile: true, turn: 4, hat: pukao() }), thing: coin, at: [800, 806, 0.92], near: [710, 720, 1.4], moai: [-22, 6, 0.8], nearMoai: [-110, 0, 0.96] },
+  cast: { figure: (tone) => sideOn(tone, { left: true, nod: 22 }), thing: phone, at: [214, 770, 0.96, -10], near: [330, 640, 1.4, -6], moai: [100, -118, 0.9], nearMoai: [90, -165, 1] },
+  killterminal: { figure: (tone) => headOn(tone, { eyes: "stern" }), thing: terminal, at: [742, 826, 0.86], near: [640, 720, 1.3], moai: [-66, -118, 0.9], nearMoai: [-130, -165, 1] },
+  calendar: { figure: (tone) => sideOn(tone, { nod: 23 }), thing: calendar, at: [808, 822, 0.86, 8], near: [690, 700, 1.4], moai: [-130, -118, 0.9] },
+  multidesk: { figure: (tone) => headOn(tone, { eyes: [1, 0], turn: -3 }), thing: screens, at: [760, 800, 0.82], near: [640, 690, 1.3], moai: [-70, -118, 0.9], nearMoai: [-130, -165, 1] },
+  battery: { figure: (tone) => headOn(tone, { eyes: "shut", smile: true, turn: -6 }), thing: battery, at: [806, 790, 0.92, 8], near: [750, 650, 1.4, 6], moai: [-66, -118, 0.9], nearMoai: [-130, -165, 1] },
 } as const satisfies Record<string, Pose>;
 export type MoaiName = keyof typeof POSES;
 export const MOAIS = Object.keys(POSES) as MoaiName[];
@@ -138,6 +185,6 @@ export function drawMoai(name: MoaiName, { near = false, tone = "stone" }: { nea
   ids = 0;
   const stand = near ? pose.nearMoai ?? [-150, -165, 1] : pose.moai ?? [-104, -118, 0.9];
   const spot = near ? pose.near : pose.at;
-  const held = pose.thing && spot ? place(spot, pose.thing()) : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${place(stand, moai(tone) + (near ? "" : pose.onFace ?? ""))}${held}</svg>`;
+  const figure = place(stand, pose.figure(tone, near));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${figure}${pose.thing && spot ? place(spot, pose.thing()) : ""}</svg>`;
 }

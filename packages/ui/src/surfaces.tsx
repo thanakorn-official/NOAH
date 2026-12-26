@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Close, type Closing } from "./Close";
-import type { MoaiName, Tone } from "./moai";
-import { Moai } from "./pictures";
+import type { MarkName } from "./marks";
+import { Mark } from "./pictures";
 
 /** The ground settings lie on: at the side or the bottom of the window, or a piece of its own. */
 export function Panel({ edge = "none", children }: { edge?: "side" | "bottom" | "none"; children: ReactNode }) {
@@ -25,8 +25,8 @@ export function Ask({ title, text, danger, close, children }: { title?: string; 
 
 /** The card beside the tray. Its window has no height of its own: `onFit` gets the height of the page, the
  *  first time and whenever it changes. `onClose` is for the Escape key. */
-export function Card({ of, tone, title, text, onFit, onClose, children }: {
-  of: MoaiName; tone?: Tone; title: string; text?: string | undefined;
+export function Card({ of, title, text, onFit, onClose, children }: {
+  of: MarkName; title: string; text?: string | undefined;
   onFit: (height: number, first: boolean) => void; onClose: () => void; children?: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function Card({ of, tone, title, text, onFit, onClose, children }: {
   return (
     <div ref={card} className="ui-card">
       <header>
-        <Moai of={of} size={52} {...(tone && { tone })} />
+        <Mark of={of} size={48} />
         <div><h1>{title}</h1>{text && <p>{text}</p>}</div>
       </header>
       {children}

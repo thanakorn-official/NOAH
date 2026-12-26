@@ -11,11 +11,6 @@ export function Problem({ close, children }: { close?: Closing; children: ReactN
   return <div className="ui-problem" role="alert" data-closes={close ? "" : undefined}>{children}{close && <Close {...close} />}</div>;
 }
 
-/** Who made the program. */
-export function Credit() {
-  return <p className="ui-credit">© 2026 Thanakorn Ruenayu (github.com/thanakorn-official)</p>;
-}
-
 /** The keys of a hotkey. */
 export function Keys({ keys }: { keys: readonly string[] }) {
   return <span className="ui-keys">{keys.map((key) => <kbd key={key}>{key}</kbd>)}</span>;

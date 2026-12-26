@@ -1,12 +1,13 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Hint } from "./words";
 
-export function Switch({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
+/** `on` is null when it stands for several things that are not all alike: the first press switches all on. */
+export function Switch({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean | null; onChange: (on: boolean) => void }) {
   const id = useId();
   return (
     <div className="ui-switch">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="checkbox" role="switch" checked={on} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(event) => onChange(event.target.checked)} />
+      <input id={id} type="checkbox" role="switch" checked={on === true} data-mixed={on === null ? "" : undefined} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(event) => onChange(event.target.checked)} />
       {hint && <Hint id={`${id}-hint`}>{hint}</Hint>}
     </div>
   );

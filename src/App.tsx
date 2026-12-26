@@ -1,58 +1,21 @@
-/** The window: programs as moai on their two platforms, the AI providers and the money, and a panel beside them. */
+/** The window: the programs on their island, the AI providers, the money and who made it all, and a panel beside them. */
 import { Ask, Button, IconButton, Moai, Panel, Problem as Wrong } from "@noah/ui";
 import { CloudOff, Download, RefreshCw, Settings as Gear } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { AboutPage } from "./AboutPage";
 import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
-import { problemText, translator, type Key, type Language, type T } from "./i18n";
-import { outdated, stance, status } from "./model";
+import { BatchPanel } from "./BatchPanel";
+import { problemText, translator, type Key, type Language } from "./i18n";
+import { GuidePanel } from "./GuidePanel";
+import { Island, statusText } from "./Island";
+import { outdated, type Action } from "./model";
 import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
-import { moaiOf, ProgramPanel } from "./ProgramPanel";
+import { ProgramPanel } from "./ProgramPanel";
 import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
-import { Hill, Sky } from "./Sky";
 
-type Page = "programs" | "ai" | "money";
-const PAGES: ReadonlyArray<readonly [Page, Key]> = [["programs", "page.programs"], ["ai", "page.ai"], ["money", "money.title"]];
-
-/** The hills behind the first platform and in front of it. */
-const PLATFORMS = [
-  ["extensions", "M0 60V34C170 6 330 2 520 22S900 50 1200 14V60Z"],
-  ["toolkits", "M0 60V18C220 46 420 40 640 22S1040 6 1200 30V60Z"],
-] as const;
-
-function statusText(program: Program, t: T): string {
-  const { key, percent } = status(program);
-  return t(key, percent === undefined ? {} : { percent });
-}
-
-function Platform({ title, hill, programs, chosen, onChoose, t }: {
-  title: string; hill: string; programs: Program[]; chosen: string | null; onChoose: (id: string) => void; t: T;
-}) {
-  return (
-    <section className="platform" aria-label={title}>
-      <Hill d={hill} />
-      <h2>{title}</h2>
-      <ul>
-        {programs.map((program) => {
-          const { percent } = status(program);
-          return (
-            <li key={program.id}>
-              <button type="button" className="program" aria-pressed={chosen === program.id} onClick={() => onChoose(program.id)}>
-                <span className="ground">
-                  <Moai of={moaiOf(program.id)} size={118} state={stance(program)} filled={percent} />
-                </span>
-                <span className="plinth">
-                  <span className="program-name">{program.name}</span>
-                  <span className="program-state" data-update={program.update ? "" : undefined} data-running={program.running ? "" : undefined}>{statusText(program, t)}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
+type Page = "programs" | "ai" | "money" | "about";
+const PAGES: ReadonlyArray<readonly [Page, Key]> = [["programs", "page.programs"], ["ai", "page.ai"], ["money", "money.title"], ["about", "page.about"]];
 
 export function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -60,11 +23,12 @@ export function App() {
   const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
   const [page, setPage] = useState<Page>("programs");
   const [settings, setSettings] = useState(false);
-  const [chosen, setChosen] = useState("microphone");
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [problem, setProblem] = useState<{ id: string; problem: Problem } | null>(null);
 
   const [asking, setAsking] = useState(false);
   const [notUpdated, setNotUpdated] = useState<string | null>(null);
+  const [notDone, setNotDone] = useState<string | null>(null);
 
   const money = useMoney(page === "money");
 
@@ -102,6 +66,20 @@ export function App() {
     void work.catch((error: Problem) => setProblem({ id, problem: error })).finally(load);
   };
 
+  /** The same for several programs. */
+  const runMany = (work: Promise<string[] | void>) => {
+    setNotDone(null);
+    void work.then(
+      (failed) => { if (failed && failed.length > 0) setNotDone(t("batch.failed", { names: failed.join(", ") })); },
+      (error: Problem) => setNotDone(problemText(language, error)),
+    ).finally(load);
+  };
+  const choose = (ids: ReadonlySet<string>) => {
+    setChosen(ids);
+    setNotDone(null);
+    if (ids.size > 0) setSettings(false);
+  };
+
   const { all, open } = outdated(overview.programs);
   const newer = self.step === "ready" || self.step === "available" ? 1 : 0;
   const working = overview.programs.some((item) => item.work);
@@ -115,17 +93,29 @@ export function App() {
     ).finally(load);
   };
 
-  const program = overview.programs.find((item) => item.id === chosen);
-  const shown = problem?.id === chosen ? problem.problem : program?.problem;
+  const picked = overview.programs.filter((item) => chosen.has(item.id));
+  const program = picked.length === 1 ? picked[0] : undefined;
+  const shown = program && (problem?.id === program.id ? problem.problem : program.problem);
+  /** From the stone itself. What would close an open program, or needs the phone, is settled in the panel. */
+  const act = (item: Program, action: Action) => {
+    const asks = (action === "update" && item.running) || (action === "link" && item.android);
+    if (asks || action === "install" || action === "update") choose(new Set([item.id]));
+    if (asks) return;
+    run(item.id, action === "open" ? api.open(item.id) : action === "link" ? api.openLink(item.id) : api.install(item.id));
+  };
   const time = overview.checkedAt && new Date(overview.checkedAt).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
   const offline = overview.programs.some((item) => item.problem === "offline");
   const go = (to: Page) => { setPage(to); setSettings(false); };
   const keepTang = overview.programs.find((item) => item.id === "keeptang");
 
   const side = settings ? (
-    <SettingsPanel overview={overview} self={self} t={t} onChanged={load} />
+    <SettingsPanel overview={overview} self={self} t={t} onChanged={load} onAbout={() => go("about")} />
   ) : page === "programs" && program ? (
     <ProgramPanel key={program.id} program={program} state={statusText(program, t)} problem={shown ? problemText(language, shown) : null} oneTray={overview.settings.oneTray} language={language} t={t} run={(work) => run(program.id, work)} onMoney={() => go("money")} />
+  ) : page === "programs" && picked.length > 1 ? (
+    <BatchPanel programs={picked} problem={notDone} oneTray={overview.settings.oneTray} busy={working} t={t} run={runMany} onDrop={(id) => choose(new Set([...chosen].filter((one) => one !== id)))} />
+  ) : page === "programs" ? (
+    <GuidePanel programs={overview.programs} onAi={() => go("ai")} t={t} />
   ) : page === "money" && money.report ? (
     <AskPanel money={money} t={t} onConnect={() => go("ai")} />
   ) : null;
@@ -148,7 +138,7 @@ export function App() {
           {offline && <CloudOff size={15} aria-hidden="true" />}
           {overview.checking ? t("checking") : time ? t("checkedAt", { time }) : t("neverChecked")}
         </span>
-        <Button icon={RefreshCw} turning={overview.checking} disabled={overview.checking} onClick={() => void api.check()}>{t("check")}</Button>
+        <IconButton name={t("check")} icon={RefreshCw} turning={overview.checking} disabled={overview.checking} onClick={() => void api.check()} />
         <IconButton name={t("settings")} icon={Gear} aria-pressed={settings} onClick={() => setSettings(!settings)} />
       </header>
       <div className="notices">
@@ -161,15 +151,11 @@ export function App() {
         {notUpdated && <Wrong close={{ name: t("cancel"), run: () => setNotUpdated(null) }}>{notUpdated}</Wrong>}
       </div>
       {page === "programs" ? (
-        <main className="scene">
-          <Sky />
-          {PLATFORMS.map(([section, hill]) => (
-            <Platform key={section} title={t(section)} hill={hill} programs={overview.programs.filter((item) => item.section === section)} chosen={settings ? null : chosen} onChoose={(id) => { setChosen(id); setSettings(false); }} t={t} />
-          ))}
-        </main>
+        <Island programs={overview.programs} chosen={settings ? new Set() : chosen} choose={choose} onDo={act} language={language} t={t} />
       ) : (
         <main>
           {page === "ai" ? <ProvidersPage language={language} t={t} />
+            : page === "about" ? <AboutPage version={overview.version} programs={overview.programs} language={language} t={t} />
             : <MoneyPage money={money} language={language} syncs={keepTang?.android === false} t={t} onKeepTang={keepTang?.installed ? () => run("keeptang", api.open("keeptang")) : null} />}
         </main>
       )}

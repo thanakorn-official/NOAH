@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
-  <img src="docs/home-light.png" alt="หน้าแรกของ NOAH: โปรแกรมแต่ละตัวเป็นหินที่ตั้งบนแท่น Extensions และ Toolkits" width="860">
+  <img src="docs/home-light.png" alt="หน้าแรกของ NOAH: โปรแกรมแต่ละตัวมีรูปปั้น คำบอกว่าใช้ทำอะไร และปุ่มเดียว ด้านขวาบอกวิธีใช้เป็นข้อ 1 2 3" width="860">
 </picture>
 
 | หมวด | โปรแกรม | สถานะ |
@@ -27,6 +27,22 @@
 โหลด `NOAH_<เวอร์ชัน>_x64-setup.exe` จาก[หน้า Releases](https://github.com/thanakorn-official/NOAH/releases/latest)
 ไม่ต้องใช้สิทธิ์ผู้ดูแล Windows อาจเตือนว่าไม่รู้จักผู้เผยแพร่ เพราะยังไม่มีใบรับรองของ Windows
 
+## เริ่มใช้
+
+1. เลือกโปรแกรมที่สนใจ ใต้ชื่อบอกว่าใช้ทำอะไร
+2. กด **ติดตั้ง** NOAH โหลดและติดตั้งให้
+3. กด **เปิด** ที่ปุ่มเดิม
+
+### จัดการหลายโปรแกรมพร้อมกัน
+
+กดเมาส์ค้างที่พื้นที่ว่างแล้วลากคลุมโปรแกรมที่ต้องการ จากนั้นติดตั้ง อัปเดต เปิด ถอน หรือตั้งค่าทุกตัวที่เลือกได้ในครั้งเดียว
+เลือกทีละตัวเพิ่มได้ด้วย Ctrl หรือ Shift + คลิก หรือช่องติ๊ก Ctrl+A เลือกทั้งหมด และ Esc ยกเลิก
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/many-dark.png">
+  <img src="docs/many-light.png" alt="เลือกสี่โปรแกรมพร้อมกัน ด้านขวามีปุ่มติดตั้ง อัปเดต เปิด ถอน และการตั้งค่าของทั้งสี่ตัว" width="860">
+</picture>
+
 ## การอัปเดตทำงานอย่างไร
 
 - NOAH ถาม GitHub ตอนเปิดและทุก 6 ชั่วโมง
@@ -44,7 +60,7 @@
 
 ## ผู้ให้บริการ AI
 
-เปิดหน้า AI ใน NOAH เพื่อเชื่อม AI ครั้งเดียว แล้วโปรแกรมอื่นขอใช้ผ่าน NOAH
+เปิดหน้า เชื่อม AI ใน NOAH เพื่อเชื่อม AI ครั้งเดียว แล้วโปรแกรมอื่นขอใช้ผ่าน NOAH
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/providers-dark.png">
@@ -100,6 +116,8 @@ src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรม�
 
 วิธีปล่อยเวอร์ชันและเพิ่มโปรแกรมใหม่อยู่ใน [docs/RELEASING.md](docs/RELEASING.md)
 
-## ผู้สร้าง
+## ผู้สร้างและลิขสิทธิ์
 
 © 2026 Thanakorn Ruenayu ([@thanakorn-official](https://github.com/thanakorn-official)) เป็นผู้ออกแบบและพัฒนา NOAH กับทุกโปรแกรมในนี้ โค้ดใน repo นี้ใช้สัญญาอนุญาต [MIT](LICENSE) ซึ่งให้นำไปใช้ต่อได้ แต่ต้องคงชื่อผู้สร้างไว้
+
+ซอฟต์แวร์ของผู้อื่นที่อยู่ใน NOAH และสัญญาอนุญาตของแต่ละตัวอยู่ใน [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) อ่านได้จากหน้า เกี่ยวกับ ในโปรแกรมด้วย

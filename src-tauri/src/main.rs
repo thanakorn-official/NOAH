@@ -101,6 +101,25 @@ async fn uninstall_program(app: AppHandle, hub: tauri::State<'_, Hub>, id: Strin
     hub.uninstall(&app, &id).await
 }
 
+/// Installs or updates several programs. Says which did not work.
+#[tauri::command]
+async fn install_programs(
+    app: AppHandle,
+    hub: tauri::State<'_, Hub>,
+    ids: Vec<String>,
+) -> Answer<Vec<&'static str>> {
+    hub.install_many(&app, &ids).await
+}
+
+#[tauri::command]
+async fn uninstall_programs(
+    app: AppHandle,
+    hub: tauri::State<'_, Hub>,
+    ids: Vec<String>,
+) -> Answer<Vec<&'static str>> {
+    hub.uninstall_many(&app, &ids).await
+}
+
 #[tauri::command(async)]
 fn open_program(id: String) -> Answer {
     hub::open(&id)
@@ -132,10 +151,12 @@ fn link_qr(hub: tauri::State<'_, Hub>, id: String) -> Answer<Qr> {
 }
 
 #[tauri::command(async)]
-fn set_auto_update(hub: tauri::State<'_, Hub>, id: String, on: bool) -> Answer {
-    let program = catalog::find(&id).ok_or(Problem::NotInstalled)?;
+fn set_auto_update(hub: tauri::State<'_, Hub>, ids: Vec<String>, on: bool) -> Answer {
+    let programs = hub::chosen(&ids)?;
     hub.change_settings(|settings| {
-        settings.auto_update.insert(program.id.clone(), on);
+        for program in programs {
+            settings.auto_update.insert(program.id.clone(), on);
+        }
     })
 }
 
@@ -370,7 +391,7 @@ fn show_window(app: &AppHandle) {
         }
         let _ = WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
             .title("NOAH")
-            .inner_size(1040.0, 700.0)
+            .inner_size(1160.0, 780.0)
             .min_inner_size(720.0, 540.0)
             .center()
             .build();
@@ -461,6 +482,8 @@ fn main() {
             install_program,
             update_all,
             uninstall_program,
+            install_programs,
+            uninstall_programs,
             open_program,
             open_link,
             link_qr,

@@ -20,6 +20,8 @@ export interface Program {
   section: "extensions" | "toolkits";
   name: string;
   summary: { th: string; en: string };
+  /** What it is for, in a few words. */
+  short: { th: string; en: string };
   /** There is an APK to get with the phone. */
   phone: boolean;
   /** Nothing for this PC, only that APK. */
@@ -132,13 +134,16 @@ export const api = {
   /** Answers with the names of the programs that did not work. */
   updateAll: (openToo: boolean) => invoke<string[]>("update_all", { openToo }),
   uninstall: (id: string) => invoke<void>("uninstall_program", { id }),
+  /** Installs or updates these, one after the other. Like its opposite it answers with the names that did not work. */
+  installMany: (ids: string[]) => invoke<string[]>("install_programs", { ids }),
+  uninstallMany: (ids: string[]) => invoke<string[]>("uninstall_programs", { ids }),
   open: (id: string) => invoke<void>("open_program", { id }),
   openLink: (id: string) => invoke<void>("open_link", { id }),
   qr: (id: string) => invoke<Qr>("link_qr", { id }),
-  setAutoUpdate: (id: string, on: boolean) => invoke<void>("set_auto_update", { id, on }),
+  setAutoUpdate: (ids: string[], on: boolean) => invoke<void>("set_auto_update", { ids, on }),
   saveSettings: ({ language, theme, keepRunning, updateNoah, oneTray }: Settings) =>
     invoke<void>("save_settings", { language, theme, keepRunning, updateNoah, oneTray }),
-  setOwnTray: (id: string, on: boolean) => invoke<void>("set_own_tray", { id, on }),
+  setOwnTray: (ids: string[], on: boolean) => invoke<void>("set_own_tray", { ids, on }),
   trayPrograms: () => invoke<Guest[]>("tray_programs"),
   /** Shows the card of that program, or closes the program. */
   trayTell: (id: string, quit: boolean) => invoke<void>("tray_tell", { id, quit }),

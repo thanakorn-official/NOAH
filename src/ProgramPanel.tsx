@@ -1,4 +1,4 @@
-import { Actions, Ask, Button, Hint, Moai, MOAIS, Problem, QrCode, Switch, type Icon, type MoaiName } from "@noah/ui";
+import { Actions, Ask, Button, Hint, Moai, MOAIS, MARK_NAMES, Problem, QrCode, Switch, type Icon, type MarkName, type MoaiName } from "@noah/ui";
 import { ChartColumn, Download, ExternalLink, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Program, type Qr } from "./api";
@@ -8,8 +8,9 @@ import { blocks } from "./notes";
 
 /** A program the catalogue has and @noah/ui has no picture of yet is shown as NOAH's own moai. */
 export const moaiOf = (id: string): MoaiName => MOAIS.find((name) => name === id) ?? "noah";
+export const markOf = (id: string): MarkName => MARK_NAMES.find((name) => name === id) ?? "noah";
 
-const ICON: Record<Action, Icon> = { open: Play, install: Download, update: Download, link: ExternalLink };
+export const ICON: Record<Action, Icon> = { open: Play, install: Download, update: Download, link: ExternalLink };
 
 function Link({ id, label }: { id: string; label: string }) {
   const [code, setCode] = useState<Qr | null>(null);
@@ -72,10 +73,10 @@ export function ProgramPanel({ program, state, problem, oneTray, language, t, ru
         </dl>
       )}
       {installed && byNoah && (
-        <Switch label={t("autoUpdate")} on={program.autoUpdate} onChange={(on) => run(api.setAutoUpdate(id, on))} />
+        <Switch label={t("autoUpdate")} on={program.autoUpdate} onChange={(on) => run(api.setAutoUpdate([id], on))} />
       )}
       {installed && program.tray && oneTray && (
-        <Switch label={t("ownTray")} hint={t("ownTrayHint")} on={program.ownTray} onChange={(on) => run(api.setOwnTray(id, on))} />
+        <Switch label={t("ownTray")} hint={t("ownTrayHint")} on={program.ownTray} onChange={(on) => run(api.setOwnTray([id], on))} />
       )}
       {latest?.notes && (
         <section className="notes">

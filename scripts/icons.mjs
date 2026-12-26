@@ -1,20 +1,23 @@
-// Makes the icon files of every program from the drawings in packages/ui/src/moai.ts:
+// Makes the icon files of every program from the logos in packages/ui/src/marks.ts:
 //   pnpm icons            all programs that are on this computer
 //   pnpm icons deck cast  only these
 import { Resvg } from "@resvg/resvg-js";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { drawMark } from "../packages/ui/src/marks.ts";
 import { drawMoai } from "../packages/ui/src/moai.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Up to 32 pixels the thing is drawn larger, or nobody could tell what it is. */
-const render = (name, size, tone) => new Resvg(drawMoai(name, { near: size <= 32, tone }), { fitTo: { mode: "width", value: size } }).render();
-const png = (name, size, tone) => render(name, size, tone).asPng();
+const drawn = (svg, size) => new Resvg(svg, { fitTo: { mode: "width", value: size } }).render();
+const render = (name, size) => drawn(drawMark(name), size);
+const png = (name, size) => render(name, size).asPng();
 
-/** For Android, which cuts a round or square icon out of the middle. */
-const framed = (name, size) => new Resvg(drawMoai(name).replace('viewBox="0 0 1024 1024"', 'viewBox="-470 -440 1964 1964"'), { fitTo: { mode: "width", value: size } }).render().asPng();
+/** For Android and iOS, which cut the shape themselves: the sign on its colour, up to the edges. */
+const full = (name, size) => drawn(drawMark(name, { full: true }), size).asPng();
+/** The statue, for the windows that are not web pages. */
+const statue = (name, size) => drawn(drawMoai(name), size).asPng();
 
 /** One picture of an .ico as a bitmap: what every reader of icons knows, unlike a PNG below 256 pixels. */
 function bitmap(name, size) {
@@ -64,28 +67,55 @@ const tauri = (name) => ({
   "src-tauri/icons/icon.ico": () => ico(name),
 });
 
+/** KeepTang is also a phone app: Flutter keeps a file for every system and size. */
+function keeptang() {
+  const folder = join(root, "Extensions/KeepTang");
+  const files = { "assets/Logo.png": () => png("keeptang", 1024), "assets/LogoStone.png": () => full("keeptang", 1024), "windows/runner/resources/app_icon.ico": () => ico("keeptang"), "web/favicon.png": () => png("keeptang", 16) };
+  for (const [file, make] of Object.entries(tauri("keeptang"))) files[`desktop/${file}`] = make;
+  // Android 12 and later show a circle of two thirds of the splash picture.
+  const inCircle = (size) => drawn(drawMark("keeptang").replace('viewBox="0 0 1024 1024"', 'viewBox="-398 -398 1820 1820"'), size).asPng();
+  // Android colours this one itself: only its shape counts.
+  const shape = (size) => drawn('<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 120 784 784"><path fill="#fff" fill-rule="evenodd" d="M288 330H736A92 92 0 0 1 828 422V440H682A122 122 0 0 0 682 684H828V702A92 92 0 0 1 736 794H288A92 92 0 0 1 196 702V422A92 92 0 0 1 288 330Z"/><circle cx="692" cy="562" r="52" fill="#fff"/><path d="M284 268H660" stroke="#fff" stroke-width="72" stroke-linecap="round"/></svg>', size).asPng();
+  const kinds = [
+    [/ic_launcher_monochrome\.png$/, shape], [/ic_launcher_foreground\.png$/, (size) => full("keeptang", size)], [/android12splash\.png$/, inCircle],
+    [/(AppIcon\.appiconset\/Icon-App-.*|Icon-maskable-\d+)\.png$/, (size) => full("keeptang", size)],
+    [/(\/splash|keeptang_receipt|LaunchImage[\w@]*|(light|dark)-\dx|app_icon_\d+|Icon-\d+)\.png$/, (size) => png("keeptang", size)],
+  ];
+  for (const part of ["android/app/src/main/res", "ios/Runner/Assets.xcassets", "macos/Runner/Assets.xcassets", "web/icons", "web/splash"]) {
+    if (!existsSync(join(folder, part))) continue;
+    for (const name of readdirSync(join(folder, part), { recursive: true })) {
+      const file = `${part}/${name.replaceAll("\\", "/")}`;
+      const [, make] = kinds.find(([pattern]) => pattern.test(file)) ?? [];
+      // As large as the one that is there; its width is in bytes 16 to 19 of a PNG.
+      if (make) files[file] = () => make(readFileSync(join(folder, file)).readUInt32BE(16));
+    }
+  }
+  return files;
+}
+
 const PROGRAMS = {
   noah: [".", { ...tauri("noah"), "src-tauri/icons/tray.png": () => png("noah", 32) }],
+  keeptang: ["Extensions/KeepTang", keeptang()],
   chat: ["Extensions/chat", tauri("chat")],
   deck: ["Extensions/deck", {
     ...tauri("deck"),
     "web/public/icon.png": () => png("deck", 512),
-    "android/res/drawable-nodpi/moai.png": () => png("deck", 384),
-    "android/res/drawable-nodpi/front.png": () => framed("deck", 432),
+    "android/res/drawable-nodpi/moai.png": () => statue("deck", 384),
+    "android/res/drawable-nodpi/front.png": () => full("deck", 432),
     "android/res/mipmap-xxhdpi/icon.png": () => png("deck", 144),
   }],
   workspace: ["Extensions/workspace", tauri("workspace")],
   microphone: ["Toolkits/Microphone", {
     ...tauri("microphone"),
-    "src-tauri/icons/tray-on.png": () => png("live", 32, "live"),
-    "src-tauri/icons/tray-off.png": () => png("muted", 32, "cut"),
-    "src-tauri/icons/tray-none.png": () => png("noah", 32),
+    "src-tauri/icons/tray-on.png": () => png("live", 32),
+    "src-tauri/icons/tray-off.png": () => png("muted", 32),
+    "src-tauri/icons/tray-none.png": () => png("none", 32),
   }],
   battery: ["Toolkits/Battery", tauri("battery")],
   multidesk: ["Toolkits/Multi-Desk", tauri("multidesk")],
   calendar: ["Toolkits/Calendar", tauri("calendar")],
   killterminal: ["Toolkits/KillTerminal", tauri("killterminal")],
-  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128) }],
+  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128), "crates/host/assets/moai.png": () => statue("cast", 128) }],
 };
 
 const asked = process.argv.slice(2);

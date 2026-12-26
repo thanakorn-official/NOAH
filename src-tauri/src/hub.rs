@@ -51,6 +51,8 @@ pub struct ProgramView {
     section: Section,
     name: &'static str,
     summary: &'static Text,
+    /// What it is for, in a few words.
+    short: &'static Text,
     /// There is an APK to get with the phone.
     phone: bool,
     /// Only for phones as far as this PC is concerned: nothing here, and nothing to install.
@@ -152,6 +154,7 @@ impl Hub {
                     section: program.section,
                     name: &program.name,
                     summary: &program.summary,
+                    short: &program.short,
                     phone: entry.is_some_and(|entry| entry.apk.is_some()),
                     android: android && installed.is_none(),
                     soon: installed.is_none()
@@ -266,6 +269,49 @@ impl Hub {
         Ok(failed)
     }
 
+    /// Installs or updates the chosen programs, one after the other. The names of those that did not work.
+    pub async fn install_many(
+        &self,
+        app: &AppHandle,
+        ids: &[String],
+    ) -> Result<Vec<&'static str>, Problem> {
+        let programs = chosen(ids)?;
+        let job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        self.line_up(app, &programs);
+        let mut failed = Vec::new();
+        for program in programs {
+            if self.install_now(app, &program.id, &job).await.is_err() {
+                self.change(app, &program.id, |entry| entry.work = None);
+                failed.push(program.name.as_str());
+            }
+        }
+        Ok(failed)
+    }
+
+    /// Uninstalls the chosen programs, one after the other. The names of those that did not work.
+    pub async fn uninstall_many(
+        &self,
+        app: &AppHandle,
+        ids: &[String],
+    ) -> Result<Vec<&'static str>, Problem> {
+        let programs = chosen(ids)?;
+        let job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        self.line_up(app, &programs);
+        let mut failed = Vec::new();
+        for program in programs {
+            if self.uninstall_now(app, program, &job).await.is_err() {
+                failed.push(program.name.as_str());
+            }
+        }
+        Ok(failed)
+    }
+
+    fn line_up(&self, app: &AppHandle, programs: &[&'static Program]) {
+        for program in programs {
+            self.change(app, &program.id, |entry| entry.work = Some(Work::Waiting));
+        }
+    }
+
     /// Installs or updates a program: download, check the signature, run the installer, and look
     /// whether Windows now lists the new version.
     pub async fn install(&self, app: &AppHandle, id: &str) -> Result<(), Problem> {
@@ -340,13 +386,22 @@ impl Hub {
     }
 
     pub async fn uninstall(&self, app: &AppHandle, id: &str) -> Result<(), Problem> {
-        let (program, product) = windows_program(id)?;
-        let _job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        let (program, _) = windows_program(id)?;
+        let job = self.job.try_lock().map_err(|_| Problem::Busy)?;
+        self.uninstall_now(app, program, &job).await
+    }
+
+    async fn uninstall_now(
+        &self,
+        app: &AppHandle,
+        program: &'static Program,
+        _job: &tokio::sync::MutexGuard<'_, ()>,
+    ) -> Result<(), Problem> {
         self.change(app, &program.id, |entry| {
             entry.problem = None;
             entry.work = Some(Work::Uninstalling);
         });
-        let result = blocking(move || installed::uninstall(product)).await;
+        let result = blocking(|| installed::uninstall(&program.product)).await;
         self.change(app, &program.id, |entry| {
             entry.work = None;
             entry.problem = result.err();
@@ -425,6 +480,17 @@ fn windows_program(id: &str) -> Result<(&'static Program, &'static str), Problem
     Ok((program, &program.product))
 }
 
+/// The programs with these ids, each once and in the order of the catalog. One that is unknown stops it all.
+pub fn chosen(ids: &[String]) -> Result<Vec<&'static Program>, Problem> {
+    if ids.iter().any(|id| catalog::find(id).is_none()) {
+        return Err(Problem::NotInstalled);
+    }
+    Ok(catalog::programs()
+        .iter()
+        .filter(|program| ids.contains(&program.id))
+        .collect())
+}
+
 fn installed(program: &Program) -> Option<Installed> {
     installed::find(&program.product)
 }
@@ -499,6 +565,21 @@ mod tests {
             false,
             Some(("2.0.1", hour))
         ));
+    }
+
+    #[test]
+    fn several_programs_are_taken_once_each_in_the_order_of_the_catalog() {
+        let ids = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect::<Vec<_>>();
+        let names = |list: &[&str]| {
+            let programs = chosen(&ids(list))?;
+            Ok(programs.iter().map(|program| program.id.as_str()).collect())
+        };
+        assert_eq!(
+            names(&["battery", "chat", "battery"]),
+            Ok::<Vec<_>, Problem>(vec!["chat", "battery"])
+        );
+        assert_eq!(names(&[]), Ok(vec![]));
+        assert_eq!(names(&["chat", "../else"]), Err(Problem::NotInstalled));
     }
 
     #[test]

@@ -50,40 +50,91 @@ main { overflow-y: auto; padding: 10px 20px 28px; }
 .shade { fill: light-dark(transparent, var(--above)); }
 .clouds { fill: light-dark(#f4f8fa, transparent); }
 
+.scene[data-drawing] { cursor: crosshair; }
+.scene[data-drawing] * { pointer-events: none; }
+.marquee { position: fixed; z-index: 5; border: 2px solid var(--accent); border-radius: 6px; background: color-mix(in oklab, var(--accent) 16%, transparent); pointer-events: none; }
+
+/* How it works, in the order it is done */
+.steps { margin: 4px 0; padding: 0; list-style: none; display: grid; }
+.steps li { position: relative; display: flex; gap: 16px; padding-bottom: 24px; }
+.steps li:last-child { padding-bottom: 4px; }
+/* The way from one step to the next. */
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: 20px; top: 48px; bottom: 4px; width: 2px; background: var(--line); }
+.steps b { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--ink); color: var(--panel); font-size: 22px; font-weight: 700; line-height: 1; }
+.steps li:first-child b { background: var(--accent); color: var(--accent-ink); }
+.steps h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.steps p { margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
 /* Platforms */
-.platform { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px 18px 30px; }
-.platform::before { content: ""; position: absolute; inset: auto 0 0; height: 116px; background: var(--sea); }
-.platform::after { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: var(--earth); }
-.platform { --earth: var(--far); }
-.platform + .platform { --earth: var(--near); flex-grow: 0.3; padding-top: 22px; }
+.platform { --earth: var(--far); position: relative; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px 18px 26px; }
+.platform::before { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: var(--sea); }
+.platform::after { content: ""; position: absolute; inset: auto 0 0; height: 96px; background: var(--earth); }
+.platform + .platform { --earth: var(--near); flex-grow: 0.3; padding-top: 16px; }
 .platform + .platform::before { display: none; }
 .platform + .platform::after { height: 100%; }
 .platform > * { position: relative; z-index: 1; }
-.platform > .hill { position: absolute; z-index: 0; inset: auto 0 63px; width: 100%; height: 40px; fill: var(--earth); }
+.platform > .hill { position: absolute; z-index: 0; inset: auto 0 95px; width: 100%; height: 40px; fill: var(--earth); }
 .platform + .platform > .hill { inset: -23px 0 auto; height: 24px; }
 .platform h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.platform h2 small { margin-left: 8px; font-size: 13px; font-weight: 400; color: light-dark(#4b494d, var(--ink-2)); }
 .platform:not(.platform + .platform) h2 { margin-bottom: auto; }
-.platform ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 8px; }
-.platform li { flex: 1 1 98px; max-width: 150px; }
-.program { width: 100%; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.platform ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 10px; }
+.platform li { flex: 1 1 108px; max-width: 166px; }
+
+/* A stone: the moai, what it is for, and the one thing to do next. All of it is one block to choose. */
+.stone { position: relative; display: flex; flex-direction: column; }
+.stone-pick { flex: 1; width: 100%; padding: 0; display: grid; grid-template: auto 1fr / minmax(0, 1fr); background: none; border: 0; border-radius: 4px; cursor: pointer; }
 /* The moai is cut off by the stone it stands on, so a buried one shows only its head. What it holds may reach
    over the side. */
-.ground { height: 122px; clip-path: inset(0 -16px); display: flex; align-items: flex-end; justify-content: center; }
+.ground { height: 116px; clip-path: inset(0 -16px); display: flex; align-items: flex-end; justify-content: center; }
 .ground .ui-moai { margin: 0 -10px -2px; }
-.program:hover .ui-moai:not([data-state="buried"]) { transform: scale(1.04); transform-origin: bottom; }
-.plinth { min-height: 58px; padding: 5px 4px 7px; display: grid; align-content: start; background: var(--rock); border-top: 7px solid var(--rock-top); border-radius: 4px; }
-.program[aria-pressed="true"] .plinth { background: var(--ink); border-top-color: var(--stone-dark); color: var(--panel); }
-.program-name { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
-.program-state { font-size: 13px; line-height: 1.4; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.program-state[data-running]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: light-dark(var(--live), #5cc08a); }
-.program-state[data-update] { color: var(--accent); font-weight: 600; }
-.program[aria-pressed="true"] .program-state { color: inherit; }
-.program[aria-pressed="true"] .program-state::before { background: light-dark(#5cc08a, var(--live)); }
-@container scene (min-width: 980px) and (min-height: 760px) {
-  .platform li { max-width: 190px; }
-  .ground { height: 176px; }
+.stone-pick:hover .ui-moai:not([data-state="buried"]) { transform: scale(1.04); transform-origin: bottom; }
+.plinth { min-height: 52px; padding: 6px 6px 2px; display: grid; align-content: start; background: var(--rock); border-top: 7px solid var(--rock-top); border-radius: 4px 4px 0 0; }
+.stone-name { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.stone-name .live { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: light-dark(var(--live), #5cc08a); }
+.stone-short { font-size: 13px; line-height: 1.4; color: light-dark(#504c53, var(--ink-2)); text-wrap: balance; }
+.stone-do { padding: 7px 8px 9px; display: grid; min-height: 50px; background: var(--rock); border-radius: 0 0 4px 4px; }
+.stone-do .ui-button { min-height: 34px; font-size: 14px; border-color: transparent; }
+/* Here already and ready to use. */
+.stone-do .ui-button[data-next="open"] { background: var(--ink); color: var(--panel); }
+.stone-do .ui-button[data-next="open"]:hover { background: color-mix(in oklab, var(--ink) 84%, var(--panel)); }
+.stone-do .ui-button[data-next="update"] { color: var(--accent); font-weight: 600; }
+.stone-state { position: relative; min-height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: var(--round); font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.stone-state[role] { background: var(--panel); color: var(--ink); }
+.stone-state i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width 160ms linear; }
+/* The tick shows that several can be chosen; it is faint until it matters. */
+.stone-tick { position: absolute; top: 4px; left: 0; padding: 7px; line-height: 0; cursor: pointer; opacity: 0; }
+.stone-tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.stone:is(:hover, :focus-within, [data-chosen]) .stone-tick, .scene:has([data-chosen]) .stone-tick { opacity: 1; }
+.stone::after { content: ""; position: absolute; z-index: 1; inset: 112px -4px -4px; border-radius: 8px; border: 3px solid transparent; pointer-events: none; }
+.stone[data-chosen]::after { border-color: var(--accent); }
+.stone[data-chosen] :is(.plinth, .stone-do) { background: var(--panel); }
+@container scene (min-width: 980px) and (min-height: 820px) {
+  .platform li { max-width: 196px; }
+  .ground { height: 172px; }
   .ground .ui-moai { width: 170px !important; height: 170px !important; }
+  .stone::after { inset-block-start: 168px; }
 }
+
+/* Several chosen at once */
+.batch { display: grid; grid-template-columns: minmax(0, 1fr); margin-block: -4px; }
+.batch li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.batch li + li { border-top: 1px solid var(--line); }
+.batch li > span { flex: 1; min-width: 0; font-weight: 500; line-height: 1.35; }
+.batch small, .about small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.batch .ui-button { margin: 0; }
+.batch-settings { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.batch-settings h3 { font-size: 15px; font-weight: 600; }
+
+/* About */
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px 48px; max-width: 980px; margin-inline: auto; padding-top: 8px; }
+.about > section { min-width: 0; }
+.about > section:last-child > h2 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.about .lead { margin: 4px 0 8px; font-size: 14px; }
+.about li { display: flex; align-items: center; gap: 14px; padding: 9px 0; }
+.about li + li { border-top: 1px solid var(--line); }
+.about li > span { flex: 1; min-width: 0; font-weight: 500; line-height: 1.35; }
+.about em { font-style: normal; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 /* The chosen program, on ground in the colour of what its moai holds */
 .portrait { --of: var(--stone-dark); margin: -24px -24px 0; height: 170px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: color-mix(in oklab, var(--of) 26%, var(--panel)); }

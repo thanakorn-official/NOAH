@@ -25,6 +25,8 @@ pub struct Program {
     pub section: Section,
     pub name: String,
     pub summary: Text,
+    /// What it is for, in a few words that fit under its name.
+    pub short: Text,
     /// `owner/name` on GitHub; none while the program has nothing to download.
     pub repo: Option<String>,
     /// Names its entry in Windows' list of programs.
@@ -62,6 +64,9 @@ mod tests {
         for program in programs() {
             assert!(ids.insert(&program.id), "{} is there twice", program.id);
             assert!(!program.summary.th.is_empty() && !program.summary.en.is_empty());
+            for short in [&program.short.th, &program.short.en] {
+                assert!((1..=30).contains(&short.chars().count()), "{short}");
+            }
             if let Some(repo) = &program.repo {
                 assert_eq!(repo.split('/').count(), 2, "{repo}");
             }

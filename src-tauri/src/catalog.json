@@ -5,6 +5,7 @@
       "th": "สั่งงานครั้งเดียว ให้ทีม AI แบ่งงานและแก้โปรเจกต์ให้ พร้อมดูทุกขั้นแบบสด",
       "en": "Give one request. A team of AI agents splits it up and edits your project while you watch each step."
     },
+    "short": { "th": "สั่งทีม AI ให้ทำงานแทน", "en": "A team of AIs does the work" },
     "repo": "thanakorn-official/AI-Workspace", "product": "AI Workspace", "exe": "noah.exe"
   },
   {
@@ -13,6 +14,7 @@
       "th": "ถาม AI เจ้าไหนก็ได้ในหน้าต่างเดียว แยกออกมาจาก AI Workspace",
       "en": "Ask any of your AI services from one window, on its own outside AI Workspace."
     },
+    "short": { "th": "คุยกับ AI ทุกเจ้าในที่เดียว", "en": "Talk to any AI in one place" },
     "repo": "thanakorn-official/Chat", "product": "NOAH Chat", "exe": "noah-chat.exe"
   },
   {
@@ -21,6 +23,7 @@
       "th": "เปลี่ยนมือถือและแท็บเล็ตให้เป็นแผงปุ่มสั่งงานคอม ใช้ได้หลายเครื่องพร้อมกัน",
       "en": "Turns phones and tablets into button panels for this PC, several at a time."
     },
+    "short": { "th": "มือถือเป็นแผงปุ่มสั่งคอม", "en": "Your phone as a button panel" },
     "repo": "thanakorn-official/Deck", "product": "NOAH Deck", "exe": "noah-deck.exe", "tray": true
   },
   {
@@ -29,6 +32,7 @@
       "th": "บันทึกรายรับรายจ่าย บนมือถือ Android 7.0 ขึ้นไปอ่านจากสลิปโอนเงินให้เอง",
       "en": "Keeps a record of your money. On phones with Android 7.0 or later it reads your bank slips."
     },
+    "short": { "th": "จดรายรับรายจ่าย", "en": "Keep track of your money" },
     "repo": "thanakorn-official/KeepTang", "product": "KeepTang", "exe": "keeptang.exe", "phone": true
   },
   {
@@ -37,6 +41,7 @@
       "th": "เปิดปิดไมค์ด้วยปุ่มลัดเดียวจากทุกหน้าจอ แม้กำลังเล่นเกมเต็มจอ",
       "en": "Mutes and unmutes your microphone with one hotkey from any screen, full-screen games included."
     },
+    "short": { "th": "ปิดเปิดไมค์ด้วยปุ่มเดียว", "en": "Mute with one key" },
     "repo": "thanakorn-official/Microphone",
     "product": "NOAH Microphone", "exe": "noah-microphone.exe", "tray": true
   },
@@ -46,6 +51,7 @@
       "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอมผ่านสาย USB ทั้งแบบแสดงซ้ำและจอเสริม",
       "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
     },
+    "short": { "th": "มือถือเป็นจอของคอม", "en": "Your phone as a screen" },
     "repo": "thanakorn-official/Cast",
     "product": "CastNoah", "exe": "castnoah.exe", "tray": true
   },
@@ -55,6 +61,7 @@
       "th": "ใช้เมาส์และคีย์บอร์ดชุดเดียวกับคอมหลายเครื่อง เลื่อนเมาส์ทะลุขอบจอไปอีกเครื่องได้เลย",
       "en": "Shares one mouse and keyboard between PCs: push the pointer through the edge of the screen to the next one."
     },
+    "short": { "th": "เมาส์ชุดเดียวใช้หลายคอม", "en": "One mouse for several PCs" },
     "repo": "thanakorn-official/Multi-Desk",
     "product": "Multi-Desk", "exe": "multi-desk.exe", "tray": true
   },
@@ -64,6 +71,7 @@
       "th": "ดูว่าโปรแกรมไหนเปิดพอร์ตค้างไว้ แล้วปิดได้ในสองคลิก",
       "en": "Shows which programs left a port open, and closes them in two clicks."
     },
+    "short": { "th": "ปิดโปรแกรมที่ค้างพอร์ต", "en": "Close what holds a port" },
     "repo": "thanakorn-official/KillTerminal",
     "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe", "tray": true
   },
@@ -73,6 +81,7 @@
       "th": "ปฏิทินบนเดสก์ท็อป มีวันหยุดไทย เตือนนัด และดึงนัดจาก Google หรือ Outlook มาดูรวมกัน",
       "en": "A desktop calendar with Thai holidays, reminders, and your Google or Outlook events in one place."
     },
+    "short": { "th": "ปฏิทินและเตือนนัด", "en": "Calendar and reminders" },
     "repo": "thanakorn-official/Calendar",
     "product": "NOAH Calendar", "exe": "noah-calendar.exe", "tray": true
   },
@@ -82,6 +91,7 @@
       "th": "ดูแบตเตอรี่ของโน้ตบุ๊ก อุปกรณ์บลูทูธ และมือถือที่เสียบสาย แล้วเตือนก่อนแบตหมด",
       "en": "Shows the battery of this laptop, Bluetooth devices and phones on a cable, and warns before one runs out."
     },
+    "short": { "th": "ดูแบตของทุกอุปกรณ์", "en": "Every battery at a glance" },
     "repo": "thanakorn-official/Battery",
     "product": "NOAH Battery", "exe": "noah-battery.exe", "tray": true
   }

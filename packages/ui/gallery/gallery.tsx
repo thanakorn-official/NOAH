@@ -4,7 +4,7 @@ import "./gallery.css";
 import { Download, RefreshCw, Settings, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Actions, Ask, Button, Card, Choice, Field, Hint, IconButton, Keys, Logo, LOGOS, Meters, Moai, MOAIS, Panel, Problem, QrCode, Switch } from "../src";
+import { About, Actions, Ask, Button, Card, Choice, Field, Hint, IconButton, Keys, Logo, LOGOS, Mark, MARK_NAMES, Meters, Moai, MOAIS, Panel, Problem, QrCode, Switch } from "../src";
 
 type Theme = "auto" | "light" | "dark";
 const COLOURS = ["sky", "panel", "field", "hover", "line", "ink", "ink-2", "stone-light", "stone-dark", "slab", "accent", "danger", "danger-soft", "live", "cut"];
@@ -31,7 +31,7 @@ function Gallery() {
         </Actions>
         <Button kind="quiet" icon={Trash2}>ถอนการติดตั้ง</Button>
       </Part>
-      <Part name="Switch"><Switch label="เปิดพร้อม Windows" hint="เปิดเงียบ ๆ ในแถบไอคอนข้างนาฬิกา" on={on} onChange={setOn} /></Part>
+      <Part name="Switch"><Switch label="เปิดพร้อม Windows" hint="เปิดเงียบ ๆ ในแถบไอคอนข้างนาฬิกา" on={on} onChange={setOn} /><Switch label="หลายอย่างที่ตั้งไว้ไม่เหมือนกัน" on={null} onChange={setOn} /></Part>
       <Part name="Field"><Field label="โมเดล" placeholder="เลือกหรือพิมพ์ชื่อโมเดล" suggestions={["small", "big"]} hint="เลือกโมเดลก่อน โปรแกรมอื่นจึงจะใช้ได้" /></Part>
       <Part name="Hint, Problem"><Hint>คำอธิบายสั้น ๆ ข้างสิ่งที่มันอธิบาย</Hint><Problem>ต่อ GitHub ไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่</Problem></Part>
       <Part name="Ask">
@@ -49,6 +49,8 @@ function Gallery() {
           <Moai of="noah" size={112} filled={12} tone="cut" />
         </div>
       </Part>
+      <Part name="Mark"><div className="stones">{MARK_NAMES.map((name) => <Mark key={name} of={name} size={64} />)}</div></Part>
+      <Part name="About"><About of="battery" name="NOAH Battery" version="1.2.0" language="th" licence="MIT License" parts={() => Promise.resolve("react 19 (MIT)")} /></Part>
       <Part name="Logo"><ul className="logos">{[...Object.keys(LOGOS), "own"].map((id) => <li key={id}><Logo of={id} size={32} />{id}</li>)}</ul></Part>
       <Part name="Keys"><Keys keys={["Alt", "Shift", "V"]} /></Part>
       <Part name="QrCode"><QrCode size={21} dots={Array.from({ length: 441 }, (_, i) => (i * i) % 7 < 3)} label="ตัวอย่าง" /></Part>

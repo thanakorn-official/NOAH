@@ -1,6 +1,6 @@
 {
   "name": "noah-hub",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.7",
@@ -11,6 +11,7 @@
     "vite": "vite",
     "gallery": "vite packages/ui/gallery --port 1429",
     "icons": "node scripts/icons.mjs",
+    "notices": "node scripts/notices.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

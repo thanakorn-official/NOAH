@@ -3,10 +3,10 @@ import type { MoaiState } from "@noah/ui";
 import type { Cli, CliAccount, Guest, Limit, Program } from "./api";
 import type { Key, Language, T } from "./i18n";
 
-/** How a program stands on its platform. */
+/** How a program stands on its platform. One that can be had looks as good as one that is here: whether it is
+ *  shows on its button. */
 export function stance(program: Program): MoaiState {
-  if (program.soon) return "buried";
-  return program.installed ? "whole" : "ghost";
+  return program.soon ? "buried" : "whole";
 }
 
 export function status(program: Program): { key: Key; percent?: number } {
@@ -44,6 +44,26 @@ export function actions(program: Program): Action[] {
   if (program.installed) list.push("open");
   else if (program.latest) list.push(byNoah ? "install" : "link");
   return list;
+}
+
+/** What can be done with several programs at once, and with which of them. */
+export function batch(programs: readonly Program[]) {
+  const can = (action: Action) => programs.filter((program) => actions(program).includes(action));
+  const installed = programs.filter((program) => program.installed && !program.work);
+  return {
+    install: can("install"),
+    update: can("update"),
+    open: can("open").filter((program) => !program.running),
+    installed,
+    inTray: installed.filter((program) => program.tray),
+    /** Those NOAH has no installer for: the user gets them from a page or with the phone. */
+    elsewhere: programs.filter((program) => !program.installed && !program.work && !actions(program).includes("install")),
+  };
+}
+
+/** What one switch shows for several: null when they differ. */
+export function alike(values: readonly boolean[]): boolean | null {
+  return values.every((value) => value === values[0]) ? values[0] ?? false : null;
 }
 
 /** What stands between a command line program and its use. "present" is one that cannot tell who is signed in. */

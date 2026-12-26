@@ -1,12 +1,12 @@
 {
   "name": "@noah/ui",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "The look all NOAH programs share: colours, type and components",
   "license": "MIT",
   "private": true,
   "type": "module",
   "sideEffects": ["**/*.css"],
-  "files": ["src", "tokens.css", "ui.css"],
+  "files": ["src", "tokens.css", "ui.css", "NOTICE.txt"],
   "exports": {
     ".": "./src/index.ts",
     "./ui.css": "./ui.css",

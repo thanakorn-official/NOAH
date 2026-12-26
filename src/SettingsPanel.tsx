@@ -1,4 +1,5 @@
-import { Choice, Credit, Problem, Switch } from "@noah/ui";
+import { Button, Choice, Problem, Switch } from "@noah/ui";
+import { Info } from "lucide-react";
 import { useState } from "react";
 import { api, type Overview, type SelfUpdate, type Settings } from "./api";
 import { problemText, type Key, type T } from "./i18n";
@@ -10,7 +11,7 @@ function selfText(self: SelfUpdate, t: T): string {
   return t(`self.${self.step}`);
 }
 
-export function SettingsPanel({ overview, self, t, onChanged }: { overview: Overview; self: SelfUpdate; t: T; onChanged: () => void }) {
+export function SettingsPanel({ overview, self, t, onChanged, onAbout }: { overview: Overview; self: SelfUpdate; t: T; onChanged: () => void; onAbout: () => void }) {
   const { settings } = overview;
   const [failed, setFailed] = useState(false);
   const keep = (work: Promise<void>) => {
@@ -32,7 +33,7 @@ export function SettingsPanel({ overview, self, t, onChanged }: { overview: Over
       <section className="notes">
         <h3>{t("aboutNoah", { version: overview.version })}</h3>
         <p role="status">{selfText(self, t)}</p>
-        <Credit />
+        <Button kind="quiet" icon={Info} onClick={onAbout}>{t("page.about")}</Button>
       </section>
     </>
   );

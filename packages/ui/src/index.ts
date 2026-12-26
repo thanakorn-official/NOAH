@@ -1,7 +1,9 @@
+export * from "./About";
 export * from "./Button";
 export type { Closing } from "./Close";
 export * from "./controls";
 export { LOGOS } from "./logos";
+export { drawMark, MARK_NAMES, type MarkName } from "./marks";
 export { drawMoai, MOAIS, type MoaiName, type Tone } from "./moai";
 export * from "./pictures";
 export * from "./surfaces";
