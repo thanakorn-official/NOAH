@@ -3,7 +3,7 @@
 //! link of AI Workspace, but with words of its own, so that neither takes the other for its like.
 
 use std::io::{self, Read, Write};
-use std::net::TcpStream;
+use std::net::{Shutdown, TcpStream};
 use std::time::Duration;
 
 use snow::{Builder, HandshakeState, TransportState};
@@ -26,6 +26,14 @@ pub struct Link {
 
 fn broken(error: snow::Error) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+}
+
+/// Closing alone is not enough: a program started meanwhile may hold the connection too, and then the other
+/// PC would not hear that it is over until that program ends.
+impl Drop for Link {
+    fn drop(&mut self) {
+        let _ = self.stream.shutdown(Shutdown::Both);
+    }
 }
 
 fn greet(stream: &TcpStream) -> io::Result<()> {

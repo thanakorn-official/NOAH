@@ -19,6 +19,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::net::TcpListener;
 
@@ -60,12 +61,13 @@ pub async fn models(providers: &Providers) -> Vec<(String, String)> {
     (apis.into_iter().chain(providers.spoken_models().await)).collect()
 }
 
-/// The same as OpenAI lists it: `{"data":[{"id":"…","name":"…"}]}`.
-fn listed(models: Vec<(String, String)>) -> Value {
+/// The same as OpenAI lists it: `{"data":[{"id":"…","name":"…","tools":true}]}`. Tools go to an API as they are;
+/// a program with an account gets none here, and uses NOAH's in its own window.
+fn listed(providers: &Providers, models: Vec<(String, String)>) -> Value {
     let data: Vec<_> = (models.into_iter())
         .map(|(id, name)| {
             let owner = id.split('/').next();
-            json!({ "id": id, "object": "model", "owned_by": owner, "name": name })
+            json!({ "id": id, "object": "model", "owned_by": owner, "name": name, "tools": providers.route(&id).is_some() })
         })
         .collect();
     json!({ "object": "list", "data": data })
@@ -242,6 +244,15 @@ async fn open(At(id): At<String>) -> Response {
 /// Who asks, for the history and nothing else.
 const CLIENT: &str = "x-noah-client";
 
+/// Says that nobody waits any more, when the request it belongs to is dropped: the asker is gone.
+struct Waits(Arc<AtomicBool>);
+
+impl Drop for Waits {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
 /// Does what a tool does, here or on the other PC. The user's rights are asked where the files are.
 async fn use_tool(
     State(app): State<AppHandle>,
@@ -258,7 +269,9 @@ async fn use_tool(
     let who = headers.get(CLIENT).and_then(|who| who.to_str().ok());
     let who = who.unwrap_or("program").to_string();
     let pairs = app.state::<Hands>().pairs.clone();
-    let work = move || pairs.call(&who, &name, &args);
+    let gone = Arc::new(AtomicBool::new(false));
+    let _waits = Waits(gone.clone());
+    let work = move || pairs.call_until(&who, &name, &args, &gone);
     match tauri::async_runtime::spawn_blocking(work).await {
         Ok(Ok(value)) => Json(value).into_response(),
         Ok(Err(why)) => refused(&why),
@@ -314,7 +327,7 @@ pub fn start(app: &AppHandle, data: &Path) {
                 get(|State(app): State<AppHandle>| async move {
                     let providers = app.state::<Providers>();
                     providers.look_once(&app).await;
-                    Json(listed(models(&providers).await))
+                    Json(listed(&providers, models(&providers).await))
                 }),
             )
             .route(
@@ -362,6 +375,33 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn work_is_told_when_its_asker_is_gone() {
+        let gone = Arc::new(AtomicBool::new(false));
+        let (told, began) = (gone.clone(), Arc::new(tokio::sync::Notify::new()));
+        let begin = began.clone();
+        let slow = Router::new().route(
+            "/",
+            get(move || async move {
+                let _waits = Waits(told);
+                begin.notify_one();
+                std::future::pending::<()>().await;
+            }),
+        );
+        let url = serve(slow).await;
+        let ask = tokio::spawn(async move { reqwest::get(url).await.map(drop) });
+        began.notified().await;
+        assert!(!gone.load(Ordering::Relaxed));
+        ask.abort();
+        for _ in 0..200 {
+            if gone.load(Ordering::Relaxed) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        panic!("nobody told it");
+    }
+
+    #[tokio::test]
     async fn a_chat_reaches_its_provider_with_the_key_and_the_real_model() {
         let upstream = Router::new().route(
             "/v1/chat/completions",
@@ -394,8 +434,12 @@ mod tests {
             );
         }
         assert_eq!(
-            listed(models(&providers).await)["data"][0]["id"],
-            format!("{id}/small")
+            {
+                let listed = listed(&providers, models(&providers).await);
+                let first = &listed["data"][0];
+                (first["id"].clone(), first["tools"].clone())
+            },
+            (json!(format!("{id}/small")), json!(true))
         );
     }
 

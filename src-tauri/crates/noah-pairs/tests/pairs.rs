@@ -269,6 +269,41 @@ fn unpairing_ends_what_is_going_on() {
     );
 }
 
+#[test]
+fn a_command_ends_when_nobody_waits_for_it() {
+    let (desk, laptop) = two();
+    laptop.allow(Level::Full, true);
+    let folder = laptop.path("open");
+    let gone = std::sync::atomic::AtomicBool::new(false);
+    let started = Instant::now();
+    std::thread::scope(|scope| {
+        let long = scope.spawn(|| {
+            let command = "Set-Content began x; Start-Sleep 30; Set-Content late x";
+            let args = json!({ "pc": "LAPTOP", "folder": folder, "command": command, "timeout_seconds": 60 });
+            desk.pairs.call_until("chat", "run_command", &args, &gone)
+        });
+        until("it began", || laptop.root.join("open/began").exists());
+        gone.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(long.join().unwrap(), Err(Refusal::Lost));
+    });
+    until("the command ended", || {
+        let history = laptop.tools.history();
+        history.iter().any(|entry| entry.tool == "run_command")
+    });
+    eprintln!(
+        "ended after {:?} {:?}",
+        started.elapsed(),
+        laptop
+            .tools
+            .history()
+            .iter()
+            .map(|e| (e.tool.clone(), e.result.clone()))
+            .collect::<Vec<_>>()
+    );
+    assert!(started.elapsed() < Duration::from_secs(25));
+    assert!(!laptop.root.join("open/late").exists());
+}
+
 /// Lets through only so much, then the line is cut.
 fn cut_after(to: String, most: usize) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();

@@ -23,7 +23,7 @@ use std::time::Duration;
 use wire::{Ask, Say};
 
 /// Where a PC is reached. Multi-Desk and AI Workspace have their own.
-pub const PORT: u16 = 45_993;
+pub const PORT: u16 = 45_995;
 const DIAL: Duration = Duration::from_secs(3);
 /// How often a PC that works says so.
 const SIGN: Duration = Duration::from_secs(3);
@@ -138,9 +138,10 @@ fn lost(_: io::Error) -> Refusal {
 }
 
 /// Hears past the signs that the other PC is still at it.
-fn hear_out(link: &mut Link) -> Result<Say, Refusal> {
+fn hear_out(link: &mut Link, gone: &AtomicBool) -> Result<Say, Refusal> {
     loop {
         match hear(link).map_err(lost)? {
+            Say::Wait if gone.load(Ordering::Relaxed) => return Err(Refusal::Lost),
             Say::Wait => {}
             Say::Refused(why) => return Err(why),
             said => return Ok(said),
@@ -739,19 +740,30 @@ impl Pairs {
 
     /// Does what an AI asks for, on whichever PC it names.
     pub fn call(&self, who: &str, tool: &str, args: &Value) -> Result<Value, Refusal> {
+        self.call_until(who, tool, args, &AtomicBool::new(false))
+    }
+
+    /// As `call`. A command ends, also on the other PC, once `gone` says that nobody waits for it any more.
+    pub fn call_until(
+        &self,
+        who: &str,
+        tool: &str,
+        args: &Value,
+        gone: &AtomicBool,
+    ) -> Result<Value, Refusal> {
         match tool {
             "list_pcs" => Ok(self.list_pcs(who)),
             "send_path" => self.send(who, args),
             _ => {
                 let Some((id, name)) = self.which(args, "pc")? else {
-                    return self.0.tools.call(who, tool, args);
+                    return self.0.tools.call_until(who, tool, args, gone);
                 };
                 let mut inner = args.clone();
                 if let Some(inner) = inner.as_object_mut() {
                     // There it is the PC itself.
                     inner.remove("pc");
                 }
-                let came = self.far(&id, who, tool, inner);
+                let came = self.far(&id, who, tool, inner, gone);
                 let path = args["path"].as_str().or(args["folder"].as_str());
                 self.0
                     .tools
@@ -761,7 +773,14 @@ impl Pairs {
         }
     }
 
-    fn far(&self, id: &str, who: &str, tool: &str, args: Value) -> Result<Value, Refusal> {
+    fn far(
+        &self,
+        id: &str,
+        who: &str,
+        tool: &str,
+        args: Value,
+        gone: &AtomicBool,
+    ) -> Result<Value, Refusal> {
         let mut line = self.0.reach(id)?;
         let ask = Ask::Call {
             who: who.into(),
@@ -769,7 +788,7 @@ impl Pairs {
             args,
         };
         say(&mut line.link, &ask).map_err(lost)?;
-        match hear_out(&mut line.link)? {
+        match hear_out(&mut line.link, gone)? {
             Say::Done(value) => Ok(value),
             _ => Err(Refusal::Lost),
         }
@@ -785,7 +804,7 @@ impl Pairs {
         let named = self.named();
         let others = thread::scope(|scope| {
             let ask = |(id, name): &(String, String)| {
-                let said = self.far(id, who, "list_pcs", json!({}));
+                let said = self.far(id, who, "list_pcs", json!({}), &AtomicBool::new(false));
                 let mut about = match said {
                     Ok(said) if said["pcs"][0].is_object() => said["pcs"][0].clone(),
                     _ => json!({ "online": false }),
@@ -862,13 +881,13 @@ impl Pairs {
             replace_hash: replace.map(Into::into),
         };
         say(&mut line.link, &ask).map_err(lost)?;
-        let Say::Ready = hear_out(&mut line.link)? else {
+        let Say::Ready = hear_out(&mut line.link, &AtomicBool::new(false))? else {
             return Err(Refusal::Lost);
         };
         let mut out = line.link.sender();
         parcel.write(&mut out)?;
         out.finish().map_err(lost)?;
-        match hear_out(&mut line.link)? {
+        match hear_out(&mut line.link, &AtomicBool::new(false))? {
             Say::Done(value) => Ok(value),
             _ => Err(Refusal::Lost),
         }
@@ -889,7 +908,7 @@ impl Pairs {
             path: path.into(),
         };
         say(&mut line.link, &ask).map_err(lost)?;
-        let Say::Ready = hear_out(&mut line.link)? else {
+        let Say::Ready = hear_out(&mut line.link, &AtomicBool::new(false))? else {
             return Err(Refusal::Lost);
         };
         self.0
@@ -917,7 +936,7 @@ mod tests {
 
     #[test]
     fn an_address_gets_noahs_port() {
-        assert_eq!(with_port("laptop"), "laptop:45993");
+        assert_eq!(with_port("laptop"), "laptop:45995");
         assert_eq!(with_port("100.64.0.9:5000"), "100.64.0.9:5000");
     }
 }
