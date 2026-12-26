@@ -398,6 +398,8 @@ fn show_window(app: &AppHandle) {
                 .title("NOAH")
                 .inner_size(1160.0, 780.0)
                 .min_inner_size(720.0, 540.0)
+                // Ctrl with + and - enlarges the page, for eyes that need it.
+                .zoom_hotkeys_enabled(true)
                 .center()
                 .build()
         });

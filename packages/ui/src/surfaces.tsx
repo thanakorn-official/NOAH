@@ -3,10 +3,16 @@ import { Close, type Closing } from "./Close";
 import type { MarkName } from "./marks";
 import { Mark } from "./pictures";
 
-/** The ground settings lie on: at the side or the bottom of the window, or a piece of its own. */
-export function Panel({ edge = "none", children }: { edge?: "side" | "bottom" | "none"; children: ReactNode }) {
+/** The ground settings lie on: at the side or the bottom of the window, or a piece of its own. With a `title` it
+ *  says what it is, and `close` puts an X beside that. */
+export function Panel({ edge = "none", title, close, children }: { edge?: "side" | "bottom" | "none"; title?: string; close?: Closing; children: ReactNode }) {
   const Tag = edge === "side" ? "aside" : "div";
-  return <Tag className="ui-panel" data-edge={edge}>{children}</Tag>;
+  return <Tag className="ui-panel" data-edge={edge}>{title && <PanelTitle title={title} close={close} />}{children}</Tag>;
+}
+
+/** The name of what lies on a panel, with the X that puts it away. */
+export function PanelTitle({ title, close }: { title: string; close?: Closing | undefined }) {
+  return <header className="ui-panel-title"><h2>{title}</h2>{close && <Close {...close} />}</header>;
 }
 
 /** Something for the user to decide, with its buttons in `children`. `danger` is for what cannot be undone.
@@ -46,7 +52,7 @@ export function Card({ of, title, text, onFit, onClose, children }: {
     return () => { watch.disconnect(); window.removeEventListener("keydown", down); };
   }, []);
   return (
-    <div ref={card} className="ui-card">
+    <div ref={card} role="main" className="ui-card">
       <header>
         <Mark of={of} size={48} />
         <div><h1>{title}</h1>{text && <p>{text}</p>}</div>

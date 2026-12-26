@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
-  <img src="docs/home-light.png" alt="หน้าแรกของ NOAH: โปรแกรมแต่ละตัวมีรูปปั้น คำบอกว่าใช้ทำอะไร และปุ่มเดียว ด้านขวาบอกวิธีใช้เป็นข้อ 1 2 3" width="860">
+  <img src="docs/home-light.png" alt="หน้าแรกของ NOAH: โปรแกรมแต่ละตัวมีรูปปั้น คำบอกว่าใช้ทำอะไร และปุ่มเดียว ด้านขวาบอกว่าตัวไหนมีเวอร์ชันใหม่ เปิดอยู่ หรือยังไม่ได้ลอง" width="860">
 </picture>
 
 | หมวด | โปรแกรม | สถานะ |
@@ -40,7 +40,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/many-dark.png">
-  <img src="docs/many-light.png" alt="เลือกสี่โปรแกรมพร้อมกัน ด้านขวามีปุ่มติดตั้ง อัปเดต เปิด ถอน และการตั้งค่าของทั้งสี่ตัว" width="860">
+  <img src="docs/many-light.png" alt="เลือกสี่โปรแกรมพร้อมกัน ด้านขวามีปุ่มอัปเดต เปิด ถอน และการตั้งค่าของทั้งสี่ตัว" width="860">
 </picture>
 
 ## การอัปเดตทำงานอย่างไร

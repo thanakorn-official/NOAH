@@ -19,8 +19,8 @@
   --danger: light-dark(#a92a20, #ff9c93);
   --danger-soft: light-dark(#f8e4e2, #4a2b2b);
   /* A switch that is live or cut off, as on the microphone's key. White text goes on both. */
-  --live: #2f8f5b;
-  --live-side: #1d6540;
+  --live: #28804f;
+  --live-side: #1a5a39;
   --cut: #c0402f;
   --cut-side: #862a1e;
   --font: "Anuphan Variable", "Anuphan", "Leelawadee UI", "Segoe UI", sans-serif;

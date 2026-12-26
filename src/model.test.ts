@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Cli, Program } from "./api";
 import { translator } from "./i18n";
-import { accountName, actions, alike, batch, cliState, outdated, resetText, saying, signOutAsk, stance, status, windowText } from "./model";
+import { accountName, actions, alike, batch, cliState, first, outdated, resetText, saying, signOutAsk, stance, status, windowText } from "./model";
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
@@ -23,6 +23,9 @@ test("without a signed installer NOAH only shows the way", () => {
   const manual = program({ latest: { ...release, manual: true } });
   expect([status(manual).key, actions(manual)]).toEqual(["state.page", ["link"]]);
   expect(actions({ ...manual, installed: "1.0.0", update: true })).toEqual(["link", "open"]);
+  // A newer version does not stand in the way of opening the one that is here.
+  expect(first({ ...manual, installed: "1.0.0", update: true })).toBe("open");
+  expect([first(program({})), first(program({ soon: true }))]).toEqual(["install", undefined]);
 });
 
 test("an update comes before opening", () => {

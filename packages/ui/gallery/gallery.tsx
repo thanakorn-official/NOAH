@@ -54,7 +54,7 @@ function Gallery() {
       <Part name="Logo"><ul className="logos">{[...Object.keys(LOGOS), "own"].map((id) => <li key={id}><Logo of={id} size={32} />{id}</li>)}</ul></Part>
       <Part name="Keys"><Keys keys={["Alt", "Shift", "V"]} /></Part>
       <Part name="QrCode"><QrCode size={21} dots={Array.from({ length: 441 }, (_, i) => (i * i) % 7 < 3)} label="ตัวอย่าง" /></Part>
-      <Part name="Panel"><Panel><p>พื้นที่วางการตั้งค่า</p></Panel></Part>
+      <Part name="Panel"><Panel title="ตั้งค่า" close={{ name: "ปิดตั้งค่า", run() {} }}><p>พื้นที่วางการตั้งค่า</p></Panel></Part>
       <Part name="Card">
         <div style={{ width: 340 }}>
           <Card of="battery" title="เฉลี่ย 52%" text="4 อุปกรณ์" onFit={() => undefined} onClose={() => undefined}>

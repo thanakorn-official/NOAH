@@ -2,7 +2,7 @@
 import { Button, Moai } from "@noah/ui";
 import type { Program } from "./api";
 import type { Key, Language, T } from "./i18n";
-import { actions, stance, status, type Action } from "./model";
+import { first, stance, status, type Action } from "./model";
 import { ICON, moaiOf } from "./ProgramPanel";
 import { Hill, Sky } from "./Sky";
 import { useMarquee } from "./useMarquee";
@@ -26,14 +26,15 @@ function Stone({ program, chosen, language, t, onClick, onToggle, onDo }: {
 }) {
   const { id, name, work } = program;
   const { percent } = status(program);
-  const [next] = actions(program);
+  const next = first(program);
+  const newer = program.update && program.installed && !work;
   return (
     <li className="stone" data-id={id} data-chosen={chosen ? "" : undefined}>
       <button type="button" className="stone-pick" aria-pressed={chosen} onClick={onClick}>
         <span className="ground"><Moai of={moaiOf(id)} size={118} state={stance(program)} filled={percent} /></span>
         <span className="plinth">
           <span className="stone-name">{name}{program.running && <i className="live" role="img" aria-label={t("state.running")} title={t("state.running")} />}</span>
-          <span className="stone-short">{program.short[language]}</span>
+          <span className={newer ? "stone-newer stone-short" : "stone-short"}>{newer ? t("state.update") : program.short[language]}</span>
         </span>
       </button>
       <label className="stone-tick" data-own-click="" title={t("choose", { name })}>

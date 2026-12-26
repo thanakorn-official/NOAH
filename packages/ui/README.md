@@ -8,7 +8,7 @@
 
 ```jsonc
 // package.json: ปักไว้ที่รุ่นหนึ่ง เปลี่ยนเมื่อพร้อม รุ่นใหม่ออกเองเมื่อเลข version ใน packages/ui/package.json เปลี่ยนบน main
-"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.6.0/noah-ui-0.6.0.tgz"
+"@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.7.0/noah-ui-0.7.0.tgz"
 ```
 
 ```tsx
@@ -22,7 +22,7 @@ import { Button, Switch } from "@noah/ui";
 | `Switch` `Choice` `Field` | เปิดปิด เลือกหนึ่งจากไม่กี่อย่าง กรอกข้อความ |
 | `Hint` `Problem` | คำอธิบาย และบอกว่าอะไรผิดพร้อมวิธีแก้ |
 | `Ask` | ให้ผู้ใช้ตัดสินใจ `danger` สำหรับสิ่งที่ย้อนไม่ได้ |
-| `Panel` | พื้นที่วางการตั้งค่า |
+| `Panel` `PanelTitle` | พื้นที่วางการตั้งค่า หัวข้อมี X สำหรับปิดได้ |
 | `Card` กับรายการ `ui-rows` | การ์ดข้าง tray คู่กับ `noah_kit::card` ในฝั่ง Rust |
 | `Meters` | ใช้ไปแล้วกี่เปอร์เซ็นต์ เกิน 90% เป็นสีแดง |
 | `Mark` | โลโก้ของโปรแกรม แบบเดียวกับไอคอนของมัน ไม่มี Moai ยกเว้นของ NOAH |

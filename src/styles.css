@@ -20,7 +20,25 @@ main { scrollbar-width: thin; scrollbar-color: var(--stone-dark) transparent; }
 .spacer { flex: 1; }
 .checked { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) { .top .checked { display: none; } }
-@media (max-width: 800px) { .top h1 { display: none; } .top nav { margin-left: 0; } }
+.top .ui-button { white-space: nowrap; }
+.top .short { display: none; }
+@media (max-width: 800px) {
+  .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top { padding-inline: 14px; gap: 8px; }
+  .top nav { margin-left: 0; }
+  .top nav button { padding-inline: 9px; }
+  .top .long { display: none; }
+  .top .short { display: inline; }
+}
+/* Enlarged a lot: the pages get a line of their own, and the panel comes from below. */
+@media (max-width: 700px) {
+  .app[data-side] { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .top { flex-wrap: wrap; gap: 6px 8px; padding: 8px 14px; }
+  .top nav { order: 1; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+  .app .scene { border-top-right-radius: 0; }
+  .app > .ui-panel { max-height: 46vh; border-radius: var(--round-panel) var(--round-panel) 0 0; padding: 18px; border-top: 1px solid var(--line); }
+  .app > .ui-panel:has(> .guide), .app > .ui-panel > .portrait { display: none; }
+}
 .notices { grid-column: 1 / -1; padding: 0 20px; display: grid; gap: 10px; }
 .notices:not(:empty) { padding-bottom: 12px; }
 
@@ -53,6 +71,15 @@ main { overflow-y: auto; padding: 10px 20px 28px; }
 .scene[data-drawing] { cursor: crosshair; }
 .scene[data-drawing] * { pointer-events: none; }
 .marquee { position: fixed; z-index: 5; border: 2px solid var(--accent); border-radius: 6px; background: color-mix(in oklab, var(--accent) 16%, transparent); pointer-events: none; }
+
+/* What there is to do with one's programs */
+.guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.mine h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.mine ul { margin: 0 -8px; }
+.mine button { width: 100%; min-height: 48px; padding: 4px 8px; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: var(--round); background: none; cursor: pointer; }
+.mine button:hover { background: var(--hover); }
+.mine button > span { min-width: 0; font-weight: 500; line-height: 1.35; }
+.mine small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); }
 
 /* How it works, in the order it is done */
 .steps { margin: 4px 0; padding: 0; list-style: none; display: grid; }
@@ -98,7 +125,8 @@ main { overflow-y: auto; padding: 10px 20px 28px; }
 /* Here already and ready to use. */
 .stone-do .ui-button[data-next="open"] { background: var(--ink); color: var(--panel); }
 .stone-do .ui-button[data-next="open"]:hover { background: color-mix(in oklab, var(--ink) 84%, var(--panel)); }
-.stone-do .ui-button[data-next="update"] { color: var(--accent); font-weight: 600; }
+/* Said where the program is, so that opening it stays the one thing to press. */
+.stone-newer { font-weight: 600; color: light-dark(#234bc0, var(--accent)); }
 .stone-state { position: relative; min-height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: var(--round); font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .stone-state[role] { background: var(--panel); color: var(--ink); }
 .stone-state i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width 160ms linear; }
@@ -280,14 +308,14 @@ p .details { margin-left: 10px; }
 .hands-edit { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; white-space: nowrap; }
 .hands-edit input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .hands-note { font-weight: 500; text-wrap: pretty; }
-.pair { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.pair > i { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--stone-dark); }
-.pair > i[data-on] { background: light-dark(var(--live), #5cc08a); box-shadow: none; }
-.pair h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
-.pair p { font-size: 14px; }
-.pair .ui-ask { margin-top: 10px; }
-.pair-key { margin-top: 4px; display: grid; gap: 10px; }
-.pair-key dd { text-align: left; font-size: 17px; font-weight: 600; }
+.partner { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.partner > i { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--stone-dark); }
+.partner > i[data-on] { background: light-dark(var(--live), #5cc08a); box-shadow: none; }
+.partner h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.partner p { font-size: 14px; }
+.partner .ui-ask { margin-top: 10px; }
+.partner-key { margin-top: 4px; display: grid; gap: 10px; }
+.partner-key dd { text-align: left; font-size: 17px; font-weight: 600; }
 
 .history { display: grid; grid-template-columns: minmax(0, 1fr); }
 .history li { display: grid; gap: 4px; justify-items: start; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; }

@@ -46,6 +46,13 @@ export function actions(program: Program): Action[] {
   return list;
 }
 
+/** The button on a program's own stone. One that is here opens, also when there is a newer version: that is said
+ *  above it, and taken from the panel or for all at once. */
+export function first(program: Program): Action | undefined {
+  const can = actions(program);
+  return can.includes("open") ? "open" : can[0];
+}
+
 /** What can be done with several programs at once, and with which of them. */
 export function batch(programs: readonly Program[]) {
   const can = (action: Action) => programs.filter((program) => actions(program).includes(action));

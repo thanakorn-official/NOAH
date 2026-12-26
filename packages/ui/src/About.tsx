@@ -16,9 +16,10 @@ const WORDS = {
 } as const;
 
 /** Who made the program, what others may do with it, and whose work is in it. `licence` is the text of the
- *  program's LICENSE; `parts` gets that of its THIRD_PARTY_NOTICES.txt, which is long, once it is asked for. */
+ *  program's LICENSE; `parts` gets that of its THIRD_PARTY_NOTICES.txt, which is long, once it is asked for.
+ *  Without `version` the page says it elsewhere. */
 export function About({ of, name, version, language, licence, parts, note }: {
-  of: MarkName; name: string; version: string; language: "th" | "en"; licence: string; parts: () => Promise<string>; note?: string;
+  of: MarkName; name: string; version?: string; language: "th" | "en"; licence: string; parts: () => Promise<string>; note?: string;
 }) {
   const words = WORDS[language];
   const [list, setList] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export function About({ of, name, version, language, licence, parts, note }: {
     <section className="ui-about">
       <header>
         <Mark of={of} size={64} />
-        <div><h2>{name}</h2><p>{words.version.replace("{version}", version)}</p></div>
+        <div><h2>{name}</h2>{version && <p>{words.version.replace("{version}", version)}</p>}</div>
       </header>
       <p><strong>© 2026 Thanakorn Ruenayu</strong><br />{words.made}<br /><span className="ui-about-link">github.com/thanakorn-official</span></p>
       <p>{words.mit}</p>

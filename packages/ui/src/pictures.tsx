@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { LOGOS } from "./logos";
 import { drawMark, type MarkName } from "./marks";
 import { drawMoai, type MoaiName, type Tone } from "./moai";
@@ -64,8 +64,11 @@ export function QrCode({ size, dots, label }: { size: number; dots: readonly boo
 /** The logo of an AI provider, by the id NOAH gives it. One it does not know, such as the user's own
  *  server, gets the first letter of its name. */
 export function Logo({ of, name, size = 20 }: { of: string; name?: string | undefined; size?: number }) {
+  const own = useId();
   const logo = Object.hasOwn(LOGOS, of) ? LOGOS[of] : undefined;
   if (!logo) return <span className="ui-logo" data-letter="" style={{ width: size, height: size, fontSize: size * 0.58 }} aria-hidden="true">{(name ?? of).trim().charAt(0).toUpperCase()}</span>;
+  // Ids are the page's: two of the same logo would share a mask, and vanish when the first one is hidden.
+  const body = logo.body.replace(/(id="|url\(#|href="#)/g, `$1${own}`);
   // The drawings are part of this package; nothing from outside ever gets here.
-  return <svg className="ui-logo" width={size} height={size} viewBox={logo.box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: logo.body }} />;
+  return <svg className="ui-logo" width={size} height={size} viewBox={logo.box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: body }} />;
 }

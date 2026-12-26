@@ -117,13 +117,13 @@ function PairRow({ pair, hands, t, onRemove }: { pair: Pair; hands: Hands; t: T;
   const [asking, setAsking] = useState(false);
   const { waiting, online, address, key } = pair;
   return (
-    <li className="pair">
+    <li className="partner">
       <i data-on={online && !waiting ? "" : undefined} aria-hidden="true" />
       <div>
         <h3>{pair.name ?? t("pair.waiting")}</h3>
         {!waiting && <p>{t(online ? "pair.online" : "pair.offline")}{address && <span className="details">{address}</span>}</p>}
         {waiting && key && (
-          <div className="pair-key">
+          <div className="partner-key">
             <p>{t("pair.how")}</p>
             <dl>
               <dt>{t("pair.address")}</dt><dd>{hands.addresses.length > 0 ? hands.addresses.join(` ${t("pair.or")} `) : t("pair.noNetwork")}</dd>

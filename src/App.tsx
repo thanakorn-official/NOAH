@@ -118,7 +118,7 @@ export function App() {
   ) : page === "programs" && picked.length > 1 ? (
     <BatchPanel programs={picked} problem={notDone} oneTray={overview.settings.oneTray} busy={working} t={t} run={runMany} onDrop={(id) => choose(new Set([...chosen].filter((one) => one !== id)))} />
   ) : page === "programs" ? (
-    <GuidePanel programs={overview.programs} onAi={() => go("ai")} t={t} />
+    <GuidePanel programs={overview.programs} language={language} onPick={(id) => choose(new Set([id]))} onAi={() => go("ai")} t={t} />
   ) : page === "hands" ? (
     <HistoryPanel language={language} t={t} />
   ) : page === "money" && money.report ? (
@@ -135,7 +135,7 @@ export function App() {
         </nav>
         <span className="spacer" />
         {all.length > 0 ? (
-          <Button kind="primary" icon={Download} disabled={working} onClick={() => (open.length > 0 ? setAsking(true) : updateAll(true))}>{t("updateAll", { count: all.length + newer })}</Button>
+          <Button kind="primary" icon={Download} disabled={working} aria-label={t("updateAll", { count: all.length + newer })} onClick={() => (open.length > 0 ? setAsking(true) : updateAll(true))}><span className="long">{t("updateAll", { count: all.length + newer })}</span><span className="short">{t("updateShort")} ({all.length + newer})</span></Button>
         ) : (self.step === "ready" || self.step === "available") && (
           <Button kind="primary" onClick={() => void api.installSelfUpdate()}>{t("updateSelf", { version: self.version })}</Button>
         )}

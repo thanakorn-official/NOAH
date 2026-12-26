@@ -29,7 +29,7 @@ button, input, select { font: inherit; color: inherit; }
 .ui-button:hover:not(:disabled) { background: var(--hover); }
 .ui-button:disabled { opacity: 0.6; cursor: default; }
 .ui-button > svg { flex: none; }
-.ui-button[data-square] { width: 36px; padding: 0; }
+.ui-button[data-square] { flex: none; width: 36px; padding: 0; }
 /* Also under the mouse, which is where it was pressed. */
 .ui-button[aria-pressed="true"]:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .ui-button[data-kind="primary"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -50,7 +50,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Words */
 .ui-hint { font-size: 13.5px; color: var(--ink-2); text-wrap: pretty; }
-.ui-problem { background: var(--danger-soft); color: var(--danger); border-radius: var(--round); padding: 9px 12px; font-size: 14px; }
+/* What went wrong can be copied, to ask somebody about it. */
+.ui-problem { user-select: text; background: var(--danger-soft); color: var(--danger); border-radius: var(--round); padding: 9px 12px; font-size: 14px; }
 /* The X that puts a warning away */
 [data-closes] { position: relative; }
 .ui-ask[data-closes] > p, .ui-ask[data-closes] > h2, .ui-problem[data-closes] { padding-right: 38px; }
@@ -63,6 +64,10 @@ button, input, select { font: inherit; color: inherit; }
 .ui-panel[data-edge="bottom"] { border-radius: var(--round-panel) var(--round-panel) 0 0; padding: 20px 22px 18px; }
 .ui-panel[data-edge="none"] { border-radius: 14px; padding: 16px; gap: 8px; }
 
+.ui-panel-title { position: relative; display: flex; align-items: center; min-height: 34px; padding-right: 40px; }
+.ui-panel-title h2 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.ui-panel-title .ui-close { top: 0; right: -6px; }
+
 /* Ask: a question or something to settle, with its buttons */
 .ui-ask { background: var(--sky); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
 .ui-ask[data-danger] { background: var(--danger-soft); }
@@ -71,8 +76,9 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Switch */
 .ui-switch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; }
-.ui-switch label { cursor: pointer; }
-.ui-switch .ui-hint { grid-column: 1; }
+/* The whole row can be pressed, as high as a button. */
+.ui-switch label { cursor: pointer; padding-block: 5px; }
+.ui-switch .ui-hint { grid-column: 1; margin-top: -5px; padding-bottom: 4px; }
 .ui-switch input { appearance: none; margin: 0; width: 42px; height: 24px; border-radius: 99px; background: var(--stone-dark); cursor: pointer; transition: background 140ms; }
 .ui-switch input::before { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: #fff; transition: transform 140ms; }
 .ui-switch input:checked { background: var(--accent); }
@@ -116,14 +122,14 @@ button, input, select { font: inherit; color: inherit; }
 .ui-mark { flex: none; display: block; user-select: none; }
 
 /* About: who made it, and the licences */
-.ui-about { display: grid; gap: 12px; font-size: 14px; min-width: 0; }
+.ui-about { align-content: start; display: grid; gap: 12px; font-size: 14px; min-width: 0; }
 .ui-about > header { display: flex; align-items: center; gap: 14px; }
 .ui-about > header > div { flex: 1; min-width: 0; }
 .ui-about h2 { font-size: 20px; font-weight: 700; line-height: 1.3; }
 .ui-about > header p, .ui-about > p { color: var(--ink-2); text-wrap: pretty; user-select: text; }
 .ui-about strong { color: var(--ink); font-weight: 600; }
-.ui-about details { border-top: 1px solid var(--line); padding-top: 10px; min-width: 0; }
-.ui-about summary { font-weight: 500; cursor: pointer; }
+.ui-about details { border-top: 1px solid var(--line); padding-top: 6px; min-width: 0; }
+.ui-about summary { font-weight: 500; cursor: pointer; padding-block: 5px; }
 .ui-about pre { margin: 10px 0 0; padding: 12px 14px; max-height: 320px; overflow: auto; font: 13px/1.6 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; background: var(--field); border: 1px solid var(--line); border-radius: var(--round); }
 
 /* The card beside the tray: a header, then rows */
@@ -155,4 +161,24 @@ html:has(> body > #root > .ui-card) { overflow: hidden; background: var(--panel)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
   [data-turning] { animation: none; }
+}
+
+/* The contrast themes of Windows paint every ground alike, so what is on, chosen or full has to be said in their own
+   colours, and a button that is only a colour gets an edge. */
+@media (forced-colors: active) {
+  button { border: 1px solid ButtonText !important; }
+  :is(button[aria-pressed="true"], button[role="tab"][aria-selected="true"], button[aria-current="page"], .ui-button[data-kind="primary"]:not(:disabled), .ui-choice input:checked + span) {
+    forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important;
+  }
+  button:is([aria-pressed="true"], [aria-current="page"], [role="tab"][aria-selected="true"]) * { color: inherit !important; }
+  :disabled { opacity: 1 !important; color: GrayText !important; border-color: GrayText !important; }
+  .ui-button[data-kind="quiet"] { margin-left: 0; }
+  .ui-switch input { forced-color-adjust: none; border: 1px solid ButtonText; background: Canvas; }
+  .ui-switch input::before { margin: 2px; background: ButtonText; }
+  .ui-switch input:checked { border-color: Highlight; background: Highlight; }
+  .ui-switch input:checked::before { background: HighlightText; }
+  .ui-choice input:focus-visible + span { outline-color: ButtonText; }
+  .ui-panel, .ui-ask, .ui-problem { border: 1px solid CanvasText; }
+  .ui-track { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .ui-track > span { background: Highlight !important; }
 }
