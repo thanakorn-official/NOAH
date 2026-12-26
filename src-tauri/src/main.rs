@@ -13,7 +13,7 @@ mod tray;
 use hub::{Hub, Overview};
 use money::{Money, Report};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
-use noah_kit::{HIDDEN_ARG, autostart, card};
+use noah_kit::{HIDDEN_ARG, autostart, card, window};
 use providers::Providers;
 use providers::service::Unanswered;
 use releases::Releases;
@@ -389,12 +389,14 @@ fn show_window(app: &AppHandle) {
             let _ = window.set_focus();
             return;
         }
-        let _ = WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
-            .title("NOAH")
-            .inner_size(1160.0, 780.0)
-            .min_inner_size(720.0, 540.0)
-            .center()
-            .build();
+        let _ = window::open(|| {
+            WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
+                .title("NOAH")
+                .inner_size(1160.0, 780.0)
+                .min_inner_size(720.0, 540.0)
+                .center()
+                .build()
+        });
     });
 }
 

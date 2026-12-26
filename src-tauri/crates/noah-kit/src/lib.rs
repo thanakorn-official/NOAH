@@ -9,6 +9,7 @@ pub mod files;
 pub mod selfupdate;
 #[cfg(windows)]
 pub mod together;
+pub mod window;
 
 /// Who made these programs. Every one of them carries it, whatever name a copy is given.
 pub const CREDIT: &str = "(c) 2026 Thanakorn Ruenayu, https://github.com/thanakorn-official";
