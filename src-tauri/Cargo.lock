@@ -2390,6 +2390,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "noah-files"
+version = "0.8.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "windows",
+ "windows-core",
+]
+
+[[package]]
 name = "noah-hub"
 version = "0.8.1"
 dependencies = [

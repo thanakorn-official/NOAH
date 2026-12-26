@@ -1,0 +1,25 @@
+[package]
+name = "noah-files"
+description = "What an AI may do with the files of this PC, and nothing beyond it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-core = "0.62"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62"
+features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem"]
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
