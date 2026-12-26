@@ -7,6 +7,8 @@ import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Progra
 import { BatchPanel } from "./BatchPanel";
 import { problemText, translator, type Key, type Language } from "./i18n";
 import { GuidePanel } from "./GuidePanel";
+import { HandsPage, useHands } from "./HandsPage";
+import { HistoryPanel } from "./HistoryPanel";
 import { Island, statusText } from "./Island";
 import { outdated, type Action } from "./model";
 import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
@@ -14,8 +16,8 @@ import { ProgramPanel } from "./ProgramPanel";
 import { ProvidersPage } from "./ProvidersPage";
 import { SettingsPanel } from "./SettingsPanel";
 
-type Page = "programs" | "ai" | "money" | "about";
-const PAGES: ReadonlyArray<readonly [Page, Key]> = [["programs", "page.programs"], ["ai", "page.ai"], ["money", "money.title"], ["about", "page.about"]];
+type Page = "programs" | "ai" | "hands" | "money" | "about";
+const PAGES: ReadonlyArray<readonly [Page, Key]> = [["programs", "page.programs"], ["ai", "page.ai"], ["hands", "page.hands"], ["money", "money.title"], ["about", "page.about"]];
 
 export function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -31,6 +33,7 @@ export function App() {
   const [notDone, setNotDone] = useState<string | null>(null);
 
   const money = useMoney(page === "money");
+  const { hands, load: loadHands } = useHands(page === "hands");
 
   const load = useCallback(() => {
     api.overview().then((next) => { setOverview(next); setFailed(false); }, () => setFailed(true));
@@ -116,6 +119,8 @@ export function App() {
     <BatchPanel programs={picked} problem={notDone} oneTray={overview.settings.oneTray} busy={working} t={t} run={runMany} onDrop={(id) => choose(new Set([...chosen].filter((one) => one !== id)))} />
   ) : page === "programs" ? (
     <GuidePanel programs={overview.programs} onAi={() => go("ai")} t={t} />
+  ) : page === "hands" ? (
+    <HistoryPanel language={language} t={t} />
   ) : page === "money" && money.report ? (
     <AskPanel money={money} t={t} onConnect={() => go("ai")} />
   ) : null;
@@ -155,6 +160,7 @@ export function App() {
       ) : (
         <main>
           {page === "ai" ? <ProvidersPage language={language} t={t} />
+            : page === "hands" ? <HandsPage hands={hands} load={loadHands} language={language} t={t} />
             : page === "about" ? <AboutPage version={overview.version} programs={overview.programs} language={language} t={t} />
             : <MoneyPage money={money} language={language} syncs={keepTang?.android === false} t={t} onKeepTang={keepTang?.installed ? () => run("keeptang", api.open("keeptang")) : null} />}
         </main>

@@ -1,4 +1,4 @@
-import type { Problem } from "./api";
+import type { PairProblem, Problem, Refusal } from "./api";
 
 const th = {
   pages: "หน้าของ NOAH",
@@ -224,6 +224,67 @@ const th = {
   "api.prefer": "ใช้เป็นตัวแรก",
   "api.remove": "เลิกเชื่อม",
   "api.removeAsk": "ลบคีย์ออกเลย",
+  "page.hands": "ให้ AI ใช้ไฟล์",
+  "hands.title": "ให้ AI ทำงานกับไฟล์",
+  "hands.lead": "AI ทุกตัวที่เชื่อมไว้อ่านและแก้ไฟล์ในคอมของคุณได้จากแชตเดียว เท่าที่คุณอนุญาตตรงนี้",
+  "hands.you": "คุณ",
+  "hands.access": "AI ทำอะไรกับเครื่องนี้ได้บ้าง",
+  "hands.level": "ระดับการเข้าถึง",
+  "hands.off": "ปิด",
+  "hands.folders": "เฉพาะโฟลเดอร์",
+  "hands.full": "ทั้งเครื่อง",
+  "hands.offHint": "AI มองไม่เห็นไฟล์ในเครื่องนี้เลย",
+  "hands.foldersHint": "AI เข้าได้เฉพาะโฟลเดอร์ที่คุณเลือก และแก้ได้เฉพาะที่ติ๊กให้แก้ ย้ายหรือลบไม่ได้",
+  "hands.fullHint": "AI อ่าน แก้ ย้าย คัดลอก ลบ และส่งไฟล์ได้ทุกไดรฟ์ ไฟล์ที่ลบไปอยู่ในถังขยะ",
+  "hands.fullAsk": "AI ที่เชื่อมไว้จะอ่าน แก้ ย้าย และลบไฟล์ได้ทุกไดรฟ์ โดย NOAH ไม่ถามคุณทีละครั้ง เปิดเลยไหม",
+  "hands.fullYes": "เปิดทั้งเครื่อง",
+  "hands.edit": "แก้ได้",
+  "hands.addFolder": "เลือกโฟลเดอร์",
+  "hands.dropFolder": "เอาออก",
+  "hands.commands": "ให้ AI รันคำสั่งได้",
+  "hands.commandsHint": "รันคำสั่ง PowerShell ในเครื่องนี้ เช่น สั่งทดสอบโปรเจกต์",
+  "hands.commandsAsk": "คำสั่งเข้าถึงได้ทุกอย่างที่บัญชี Windows ของคุณเข้าถึงได้ รวมถึงไฟล์นอกโฟลเดอร์ที่เลือกและไฟล์รหัสผ่าน และย้อนกลับไม่ได้ เปิดเลยไหม",
+  "hands.commandsYes": "ให้รันคำสั่ง",
+  "hands.sent": "เนื้อหาของไฟล์ที่ AI อ่านจะถูกส่งไปยังผู้ให้บริการของ AI ตัวนั้น",
+  "hands.closed": "ไฟล์ .env ไฟล์กุญแจ และที่เก็บบัญชีของโปรแกรมต่าง ๆ ปิดไว้เสมอในทุกระดับ",
+  "hands.helpers": "AI ตัวไหนใช้ได้",
+  "hands.helpersHint": "NOAH เพิ่มเครื่องมือให้ผ่านคำสั่งของ CLI เอง ไม่แตะการตั้งค่าอื่น ถ้าเปิด CLI ค้างไว้ให้เปิดใหม่",
+  "hands.chat": "AI แบบ API และ Ollama ใช้ได้ในโปรแกรม Chat กดปุ่มไฟล์ข้างช่องพิมพ์",
+  "hands.working": "กำลังตั้งค่า",
+  "hands.has.all": "ใช้ไฟล์ได้แล้ว",
+  "hands.has.some": "ยังไม่ครบทุกบัญชี",
+  "hands.has.none": "ยังไม่ได้เพิ่ม",
+  "hands.give": "เพิ่ม",
+  "hands.take": "ถอน",
+  "pair.title": "คอมอีกเครื่อง",
+  "pair.hint": "จับคู่แล้ว AI ในเครื่องหนึ่งใช้ไฟล์ของอีกเครื่องได้ แต่ละเครื่องตั้งสิทธิ์ของตัวเอง เครื่องนี้ชื่อ {name}",
+  "pair.waiting": "รออีกเครื่อง",
+  "pair.online": "เชื่อมอยู่",
+  "pair.offline": "ติดต่อไม่ได้ เปิด NOAH ในเครื่องนั้น",
+  "pair.how": "ในอีกเครื่อง เปิด NOAH หน้านี้ กด ใส่รหัสจากอีกเครื่อง แล้วกรอกตามนี้",
+  "pair.address": "ที่อยู่ของเครื่อง",
+  "pair.addressHint": "IP หรือชื่อใน Tailscale ของเครื่องที่สร้างรหัส",
+  "pair.or": "หรือ",
+  "pair.noNetwork": "เครื่องนี้ยังไม่ได้ต่อเครือข่าย",
+  "pair.key": "รหัสจับคู่",
+  "pair.invite": "สร้างรหัสจับคู่",
+  "pair.enter": "ใส่รหัสจากอีกเครื่อง",
+  "pair.join": "จับคู่",
+  "pair.joining": "กำลังต่อ",
+  "pair.drop": "ไม่เอาแล้ว",
+  "pair.remove": "เลิกจับคู่",
+  "pair.removeAsk": "เลิกจับคู่กับ {name}? งานที่ AI ทำค้างอยู่ระหว่างสองเครื่องจะหยุดทันที",
+  "pair.network": "ครั้งแรก Windows อาจถามว่าให้ NOAH ใช้เครือข่ายไหม ให้กดอนุญาต ข้อมูลระหว่างเครื่องเข้ารหัสทั้งหมด",
+  "history.title": "สิ่งที่ AI ทำ",
+  "history.show": "แสดง",
+  "history.changes": "ที่เปลี่ยน",
+  "history.all": "ทั้งหมด",
+  "history.none": "ยังไม่มีอะไร เมื่อ AI แก้ไฟล์ จะเห็นและย้อนกลับได้ตรงนี้",
+  "history.to": "ไปที่",
+  "history.undo": "ย้อนกลับ",
+  "history.staleAsk": "ไฟล์นี้ถูกแก้ต่อหลังจากนั้น ย้อนกลับแล้วที่แก้ต่อจะหายไป แต่ NOAH เก็บไว้ให้ ย้อนคืนได้อีกครั้ง",
+  "history.force": "ย้อนกลับอยู่ดี",
+  "history.hint": "ไฟล์เดิมเก็บไว้ 30 วัน ประวัติไม่เก็บเนื้อหาของไฟล์ ไฟล์ในอีกเครื่องย้อนกลับได้จากเครื่องนั้น",
 } as const;
 
 export type Key = keyof typeof th;
@@ -452,6 +513,67 @@ const en: Record<Key, string> = {
   "api.prefer": "Use first",
   "api.remove": "Disconnect",
   "api.removeAsk": "Delete the key",
+  "page.hands": "Files for AI",
+  "hands.title": "Let AI work with files",
+  "hands.lead": "Every AI you connected can read and change files on your PCs from one chat, as far as you allow here.",
+  "hands.you": "You",
+  "hands.access": "What AI may do on this PC",
+  "hands.level": "Access",
+  "hands.off": "Off",
+  "hands.folders": "Chosen folders",
+  "hands.full": "Whole PC",
+  "hands.offHint": "AI sees no files on this PC.",
+  "hands.foldersHint": "AI gets into the folders you choose, and changes files only where you tick that. It cannot move or delete.",
+  "hands.fullHint": "AI can read, change, move, copy, delete and send files on every drive. What it deletes goes to the Recycle Bin.",
+  "hands.fullAsk": "The AIs you connected will be able to read, change, move and delete files on every drive, and NOAH will not ask you each time. Switch it on?",
+  "hands.fullYes": "Open the whole PC",
+  "hands.edit": "May change",
+  "hands.addFolder": "Choose a folder",
+  "hands.dropFolder": "Remove",
+  "hands.commands": "Let AI run commands",
+  "hands.commandsHint": "PowerShell commands on this PC, such as testing a project.",
+  "hands.commandsAsk": "Commands reach everything your Windows account does, including files outside the chosen folders and files with passwords, and cannot be taken back. Switch it on?",
+  "hands.commandsYes": "Let it run commands",
+  "hands.sent": "What an AI reads in your files is sent to the provider of that AI.",
+  "hands.closed": ".env files, keys and what programs sign in with stay closed at every level.",
+  "hands.helpers": "Which AIs can do it",
+  "hands.helpersHint": "NOAH adds its tools with each CLI's own command and touches no other settings. Restart a CLI that is open.",
+  "hands.chat": "APIs and Ollama can do it in Chat: press the files button beside the box you type in.",
+  "hands.working": "Setting it up",
+  "hands.has.all": "Can use files",
+  "hands.has.some": "Not in all accounts yet",
+  "hands.has.none": "Not added yet",
+  "hands.give": "Add",
+  "hands.take": "Remove",
+  "pair.title": "Your other PC",
+  "pair.hint": "Once paired, an AI on one PC can use the files of the other. Each PC keeps its own rules. This one is called {name}.",
+  "pair.waiting": "Waiting for the other PC",
+  "pair.online": "Connected",
+  "pair.offline": "Cannot be reached. Open NOAH on it.",
+  "pair.how": "On the other PC, open this page in NOAH, press Enter a key, and fill in:",
+  "pair.address": "Address of the PC",
+  "pair.addressHint": "IP or Tailscale name of the PC that made the key.",
+  "pair.or": "or",
+  "pair.noNetwork": "This PC is not on a network.",
+  "pair.key": "Pairing key",
+  "pair.invite": "Make a pairing key",
+  "pair.enter": "Enter a key",
+  "pair.join": "Pair",
+  "pair.joining": "Connecting",
+  "pair.drop": "Never mind",
+  "pair.remove": "Unpair",
+  "pair.removeAsk": "Unpair {name}? Whatever AI is doing between the two PCs stops at once.",
+  "pair.network": "The first time, Windows may ask whether NOAH may use the network. Allow it. Everything between the PCs is encrypted.",
+  "history.title": "What AI did",
+  "history.show": "Show",
+  "history.changes": "Changes",
+  "history.all": "Everything",
+  "history.none": "Nothing yet. When an AI changes a file, you see it here and can take it back.",
+  "history.to": "to",
+  "history.undo": "Undo",
+  "history.staleAsk": "This file was changed again after that. Undoing drops those changes, but NOAH keeps them, so you can take this back too.",
+  "history.force": "Undo anyway",
+  "history.hint": "Originals are kept for 30 days. The history holds no file contents. Files on the other PC are undone there.",
 };
 
 const problems: Record<"th" | "en", Record<Problem, string>> = {
@@ -474,6 +596,7 @@ const problems: Record<"th" | "en", Record<Problem, string>> = {
     noAnswer: "ที่อยู่นี้ไม่ตอบ เช็กอินเทอร์เน็ต หรือเช็กว่าเซิร์ฟเวอร์เปิดอยู่",
     notAnApi: "ที่อยู่นี้ไม่ได้ตอบแบบ API ของ OpenAI ลองเติม /v1 ต่อท้าย",
     notKeepTang: "ไฟล์นี้ไม่ใช่ข้อมูลจาก KeepTang ให้เลือกไฟล์ JSON ที่ได้จาก ดาวน์โหลดข้อมูลของฉัน",
+    helperFailed: "CLI ตัวนี้ไม่รับการตั้งค่า อัปเดต CLI แล้วลองใหม่",
   },
   en: {
     offline: "Could not reach GitHub. Check your internet connection and try again.",
@@ -494,6 +617,7 @@ const problems: Record<"th" | "en", Record<Problem, string>> = {
     noAnswer: "Nothing answered there. Check your internet connection, or that the server is running.",
     notAnApi: "This address does not answer like OpenAI's API. Try adding /v1 at the end.",
     notKeepTang: "This is not a file from KeepTang. Choose the JSON file that Download my data gave you.",
+    helperFailed: "This CLI did not take the setting. Update the CLI and try again.",
   },
 };
 
@@ -507,3 +631,30 @@ export function translator(language: Language): T {
 }
 
 export const problemText = (language: Language, problem: Problem) => problems[language][problem];
+
+/** What an AI did, after its name. */
+const tools: Record<Language, Partial<Record<string, string>>> = {
+  th: { list_files: "ดูรายชื่อไฟล์", search_files: "ค้นหา", read_file: "อ่าน", edit_file: "แก้", write_file: "เขียน", make_folder: "สร้างโฟลเดอร์", copy_path: "คัดลอก", move_path: "ย้าย", delete_path: "ลบ", send_path: "ส่งข้ามเครื่อง", run_command: "รันคำสั่ง", undo: "ย้อนกลับ" },
+  en: { list_files: "listed", search_files: "searched", read_file: "read", edit_file: "changed", write_file: "wrote", make_folder: "made a folder", copy_path: "copied", move_path: "moved", delete_path: "deleted", send_path: "sent to a PC", run_command: "ran a command", undo: "took back" },
+};
+export const toolText = (language: Language, tool: string) => tools[language][tool] ?? tool;
+
+/** Why an AI did not get what it asked for, in the history. */
+const results: Record<Language, Partial<Record<string, string>>> = {
+  th: { off: "ไม่ได้ทำ เพราะปิดไว้", outside: "ไม่ได้ทำ เพราะอยู่นอกโฟลเดอร์ที่เลือก", readOnly: "ไม่ได้ทำ เพราะให้อ่านอย่างเดียว", needsFull: "ไม่ได้ทำ เพราะต้องเปิดแบบทั้งเครื่อง", noCommands: "ไม่ได้ทำ เพราะไม่ได้ให้รันคำสั่ง", protected: "ไม่ได้ทำ เพราะเป็นไฟล์รหัสหรือกุญแจ", git: "ไม่ได้ทำ เพราะเป็นไฟล์ภายในของ Git", offline: "ติดต่ออีกเครื่องไม่ได้", lost: "การเชื่อมต่อขาดก่อนเสร็จ", stale: "ไม่ได้ทำ เพราะไฟล์เปลี่ยนไปแล้ว" },
+  en: { off: "Not done: access is off", outside: "Not done: outside the chosen folders", readOnly: "Not done: reading only", needsFull: "Not done: needs the whole PC", noCommands: "Not done: commands are off", protected: "Not done: passwords or keys", git: "Not done: belongs to Git", offline: "The other PC could not be reached", lost: "The connection ended before it was done", stale: "Not done: the file had changed" },
+};
+export const resultText = (language: Language, code: string) => results[language][code] ?? (language === "th" ? "ไม่สำเร็จ" : "Did not work");
+
+/** Why something the user asked for in this window did not work. */
+const refusals: Record<Language, Partial<Record<string, string>>> = {
+  th: { protected: "เลือกโฟลเดอร์นี้ไม่ได้ เลือกโฟลเดอร์ที่ไม่ใช่ทั้งไดรฟ์ ของ Windows หรือที่เก็บบัญชี", badPath: "เลือกโฟลเดอร์นี้ไม่ได้ ต้องอยู่ในไดรฟ์ของเครื่องนี้ ไม่ใช่ในเครือข่าย", notFound: "ไม่พบไฟล์หรือโฟลเดอร์นี้แล้ว", notKept: "ไม่มีไฟล์เดิมเก็บไว้แล้ว", exists: "มีไฟล์อื่นอยู่ตรงนั้นแล้ว ย้ายออกก่อนแล้วลองใหม่", busy: "มีโปรแกรมใช้ไฟล์นี้อยู่ ปิดแล้วลองใหม่", noRecycleBin: "ไดรฟ์นี้ไม่มีถังขยะ จึงไม่ได้ลบอะไร", tooLarge: "ไฟล์ใหญ่เกินไป" },
+  en: { protected: "This folder cannot be chosen. Pick one that is not a whole drive, Windows itself or where accounts are kept.", badPath: "This folder cannot be chosen. It must be on a drive of this PC, not on the network.", notFound: "This file or folder is no longer there.", notKept: "The original is no longer kept.", exists: "Something else is there now. Move it away and try again.", busy: "A program is using this file. Close it and try again.", noRecycleBin: "This drive has no Recycle Bin, so nothing was deleted.", tooLarge: "The file is too large." },
+};
+export const refusalText = (language: Language, { code }: Refusal) => refusals[language][code] ?? problems[language].disk;
+
+const pairing: Record<Language, Record<PairProblem, string>> = {
+  th: { badKey: "รหัสไม่ครบหรือพิมพ์ผิด มี 20 ตัว", badAddress: "ที่อยู่ไม่ถูกต้อง ใส่ IP หรือชื่อเครื่อง", noAnswer: "ที่อยู่นี้ไม่ตอบ เปิด NOAH ในอีกเครื่อง และเช็กว่า Windows อนุญาตให้ NOAH ใช้เครือข่าย", wrongKey: "รหัสไม่ตรงกับเครื่องนั้น สร้างรหัสใหม่แล้วลองอีกครั้ง", known: "รหัสนี้เป็นของเครื่องนี้เอง ใส่ในอีกเครื่อง", tooMany: "จับคู่ครบจำนวนแล้ว เลิกจับคู่เครื่องที่ไม่ใช้ก่อน", disk: "บันทึกการจับคู่ไม่ได้ เช็กพื้นที่ว่างในเครื่อง", port: "พอร์ต 45993 มีโปรแกรมอื่นใช้อยู่ อีกเครื่องจึงต่อเข้ามาไม่ได้" },
+  en: { badKey: "The key is incomplete or mistyped. It has 20 characters.", badAddress: "That is not an address. Enter an IP or a name.", noAnswer: "Nothing answered there. Open NOAH on the other PC, and check that Windows lets NOAH use the network.", wrongKey: "That PC has another key. Make a new one and try again.", known: "This key was made on this PC. Enter it on the other one.", tooMany: "No more PCs can be paired. Unpair one you do not use.", disk: "Could not save the pairing. Check your free disk space.", port: "Another program uses port 45993, so the other PC cannot reach this one." },
+};
+export const pairText = (language: Language, problem: PairProblem) => pairing[language][problem];

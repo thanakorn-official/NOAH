@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 export type Problem =
   | "offline" | "notReleased" | "badRelease" | "badSignature" | "disk"
   | "installFailed" | "uninstallFailed" | "notInstalled" | "openFailed" | "busy"
-  | "inUse" | "signOutFailed" | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang";
+  | "inUse" | "signOutFailed" | "noWinget" | "badKey" | "badAddress" | "noAnswer" | "notAnApi" | "notKeepTang" | "helperFailed";
 
 export type Work =
   | { step: "waiting" }
@@ -125,6 +125,25 @@ export interface Report {
 }
 export type Unanswered = { kind: "noProvider" } | { kind: "provider"; text: string };
 
+export type Level = "off" | "folders" | "full";
+export interface Rights { level: Level; folders: Array<{ path: string; edit: boolean }>; commands: boolean }
+/** An AI, and whether it has NOAH's tools in all its accounts. */
+export interface Helper { id: string; name: string; has: "all" | "some" | "none" }
+export interface Pair {
+  id: string;
+  name: string | null;
+  address: string | null;
+  online: boolean;
+  /** It was invited and has not come yet; until then its key is shown. */
+  waiting: boolean;
+  key: string | null;
+}
+export interface Hands { pc: string; rights: Rights; pairs: Pair[]; port: number | null; addresses: string[]; helpers: Helper[] }
+/** Something done with a file. `result` is "done" or the code of a refusal. */
+export interface Entry { id: string; at: number; who: string; pc: string; tool: string; path: string; to: string | null; result: string; can_undo: boolean }
+export interface Refusal { code: string }
+export type PairProblem = "badKey" | "badAddress" | "noAnswer" | "wrongKey" | "known" | "tooMany" | "disk" | "port";
+
 export interface Qr { size: number; dots: boolean[] }
 
 export const api = {
@@ -172,11 +191,22 @@ export const api = {
   /** Id and name of what can be asked, the default first. */
   moneyAdvisers: () => invoke<Array<[string, string]>>("money_advisers"),
   moneyAsk: (month: string, question: string, adviser: string) => invoke<string>("money_ask", { month, question, adviser }),
+  hands: () => invoke<Hands>("hands"),
+  handsHistory: () => invoke<Entry[]>("hands_history"),
+  /** Answers with the real names of the folders, or refuses with a `Refusal`. */
+  handsAllow: (rights: Rights) => invoke<Rights>("hands_allow", { rights }),
+  handsPick: () => invoke<string | null>("hands_pick"),
+  handsUndo: (id: string, force: boolean) => invoke<void>("hands_undo", { id, force }),
+  pairInvite: () => invoke<string>("pair_invite"),
+  pairJoin: (address: string, key: string) => invoke<string>("pair_join", { address, key }),
+  pairRemove: (id: string) => invoke<void>("pair_remove", { id }),
+  setHelper: (id: string, on: boolean) => invoke<void>("helper_set", { id, on }),
   openKeyPage: (id: string) => invoke<void>("open_key_page", { id }),
 };
 
 export const onOverview = (run: () => void) => listen("noah://overview", run);
 export const onProviders = (run: () => void) => listen("noah://providers", run);
+export const onHands = (run: () => void) => listen("noah://hands", run);
 export const onMoney = (run: () => void) => listen("noah://money", run);
 export const onSelfUpdate = (run: (state: SelfUpdate) => void) =>
   listen<SelfUpdate>("noah://self-update", (event) => run(event.payload));

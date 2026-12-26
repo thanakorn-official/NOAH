@@ -269,3 +269,31 @@ p .details { margin-left: 10px; }
 .ask textarea { width: 100%; font: inherit; resize: vertical; padding: 8px 11px; background: var(--field); border: 1px solid var(--stone-dark); border-radius: var(--round); user-select: text; }
 .ask textarea::placeholder { color: var(--ink-2); opacity: 1; }
 .answer { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin-bottom: 10px; }
+
+/* Files for AI */
+.hands section { display: grid; gap: 12px; }
+.hands .ui-choice, .hands .ui-switch { max-width: 520px; }
+.hands-folders { display: grid; gap: 10px; }
+.hands-folders li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.hands-folders li > span { flex: 1; min-width: 0; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.hands-folders small, .history small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); overflow-wrap: anywhere; }
+.hands-edit { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; white-space: nowrap; }
+.hands-edit input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.hands-note { font-weight: 500; text-wrap: pretty; }
+.pair { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.pair > i { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--stone-dark); }
+.pair > i[data-on] { background: light-dark(var(--live), #5cc08a); box-shadow: none; }
+.pair h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.pair p { font-size: 14px; }
+.pair .ui-ask { margin-top: 10px; }
+.pair-key { margin-top: 4px; display: grid; gap: 10px; }
+.pair-key dd { text-align: left; font-size: 17px; font-weight: 600; }
+
+.history { display: grid; grid-template-columns: minmax(0, 1fr); }
+.history li { display: grid; gap: 4px; justify-items: start; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; }
+.history li > p:first-child { width: 100%; }
+.history time { float: right; margin-left: 10px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.history strong { font-weight: 600; }
+.history-path { overflow-wrap: anywhere; }
+.history-result { font-size: 13.5px; color: var(--danger); }
+.history .ui-button { margin: 4px 0 0; min-height: 34px; }
