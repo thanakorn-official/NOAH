@@ -21,7 +21,7 @@
       "th": "เปลี่ยนมือถือและแท็บเล็ตให้เป็นแผงปุ่มสั่งงานคอม ใช้ได้หลายเครื่องพร้อมกัน",
       "en": "Turns phones and tablets into button panels for this PC, several at a time."
     },
-    "repo": "thanakorn-official/Deck", "product": "NOAH Deck", "exe": "noah-deck.exe"
+    "repo": "thanakorn-official/Deck", "product": "NOAH Deck", "exe": "noah-deck.exe", "tray": true
   },
   {
     "id": "keeptang", "section": "extensions", "name": "KeepTang",
@@ -38,7 +38,7 @@
       "en": "Mutes and unmutes your microphone with one hotkey from any screen, full-screen games included."
     },
     "repo": "thanakorn-official/Microphone",
-    "product": "NOAH Microphone", "exe": "noah-microphone.exe"
+    "product": "NOAH Microphone", "exe": "noah-microphone.exe", "tray": true
   },
   {
     "id": "cast", "section": "toolkits", "name": "Cast",
@@ -47,7 +47,7 @@
       "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
     },
     "repo": "thanakorn-official/Cast",
-    "product": "CastNoah", "exe": "castnoah.exe"
+    "product": "CastNoah", "exe": "castnoah.exe", "tray": true
   },
   {
     "id": "multidesk", "section": "toolkits", "name": "Multi-Desk",
@@ -56,7 +56,7 @@
       "en": "Shares one mouse and keyboard between PCs: push the pointer through the edge of the screen to the next one."
     },
     "repo": "thanakorn-official/Multi-Desk",
-    "product": "Multi-Desk", "exe": "multi-desk.exe"
+    "product": "Multi-Desk", "exe": "multi-desk.exe", "tray": true
   },
   {
     "id": "killterminal", "section": "toolkits", "name": "KillTerminal",
@@ -65,7 +65,7 @@
       "en": "Shows which programs left a port open, and closes them in two clicks."
     },
     "repo": "thanakorn-official/KillTerminal",
-    "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe"
+    "product": "NOAH KillTerminal", "exe": "noah-killterminal.exe", "tray": true
   },
   {
     "id": "calendar", "section": "toolkits", "name": "Calendar",
@@ -74,7 +74,7 @@
       "en": "A desktop calendar with Thai holidays, reminders, and your Google or Outlook events in one place."
     },
     "repo": "thanakorn-official/Calendar",
-    "product": "NOAH Calendar", "exe": "noah-calendar.exe"
+    "product": "NOAH Calendar", "exe": "noah-calendar.exe", "tray": true
   },
   {
     "id": "battery", "section": "toolkits", "name": "Battery",
@@ -83,6 +83,6 @@
       "en": "Shows the battery of this laptop, Bluetooth devices and phones on a cable, and warns before one runs out."
     },
     "repo": "thanakorn-official/Battery",
-    "product": "NOAH Battery", "exe": "noah-battery.exe"
+    "product": "NOAH Battery", "exe": "noah-battery.exe", "tray": true
   }
 ]

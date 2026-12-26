@@ -30,7 +30,8 @@ button, input, select { font: inherit; color: inherit; }
 .ui-button:disabled { opacity: 0.6; cursor: default; }
 .ui-button > svg { flex: none; }
 .ui-button[data-square] { width: 36px; padding: 0; }
-.ui-button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+/* Also under the mouse, which is where it was pressed. */
+.ui-button[aria-pressed="true"]:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 .ui-button[data-kind="primary"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ui-button[data-kind="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
 .ui-button[data-kind="danger"] { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }

@@ -1,6 +1,6 @@
 /** What KeepTang knows about the user's money, one month at a time, and a question to an AI about it. */
 import { Actions, Ask, Button, Hint, IconButton, Problem as Wrong } from "@noah/ui";
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, FileInput, Play, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, FileInput, Play, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, onMoney, onProviders, type Problem, type Report, type Unanswered } from "./api";
 import { problemText, type Language, type T } from "./i18n";
@@ -100,14 +100,13 @@ function OpenFile({ first, again, language, t }: { first: boolean; again?: boole
   );
 }
 
-export function MoneyPage({ money, language, syncs, t, onBack, onKeepTang }: { money: Money; language: Language; syncs: boolean; t: T; onBack: () => void; onKeepTang: (() => void) | null }) {
+export function MoneyPage({ money, language, syncs, t, onKeepTang }: { money: Money; language: Language; syncs: boolean; t: T; onKeepTang: (() => void) | null }) {
   const { report, loaded, choose } = money;
   const [asking, setAsking] = useState(false);
   if (!loaded) return null;
   if (!report) {
     return (
       <div className="money" data-empty="">
-        <Button kind="quiet" icon={ArrowLeft} onClick={onBack}>{t("money.back")}</Button>
         <h2>{t("money.empty")}</h2>
         {syncs && <p>{t("money.sync")}</p>}
         <p>{t("money.how")}</p>
@@ -127,7 +126,6 @@ export function MoneyPage({ money, language, syncs, t, onBack, onKeepTang }: { m
   return (
     <div className="money">
       <header className="money-top">
-        <IconButton kind="quiet" icon={ArrowLeft} name={t("money.back")} onClick={onBack} />
         <h2>{monthName(report.month, language, "long")}</h2>
         <IconButton icon={ChevronLeft} name={t("money.previous")} disabled={!previous} onClick={() => previous && choose(previous)} />
         <IconButton icon={ChevronRight} name={t("money.next")} disabled={!next} onClick={() => next && choose(next)} />

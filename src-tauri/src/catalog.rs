@@ -33,6 +33,9 @@ pub struct Program {
     /// Its releases also have an APK, which the user gets with the phone.
     #[serde(default)]
     pub phone: bool,
+    /// It has an icon beside the clock, which NOAH can take over.
+    #[serde(default)]
+    pub tray: bool,
 }
 
 static PROGRAMS: LazyLock<Vec<Program>> = LazyLock::new(|| {

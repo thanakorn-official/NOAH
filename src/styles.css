@@ -6,48 +6,106 @@ main { scrollbar-width: thin; scrollbar-color: var(--stone-dark) transparent; }
 .app {
   height: 100%;
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(288px, 34vw, 356px);
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
 }
+.app[data-side] { grid-template-columns: minmax(0, 1fr) clamp(288px, 34vw, 356px); }
 
 /* Top */
-.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 14px 20px; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 12px 20px; }
 .top h1 { font-size: 21px; font-weight: 700; line-height: 1; }
+.top nav { display: flex; gap: 2px; margin-left: 14px; }
+.top nav button { min-height: 36px; padding: 5px 13px; border: 0; border-radius: var(--round); background: none; color: var(--ink-2); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.top nav button:hover { background: var(--hover); }
+.top nav button[aria-current] { background: var(--ink); color: var(--panel); }
 .spacer { flex: 1; }
 .checked { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+@media (max-width: 960px) { .top .checked { display: none; } }
+@media (max-width: 800px) { .top h1 { display: none; } .top nav { margin-left: 0; } }
+.notices { grid-column: 1 / -1; padding: 0 20px; display: grid; gap: 10px; }
+.notices:not(:empty) { padding-bottom: 12px; }
+
+main { overflow-y: auto; padding: 10px 20px 28px; }
+.app:not([data-side]) main > :is(.providers, .money) { margin-inline: auto; }
+
+/* The island. Earth and sky are only here, behind the statues; nothing to press has these colours. */
+.scene {
+  --above: light-dark(#dce8ee, #1e2133);
+  --sea: light-dark(#a8c8d3, #2b3650);
+  --far: light-dark(#c5cfb0, #323c3d);
+  --near: light-dark(#aebf95, #262f2e);
+  --rock: light-dark(#e6e3e6, #47434c);
+  --rock-top: light-dark(#f8f7f8, #635e69);
+  position: relative;
+  container: scene / size;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--above);
+  border-top-right-radius: var(--round-panel);
+}
+.app[data-side] .scene { border-top-right-radius: 0; }
+.sky { position: absolute; inset: 0 0 auto; width: 100%; height: 240px; }
+.stars { fill: light-dark(transparent, #cfd3e6); }
+.light { fill: light-dark(#f8dc8d, #ece7d3); }
+.shade { fill: light-dark(transparent, var(--above)); }
+.clouds { fill: light-dark(#f4f8fa, transparent); }
 
 /* Platforms */
-main { overflow-y: auto; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 38px; }
-.platform h2 { font-size: 17px; font-weight: 600; }
-.platform ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); row-gap: 24px; }
-.program {
-  width: 100%;
-  padding: 0 0 6px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  font-weight: 500;
-  background: none;
-  border: 0;
-  border-radius: 12px;
-  cursor: pointer;
-}
-/* The moai is cut off by the slab it stands on, so a buried one shows only its head. */
-.ground {
-  width: 100%;
-  height: 134px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  border-bottom: 9px solid var(--slab);
-  margin-bottom: 9px;
-}
-.ground .ui-moai { margin-bottom: -2px; }
-.program:hover .ui-moai:not([data-state="buried"]) { transform: scale(1.05); transform-origin: bottom; }
-.program[aria-pressed="true"] .ground { border-bottom-color: var(--accent); }
-.program-name { font-weight: 600; line-height: 1.35; }
-.program-state { font-size: 13px; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.platform { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 14px 18px 30px; }
+.platform::before { content: ""; position: absolute; inset: auto 0 0; height: 116px; background: var(--sea); }
+.platform::after { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: var(--earth); }
+.platform { --earth: var(--far); }
+.platform + .platform { --earth: var(--near); flex-grow: 0.3; padding-top: 22px; }
+.platform + .platform::before { display: none; }
+.platform + .platform::after { height: 100%; }
+.platform > * { position: relative; z-index: 1; }
+.platform > .hill { position: absolute; z-index: 0; inset: auto 0 63px; width: 100%; height: 40px; fill: var(--earth); }
+.platform + .platform > .hill { inset: -23px 0 auto; height: 24px; }
+.platform h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.platform:not(.platform + .platform) h2 { margin-bottom: auto; }
+.platform ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 8px; }
+.platform li { flex: 1 1 98px; max-width: 150px; }
+.program { width: 100%; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+/* The moai is cut off by the stone it stands on, so a buried one shows only its head. What it holds may reach
+   over the side. */
+.ground { height: 122px; clip-path: inset(0 -16px); display: flex; align-items: flex-end; justify-content: center; }
+.ground .ui-moai { margin: 0 -10px -2px; }
+.program:hover .ui-moai:not([data-state="buried"]) { transform: scale(1.04); transform-origin: bottom; }
+.plinth { min-height: 58px; padding: 5px 4px 7px; display: grid; align-content: start; background: var(--rock); border-top: 7px solid var(--rock-top); border-radius: 4px; }
+.program[aria-pressed="true"] .plinth { background: var(--ink); border-top-color: var(--stone-dark); color: var(--panel); }
+.program-name { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.program-state { font-size: 13px; line-height: 1.4; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.program-state[data-running]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: light-dark(var(--live), #5cc08a); }
 .program-state[data-update] { color: var(--accent); font-weight: 600; }
+.program[aria-pressed="true"] .program-state { color: inherit; }
+.program[aria-pressed="true"] .program-state::before { background: light-dark(#5cc08a, var(--live)); }
+@container scene (min-width: 980px) and (min-height: 760px) {
+  .platform li { max-width: 190px; }
+  .ground { height: 176px; }
+  .ground .ui-moai { width: 170px !important; height: 170px !important; }
+}
+
+/* The chosen program, on ground in the colour of what its moai holds */
+.portrait { --of: var(--stone-dark); margin: -24px -24px 0; height: 170px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: color-mix(in oklab, var(--of) 26%, var(--panel)); }
+.portrait .ui-moai { margin-bottom: -2px; }
+.portrait[data-of="microphone"] { --of: #f0604a; }
+.portrait[data-of="chat"] { --of: #4a7df0; }
+.portrait[data-of="deck"] { --of: #7a6bd0; }
+.portrait:is([data-of="workspace"], [data-of="keeptang"]) { --of: #f7b52e; }
+.portrait[data-of="cast"] { --of: #26b3c4; }
+.portrait[data-of="killterminal"] { --of: #8c8689; }
+.portrait[data-of="calendar"] { --of: #e2574c; }
+.portrait[data-of="multidesk"] { --of: #4a9df0; }
+.portrait[data-of="battery"] { --of: #45c480; }
+
+/* The card beside NOAH's icon */
+.guests { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.guests li { display: flex; align-items: center; }
+.guests li > button:first-child { flex: 1; min-width: 0; min-height: 48px; padding: 4px 8px; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: var(--round); background: none; cursor: pointer; }
+.guests li > button:first-child:hover { background: var(--hover); }
+.guests li > button:first-child > span:last-child { min-width: 0; font-weight: 500; line-height: 1.35; }
+.guests small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guests .ui-button { margin-left: 0; }
 
 /* Panel */
 .ui-panel[data-edge="side"] h2 { font-size: 25px; font-weight: 700; line-height: 1.2; }
@@ -63,7 +121,10 @@ dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; us
 .notes ul { list-style: disc; padding-left: 18px; display: grid; gap: 3px; }
 .qr figcaption { margin-top: 8px; font-size: 14px; }
 
-/* Providers */
+/* Providers. How much is used has a colour of its own, as on Deck. */
+.providers { --used: light-dark(#6130b1, #7e6ef2); }
+.providers .ui-track > span { background: var(--used); }
+.providers [data-full] > .ui-track > span { background: var(--danger); }
 .providers { display: grid; gap: 14px; max-width: 760px; }
 .providers section { margin-top: 14px; }
 .providers section > h2 { font-size: 17px; font-weight: 600; }
@@ -103,7 +164,6 @@ p .details { margin-left: 10px; }
 .money { --in: light-dark(#00918a, #00a89e); --out: light-dark(#c2611f, #d47a3a); display: grid; gap: 26px; max-width: 860px; }
 .money > *, .money section { min-width: 0; }
 .money[data-empty] { justify-items: start; gap: 14px; max-width: 560px; padding-top: 8px; }
-.money[data-empty] > .ui-button { margin-left: -10px; }
 .money h2 { font-size: 25px; font-weight: 700; line-height: 1.2; }
 .money h3 { font-size: 17px; font-weight: 600; }
 .money section { display: grid; gap: 12px; align-content: start; }

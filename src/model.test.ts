@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import type { Cli, Program } from "./api";
 import { translator } from "./i18n";
-import { accountName, actions, cliState, outdated, resetText, signOutAsk, stance, status, windowText } from "./model";
+import { accountName, actions, cliState, outdated, resetText, saying, signOutAsk, stance, status, windowText } from "./model";
 
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
   id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, phone: false, android: false, soon: false,
-  installed: null, running: false, latest: release, update: false, autoUpdate: true, work: null, problem: null,
+  installed: null, running: false, latest: release, update: false, autoUpdate: true, tray: false, ownTray: false, work: null, problem: null,
   ...change,
 });
 
@@ -35,6 +35,11 @@ test("update all takes on what NOAH can install, and knows what is open", () => 
   const programs = [program({ id: "a", ...old }), program({ id: "b", ...old, running: true }), program({ id: "c", ...old, latest: { ...release, manual: true } }), program({ id: "d", installed: "2.0.1" })];
   const { all, open } = outdated(programs);
   expect([all.map(({ id }) => id), open.map(({ id }) => id)]).toEqual([["a", "b"], ["b"]]);
+});
+
+test("what an icon says fits in one line, and its own name says nothing", () => {
+  const said = (text: string | null) => saying({ id: "battery", name: "Battery", said: text });
+  expect([said("Mouse 64%\nHeadset 36%"), said("Battery"), said(null)]).toEqual(["Mouse 64%, Headset 36%", null, null]);
 });
 
 test("nothing can be started while it is being worked on", () => {

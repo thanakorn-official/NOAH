@@ -8,11 +8,12 @@ mod money;
 mod providers;
 mod releases;
 mod settings;
+mod tray;
 
 use hub::{Hub, Overview};
 use money::{Money, Report};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
-use noah_kit::{HIDDEN_ARG, autostart};
+use noah_kit::{HIDDEN_ARG, autostart, card};
 use providers::Providers;
 use providers::service::Unanswered;
 use releases::Releases;
@@ -146,6 +147,7 @@ fn save_settings(
     theme: Theme,
     keep_running: bool,
     update_noah: bool,
+    one_tray: bool,
 ) -> Answer {
     hub.change_settings(|settings| {
         *settings = Settings {
@@ -153,9 +155,12 @@ fn save_settings(
             theme,
             keep_running,
             update_noah,
+            one_tray,
             auto_update: std::mem::take(&mut settings.auto_update),
+            own_tray: std::mem::take(&mut settings.own_tray),
         };
     })?;
+    tray::keep(&app);
     if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), tray_menu(&app, language)) {
         let _ = tray.set_menu(Some(menu));
     }
@@ -394,7 +399,7 @@ fn tray_menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<tauri::W
     )
 }
 
-fn tray(app: &AppHandle) -> tauri::Result<()> {
+fn stand(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY)
         .icon(tauri::include_image!("icons/tray.png"))
         .tooltip("NOAH")
@@ -412,14 +417,15 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             "quit" => quit(app),
             _ => {}
         })
-        .on_tray_icon_event(|tray, event| {
+        .on_tray_icon_event(|icon, event| {
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
+                rect,
                 ..
             } = event
             {
-                show_window(tray.app_handle());
+                tray::click(icon.app_handle(), rect);
             }
         })
         .build(app)?;
@@ -444,6 +450,12 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(SelfUpdate::default())
         .invoke_handler(tauri::generate_handler![
+            card::card_fit,
+            card::card_close,
+            tray::tray_programs,
+            tray::tray_tell,
+            tray::tray_window,
+            tray::set_own_tray,
             overview,
             check_updates,
             install_program,
@@ -490,7 +502,9 @@ fn main() {
             app.manage(Money::new(&data));
             providers::service::start(app, &data);
             app.manage(Hub::new(releases, key, data));
-            tray(app)?;
+            stand(app)?;
+            app.manage(tray::Together::default());
+            tray::keep(app);
             let hidden = std::env::args().any(|arg| arg == HIDDEN_ARG);
             if !(selfupdate::came_back_hidden(app) || hidden) {
                 show_window(app);
@@ -500,6 +514,9 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if card::on_window_event(window, event) {
+                return;
+            }
             if let WindowEvent::Destroyed = event {
                 let app = window.app_handle();
                 let settings = app.state::<Hub>().settings();

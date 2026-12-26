@@ -56,6 +56,11 @@ pub fn toggle(app: &AppHandle, icon: Rect) {
     });
 }
 
+/// Where the icon is that the card belongs to: its middle, in physical pixels.
+pub fn icon() -> (f64, f64) {
+    unpack(ICON.load(Ordering::Relaxed))
+}
+
 /// The page of the card has this height now, in its own pixels. The first time shows it, so nobody sees it
 /// empty or jump.
 #[tauri::command(async)]

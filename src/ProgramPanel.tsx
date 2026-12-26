@@ -1,10 +1,13 @@
-import { Actions, Ask, Button, Hint, Problem, QrCode, Switch, type Icon } from "@noah/ui";
+import { Actions, Ask, Button, Hint, Moai, MOAIS, Problem, QrCode, Switch, type Icon, type MoaiName } from "@noah/ui";
 import { ChartColumn, Download, ExternalLink, Play, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Program, type Qr } from "./api";
 import type { Language, T } from "./i18n";
-import { actions, type Action } from "./model";
+import { actions, stance, status, type Action } from "./model";
 import { blocks } from "./notes";
+
+/** A program the catalogue has and @noah/ui has no picture of yet is shown as NOAH's own moai. */
+export const moaiOf = (id: string): MoaiName => MOAIS.find((name) => name === id) ?? "noah";
 
 const ICON: Record<Action, Icon> = { open: Play, install: Download, update: Download, link: ExternalLink };
 
@@ -22,8 +25,8 @@ function Link({ id, label }: { id: string; label: string }) {
   );
 }
 
-export function ProgramPanel({ program, state, problem, language, t, run, onMoney }: {
-  program: Program; state: string; problem: string | null; language: Language; t: T; run: (work: Promise<void>) => void; onMoney: () => void;
+export function ProgramPanel({ program, state, problem, oneTray, language, t, run, onMoney }: {
+  program: Program; state: string; problem: string | null; oneTray: boolean; language: Language; t: T; run: (work: Promise<void>) => void; onMoney: () => void;
 }) {
   const [asking, setAsking] = useState(false);
   const { id, latest, installed } = program;
@@ -44,6 +47,7 @@ export function ProgramPanel({ program, state, problem, language, t, run, onMone
 
   return (
     <>
+      <div className="portrait" data-of={id}><Moai of={moaiOf(id)} size={156} state={stance(program)} filled={status(program).percent} /></div>
       <h2>{program.name}</h2>
       <p className="summary">{program.summary[language]}</p>
       {problem && <Problem>{problem}</Problem>}
@@ -69,6 +73,9 @@ export function ProgramPanel({ program, state, problem, language, t, run, onMone
       )}
       {installed && byNoah && (
         <Switch label={t("autoUpdate")} on={program.autoUpdate} onChange={(on) => run(api.setAutoUpdate(id, on))} />
+      )}
+      {installed && program.tray && oneTray && (
+        <Switch label={t("ownTray")} hint={t("ownTrayHint")} on={program.ownTray} onChange={(on) => run(api.setOwnTray(id, on))} />
       )}
       {latest?.notes && (
         <section className="notes">

@@ -20,6 +20,7 @@ GitHub Actions จะตรวจ สร้าง เซ็น และปล�
 1. repo ของโปรแกรมเรียก `thanakorn-official/NOAH/.github/workflows/release-app.yml@main` (ถ้าเป็น Tauri)
    หรือปล่อยตัวติดตั้ง NSIS พร้อม `latest.json` ที่เซ็นแล้วด้วยวิธีของตัวเอง
 2. เพิ่มโปรแกรมใน `src-tauri/src/catalog.json` โดย `product` ต้องตรงกับชื่อที่ตัวติดตั้งลงทะเบียนกับ Windows
+   ใส่ `"tray": true` ถ้ามีไอคอนข้างนาฬิกาและเรียก `noah_kit::together::follow` แล้ว NOAH จะรวมไอคอนให้
 3. ปล่อย NOAH เวอร์ชันใหม่
 
 โปรแกรมที่มี release แต่ไม่มี `latest.json` จะขึ้นเป็นปุ่มไปหน้าดาวน์โหลดแทน

@@ -107,6 +107,11 @@ pub fn open(exe: &Path) -> io::Result<()> {
     quiet(&mut command).spawn().map(drop)
 }
 
+/// Starts another copy of an open program, which only hands these arguments on to it.
+pub fn tell(exe: &Path, args: &[String]) -> io::Result<()> {
+    quiet(Command::new(exe).args(args)).spawn().map(drop)
+}
+
 /// Opens a web page in the user's browser.
 pub fn open_page(url: &str) -> io::Result<()> {
     quiet(Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", url]))

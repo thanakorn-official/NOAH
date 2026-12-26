@@ -27,6 +27,7 @@ export function SettingsPanel({ overview, self, t, onChanged }: { overview: Over
       <Choice label={t("theme")} value={settings.theme} options={themes} onPick={(theme) => change({ theme })} />
       <Switch label={t("startWithWindows")} hint={t("startHint")} on={overview.startWithWindows} onChange={(on) => keep(api.setStartWithWindows(on))} />
       <Switch label={t("keepRunning")} hint={t("keepHint")} on={settings.keepRunning} onChange={(keepRunning) => change({ keepRunning })} />
+      <Switch label={t("oneTray")} hint={t("oneTrayHint")} on={settings.oneTray} onChange={(oneTray) => change({ oneTray })} />
       <Switch label={t("updateNoah")} on={settings.updateNoah} onChange={(updateNoah) => change({ updateNoah })} />
       <section className="notes">
         <h3>{t("aboutNoah", { version: overview.version })}</h3>

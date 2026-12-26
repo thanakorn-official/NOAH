@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -29,6 +29,10 @@ pub struct Settings {
     pub update_noah: bool,
     /// The programs the user turned automatic updates off for, or on again.
     pub auto_update: BTreeMap<String, bool>,
+    /// The programs are reached through NOAH's icon beside the clock instead of one each.
+    pub one_tray: bool,
+    /// Those that keep their own icon all the same.
+    pub own_tray: BTreeSet<String>,
 }
 
 impl Default for Settings {
@@ -39,6 +43,8 @@ impl Default for Settings {
             keep_running: true,
             update_noah: true,
             auto_update: BTreeMap::new(),
+            one_tray: true,
+            own_tray: BTreeSet::new(),
         }
     }
 }
@@ -46,6 +52,11 @@ impl Default for Settings {
 impl Settings {
     pub fn updates(&self, id: &str) -> bool {
         self.auto_update.get(id).copied().unwrap_or(true)
+    }
+
+    /// Whether NOAH's icon stands for this program too.
+    pub fn takes_in(&self, id: &str) -> bool {
+        self.one_tray && !self.own_tray.contains(id)
     }
 }
 
@@ -60,5 +71,15 @@ mod tests {
         assert!(settings.keep_running && settings.updates("microphone"));
         settings.auto_update.insert("microphone".into(), false);
         assert!(!settings.updates("microphone") && settings.updates("deck"));
+    }
+
+    #[test]
+    fn one_icon_stands_for_all_but_those_that_keep_their_own() {
+        let mut settings: Settings = serde_json::from_str("{}").unwrap();
+        assert!(settings.takes_in("microphone"));
+        settings.own_tray.insert("microphone".into());
+        assert!(!settings.takes_in("microphone") && settings.takes_in("battery"));
+        settings.one_tray = false;
+        assert!(!settings.takes_in("battery"));
     }
 }

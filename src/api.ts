@@ -30,6 +30,9 @@ export interface Program {
   latest: Release | null;
   update: boolean;
   autoUpdate: boolean;
+  /** It has an icon beside the clock, and whether it keeps that when NOAH's stands for the others. */
+  tray: boolean;
+  ownTray: boolean;
   work: Work | null;
   problem: Problem | null;
 }
@@ -39,7 +42,12 @@ export interface Settings {
   theme: "auto" | "light" | "dark";
   keepRunning: boolean;
   updateNoah: boolean;
+  /** NOAH's icon beside the clock stands for the programs too. */
+  oneTray: boolean;
 }
+
+/** An open program that left its icon to NOAH, and what that icon would say. */
+export interface Guest { id: string; name: string; said: string | null }
 
 export interface Overview {
   programs: Program[];
@@ -128,8 +136,15 @@ export const api = {
   openLink: (id: string) => invoke<void>("open_link", { id }),
   qr: (id: string) => invoke<Qr>("link_qr", { id }),
   setAutoUpdate: (id: string, on: boolean) => invoke<void>("set_auto_update", { id, on }),
-  saveSettings: ({ language, theme, keepRunning, updateNoah }: Settings) =>
-    invoke<void>("save_settings", { language, theme, keepRunning, updateNoah }),
+  saveSettings: ({ language, theme, keepRunning, updateNoah, oneTray }: Settings) =>
+    invoke<void>("save_settings", { language, theme, keepRunning, updateNoah, oneTray }),
+  setOwnTray: (id: string, on: boolean) => invoke<void>("set_own_tray", { id, on }),
+  trayPrograms: () => invoke<Guest[]>("tray_programs"),
+  /** Shows the card of that program, or closes the program. */
+  trayTell: (id: string, quit: boolean) => invoke<void>("tray_tell", { id, quit }),
+  trayWindow: () => invoke<void>("tray_window"),
+  fitCard: (height: number, first: boolean) => void invoke("card_fit", { height, first }),
+  closeCard: () => void invoke("card_close"),
   setStartWithWindows: (on: boolean) => invoke<void>("set_start_with_windows", { on }),
   selfUpdate: () => invoke<SelfUpdate>("self_update_state"),
   installSelfUpdate: () => invoke<void>("self_update_install"),

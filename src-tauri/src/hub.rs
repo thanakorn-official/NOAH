@@ -62,6 +62,9 @@ pub struct ProgramView {
     latest: Option<Release>,
     update: bool,
     auto_update: bool,
+    /// It has an icon beside the clock, and whether that is its own.
+    tray: bool,
+    own_tray: bool,
     work: Option<Work>,
     problem: Option<Problem>,
 }
@@ -161,6 +164,8 @@ impl Hub {
                     update: matches!((&installed, &latest), (Some(here), Some(latest)) if is_newer(&latest.version, &here.version)),
                     installed: installed.map(|installed| installed.version),
                     auto_update: settings.updates(&program.id),
+                    tray: program.tray,
+                    own_tray: settings.own_tray.contains(&program.id),
                     work: entry.and_then(|entry| entry.work),
                     problem: entry
                         .and_then(|entry| entry.problem)
@@ -426,6 +431,13 @@ fn installed(program: &Program) -> Option<Installed> {
 
 fn exe(program: &Program, installed: Option<&Installed>) -> Option<PathBuf> {
     Some(installed?.folder.join(&program.exe))
+}
+
+/// Hands an order to a program that is open.
+pub fn tell(id: &str, args: &[String]) -> Result<(), Problem> {
+    let (program, _) = windows_program(id)?;
+    let exe = exe(program, installed(program).as_ref()).ok_or(Problem::NotInstalled)?;
+    installed::tell(&exe, args).map_err(|_| Problem::OpenFailed)
 }
 
 /// A program that another program can ask NOAH to open.

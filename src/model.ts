@@ -1,6 +1,6 @@
 /** What the window shows about a program, worked out from what Rust says. */
 import type { MoaiState } from "@noah/ui";
-import type { Cli, CliAccount, Limit, Program } from "./api";
+import type { Cli, CliAccount, Guest, Limit, Program } from "./api";
 import type { Key, Language, T } from "./i18n";
 
 /** How a program stands on its platform. */
@@ -25,6 +25,12 @@ export function status(program: Program): { key: Key; percent?: number } {
 export function outdated(programs: Program[]): { all: Program[]; open: Program[] } {
   const all = programs.filter((program) => program.update && program.latest?.manual === false);
   return { all, open: all.filter((program) => program.running) };
+}
+
+/** What a program's icon would say, in one line. Many say their own name when there is nothing to tell. */
+export function saying({ name, said }: Guest): string | null {
+  const text = said?.split("\n").map((line) => line.trim()).filter(Boolean).join(", ");
+  return text && text !== name ? text : null;
 }
 
 export type Action = "open" | "install" | "update" | "link";

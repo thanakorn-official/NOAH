@@ -1,6 +1,9 @@
 import type { Problem } from "./api";
 
 const th = {
+  pages: "หน้าของ NOAH",
+  "page.programs": "โปรแกรม",
+  "page.ai": "AI",
   extensions: "Extensions",
   toolkits: "Toolkits",
   check: "ตรวจอัปเดต",
@@ -49,7 +52,6 @@ const th = {
 
   "money.open": "วิเคราะห์การเงิน",
   "money.title": "การเงิน",
-  "money.back": "กลับ",
   "money.at": "ข้อมูลเมื่อ {time}",
   "money.previous": "เดือนก่อน",
   "money.next": "เดือนถัดไป",
@@ -97,6 +99,15 @@ const th = {
   "ask.noProvider": "AI ตัวนี้ไม่ได้เชื่อมอยู่แล้ว เลือกตัวอื่น",
   "ask.failed": "AI ไม่ตอบ ลองใหม่หรือเลือกตัวอื่น",
   "ask.said": "AI ตอบว่า: {text}",
+
+  "tray.count": "{count} โปรแกรมเปิดอยู่",
+  "tray.none": "ไม่มีโปรแกรมเปิดอยู่",
+  "tray.quit": "ออกจาก {name}",
+  "tray.window": "เปิดหน้าต่าง NOAH",
+  oneTray: "รวมไอคอนข้างนาฬิกาเป็นอันเดียว",
+  oneTrayHint: "โปรแกรมของ NOAH ที่เปิดอยู่จะรวมอยู่ในไอคอนของ NOAH จะแยกตัวไหนออกมา เลือกได้ที่โปรแกรมนั้น",
+  ownTray: "แยกไอคอนข้างนาฬิกา",
+  ownTrayHint: "ให้โปรแกรมนี้มีไอคอนของตัวเอง ไม่รวมกับของ NOAH",
 
   language: "ภาษา",
   theme: "ธีม",
@@ -184,6 +195,9 @@ const th = {
 export type Key = keyof typeof th;
 
 const en: Record<Key, string> = {
+  pages: "Pages of NOAH",
+  "page.programs": "Programs",
+  "page.ai": "AI",
   extensions: "Extensions",
   toolkits: "Toolkits",
   check: "Check for updates",
@@ -232,7 +246,6 @@ const en: Record<Key, string> = {
 
   "money.open": "Look into your money",
   "money.title": "Money",
-  "money.back": "Back",
   "money.at": "As of {time}",
   "money.previous": "Previous month",
   "money.next": "Next month",
@@ -280,6 +293,15 @@ const en: Record<Key, string> = {
   "ask.noProvider": "This AI is no longer connected. Pick another one.",
   "ask.failed": "The AI did not answer. Try again or pick another one.",
   "ask.said": "The AI answered: {text}",
+
+  "tray.count": "Open programs: {count}",
+  "tray.none": "No program is open",
+  "tray.quit": "Quit {name}",
+  "tray.window": "Open NOAH's window",
+  oneTray: "One icon next to the clock",
+  oneTrayHint: "NOAH's icon stands for the programs that are open. A program can still keep its own: choose that on the program.",
+  ownTray: "Its own icon next to the clock",
+  ownTrayHint: "This program keeps its icon instead of sharing NOAH's.",
 
   language: "Language",
   theme: "Theme",
