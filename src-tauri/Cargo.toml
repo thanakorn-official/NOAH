@@ -26,19 +26,28 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+default-run = "noah-hub"
 
 [[bin]]
 name = "noah-hub"
 path = "src/main.rs"
 
+# What the command line AIs start to reach NOAH's tools.
+[[bin]]
+name = "noah-mcp"
+path = "src/bin/noah-mcp.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+noah-files.workspace = true
 noah-kit.workspace = true
+noah-pairs.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri.workspace = true
+tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 tokio = { version = "1", features = ["sync", "time", "macros", "fs", "io-util", "net", "process"] }

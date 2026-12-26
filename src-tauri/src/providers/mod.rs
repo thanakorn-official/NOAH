@@ -3,6 +3,7 @@
 
 mod accounts;
 pub mod api;
+pub mod helper;
 mod remove;
 mod run;
 pub mod service;

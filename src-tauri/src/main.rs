@@ -2,6 +2,7 @@
 //! NOAH: one place to get, open and update the NOAH programs.
 
 mod catalog;
+mod hands;
 mod hub;
 mod installed;
 mod money;
@@ -10,6 +11,7 @@ mod releases;
 mod settings;
 mod tray;
 
+use hands::Hands;
 use hub::{Hub, Overview};
 use money::{Money, Report};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
@@ -50,6 +52,8 @@ pub enum Problem {
     NoAnswer,
     NotAnApi,
     NotKeepTang,
+    /// A program did not take NOAH's tools, or did not let go of them.
+    HelperFailed,
 }
 
 type Answer<T = ()> = Result<T, Problem>;
@@ -471,6 +475,7 @@ fn main() {
             show_window(app)
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .manage(SelfUpdate::default())
         .invoke_handler(tauri::generate_handler![
             card::card_fit,
@@ -512,7 +517,16 @@ fn main() {
             money_import,
             money_forget,
             money_advisers,
-            money_ask
+            money_ask,
+            hands::hands,
+            hands::hands_history,
+            hands::hands_allow,
+            hands::hands_pick,
+            hands::hands_undo,
+            hands::pair_invite,
+            hands::pair_join,
+            hands::pair_remove,
+            hands::helper_set
         ])
         .setup(|app| {
             let app = app.handle();
@@ -525,6 +539,7 @@ fn main() {
             let data = app.path().app_local_data_dir()?;
             app.manage(Providers::new(&data).map_err(|_| "no HTTPS client")?);
             app.manage(Money::new(&data));
+            app.manage(Hands::open(app, &data));
             providers::service::start(app, &data);
             app.manage(Hub::new(releases, key, data));
             stand(app)?;

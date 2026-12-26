@@ -3,6 +3,7 @@
 
 use super::talk::{self, Talk};
 use super::{Providers, Speaker, api};
+use crate::hands::Hands;
 use crate::money::Money;
 use crate::{MONEY, Problem, hub};
 use axum::body::{Body, Bytes};
@@ -238,6 +239,45 @@ async fn open(At(id): At<String>) -> Response {
     }
 }
 
+/// Who asks, for the history and nothing else.
+const CLIENT: &str = "x-noah-client";
+
+/// Does what a tool does, here or on the other PC. The user's rights are asked where the files are.
+async fn use_tool(
+    State(app): State<AppHandle>,
+    At(name): At<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let Ok(args @ Value::Object(_)) = serde_json::from_slice(&body) else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "the arguments must be a JSON object",
+        );
+    };
+    let who = headers.get(CLIENT).and_then(|who| who.to_str().ok());
+    let who = who.unwrap_or("program").to_string();
+    let pairs = app.state::<Hands>().pairs.clone();
+    let work = move || pairs.call(&who, &name, &args);
+    match tauri::async_runtime::spawn_blocking(work).await {
+        Ok(Ok(value)) => Json(value).into_response(),
+        Ok(Err(why)) => refused(&why),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, "NOAH could not do it"),
+    }
+}
+
+/// With the code of the refusal, and what else it says, such as the hash of a file that is there.
+fn refused(why: &noah_files::Refusal) -> Response {
+    let mut error = serde_json::to_value(why).unwrap_or_default();
+    error["message"] = why.to_string().into();
+    error["type"] = "noah".into();
+    (
+        StatusCode::UNPROCESSABLE_ENTITY,
+        Json(json!({ "error": error })),
+    )
+        .into_response()
+}
+
 fn new_pass() -> Result<Arc<str>, getrandom::Error> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes)?;
@@ -293,6 +333,11 @@ pub fn start(app: &AppHandle, data: &Path) {
             )
             .route("/v1/programs/{id}/open", post(open))
             .route("/v1/money", put(take_money))
+            .route(
+                "/v1/tools",
+                get(|| async { Json(json!({ "tools": noah_files::Tools::list() })) }),
+            )
+            .route("/v1/tools/{name}", post(use_tool))
             .layer(DefaultBodyLimit::max(LARGEST))
             .layer(middleware::from_fn_with_state(pass.clone(), with_pass))
             .with_state(app);
@@ -384,6 +429,22 @@ mod tests {
             let said = ask(&providers, model, json!([]), dir.path()).await;
             assert_eq!(said, answer, "{model}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_refusal_says_its_code_and_what_belongs_to_it() {
+        let why = noah_files::Refusal::Exists {
+            hash: Some("ab".into()),
+        };
+        let answer = refused(&why);
+        assert_eq!(answer.status(), 422);
+        let body = to_bytes(answer.into_body(), LARGEST).await.unwrap();
+        let error = &serde_json::from_slice::<Value>(&body).unwrap()["error"];
+        assert_eq!(
+            (&error["code"], &error["hash"]),
+            (&json!("exists"), &json!("ab"))
+        );
+        assert!(error["message"].as_str().unwrap().contains("ab"));
     }
 
     #[tokio::test]

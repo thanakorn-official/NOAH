@@ -41,6 +41,12 @@ pub struct View {
     active: bool,
 }
 
+impl View {
+    pub fn id(&self) -> Option<&str> {
+        self.id.as_deref()
+    }
+}
+
 pub struct Accounts {
     file: PathBuf,
     root: PathBuf,
@@ -91,7 +97,7 @@ impl Accounts {
         }
     }
 
-    fn folder(&self, cli: &str, id: &str) -> PathBuf {
+    pub fn folder(&self, cli: &str, id: &str) -> PathBuf {
         self.root.join(cli).join(id)
     }
 
