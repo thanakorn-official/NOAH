@@ -24,4 +24,6 @@ pub struct Folder {
 pub struct Rights {
     pub level: Level,
     pub folders: Vec<Folder>,
+    /// Commands may be run too, and those reach whatever the user can.
+    pub commands: bool,
 }

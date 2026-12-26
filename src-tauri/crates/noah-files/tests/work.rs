@@ -1,7 +1,7 @@
 //! Reading, changing and taking back.
 mod common;
 use common::Pc;
-use noah_files::{Level, Refusal, Rights, Tools};
+use noah_files::{Refusal, Rights, Tools};
 use serde_json::{Value, json};
 use std::os::windows::fs::OpenOptionsExt;
 
@@ -28,6 +28,8 @@ fn every_tool_says_what_it_takes() {
         "copy_path",
         "move_path",
         "delete_path",
+        "send_path",
+        "run_command",
     ];
     assert_eq!(names, all);
     for (tool, name) in list.iter().zip(names) {
@@ -35,7 +37,7 @@ fn every_tool_says_what_it_takes() {
         let takes_pc = tool["inputSchema"]["properties"].get("pc").is_some();
         assert_eq!(takes_pc, name != "list_pcs");
         assert!(
-            name == "list_pcs" || wrong(&pc.call(name, json!({}))),
+            ["list_pcs", "run_command"].contains(&name) || wrong(&pc.call(name, json!({}))),
             "{name}"
         );
     }
@@ -51,8 +53,7 @@ fn every_tool_says_what_it_takes() {
 #[test]
 fn list_pcs_says_what_is_open() {
     let pcs = |pc: &Pc| pc.call("list_pcs", json!({})).unwrap()["pcs"][0].clone();
-    let off =
-        json!({ "name": "DESK", "here": true, "online": true, "access": "off", "folders": [] });
+    let off = json!({ "name": "DESK", "here": true, "online": true, "access": "off", "commands": false, "folders": [] });
     assert_eq!(pcs(&Pc::new()), off);
     let pc = Pc::with_folders();
     let folders = json!([{ "path": pc.path("open"), "edit": true }, { "path": pc.path("shown"), "edit": false }]);
@@ -411,12 +412,7 @@ fn the_user_can_take_back_when_the_ai_is_shut_out() {
     pc.put("open/a", "one");
     pc.edit("open/a", "one", "two").unwrap();
     let id = pc.last();
-    pc.tools
-        .set_rights(Rights {
-            level: Level::Off,
-            folders: Vec::new(),
-        })
-        .unwrap();
+    pc.tools.set_rights(Rights::default()).unwrap();
     pc.tools.undo(&id, false).unwrap();
     assert_eq!(pc.bytes("open/a"), b"one");
 }

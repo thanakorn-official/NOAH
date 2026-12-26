@@ -12,6 +12,7 @@ fn everything_is_off_until_the_user_chooses() {
     assert_eq!(pc.tools.rights(), Rights::default());
     for tool in Tools::list() {
         let name = tool["name"].as_str().unwrap();
+        assert!(tool["annotations"]["readOnlyHint"].is_boolean(), "{name}");
         if name != "list_pcs" {
             let args = json!({ "path": file, "to": pc.path("open/b"), "text": "", "hash": "", "old_text": "a", "new_text": "b", "query": "a" });
             assert_eq!(pc.call(name, args), Err(Refusal::Off), "{name}");
@@ -58,7 +59,13 @@ fn whole_drives_and_windows_itself_are_no_folders_to_choose() {
         }];
         let level = Level::Folders;
         assert!(
-            pc.tools.set_rights(Rights { level, folders }).is_err(),
+            pc.tools
+                .set_rights(Rights {
+                    level,
+                    folders,
+                    commands: false
+                })
+                .is_err(),
             "{path}"
         );
     }
@@ -124,7 +131,13 @@ fn the_nearest_folder_counts() {
     };
     let folders = vec![folder("open", true), folder("open/inner", false)];
     let level = Level::Folders;
-    pc.tools.set_rights(Rights { level, folders }).unwrap();
+    pc.tools
+        .set_rights(Rights {
+            level,
+            folders,
+            commands: false,
+        })
+        .unwrap();
     assert_eq!(pc.edit("open/inner/a", "a", "b"), Err(Refusal::ReadOnly));
     assert!(pc.write("open/b", "b").is_ok());
 }

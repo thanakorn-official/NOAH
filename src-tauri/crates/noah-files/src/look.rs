@@ -70,6 +70,7 @@ impl Tools {
             Level::Off => json!([]),
             Level::Folders | Level::Full => json!(rights.folders),
         };
+        about["commands"] = (rights.commands && rights.level != Level::Off).into();
         if rights.level == Level::Full {
             let drives = unsafe { GetLogicalDrives() };
             let there = (0..26u8).filter(|n| drives >> n & 1 == 1);

@@ -3,7 +3,10 @@ use serde_json::{Value, json};
 
 fn tool(name: &str, about: &str, takes: Value, needed: &[&str]) -> Value {
     let mut takes = takes;
-    if name != "list_pcs" {
+    let reads = ["list_pcs", "list_files", "search_files", "read_file"].contains(&name);
+    // Whatever these change can be lost to the user, or reaches further than one file.
+    let hard = !reads && !["make_folder", "copy_path"].contains(&name);
+    if !["list_pcs", "send_path"].contains(&name) {
         takes["pc"] = json!({
             "type": "string",
             "description": "Name of the PC, from list_pcs. The one NOAH runs on when left out."
@@ -12,7 +15,8 @@ fn tool(name: &str, about: &str, takes: Value, needed: &[&str]) -> Value {
     json!({
         "name": name,
         "description": about,
-        "inputSchema": { "type": "object", "properties": takes, "required": needed }
+        "inputSchema": { "type": "object", "properties": takes, "required": needed },
+        "annotations": { "readOnlyHint": reads, "destructiveHint": hard, "openWorldHint": name == "run_command" }
     })
 }
 
@@ -98,6 +102,28 @@ pub fn list() -> Vec<Value> {
             "Moves a file or a whole folder to the Recycle Bin. Needs full access.",
             json!({ "path": file() }),
             &["path"],
+        ),
+        tool(
+            "send_path",
+            "Copies a file or a whole folder from one PC to another. Protected files and links are left out and listed in left_out. Needs full access on both.",
+            json!({
+                "pc": text("The PC it is on, from list_pcs. The one NOAH runs on when left out."),
+                "path": file(),
+                "to_pc": text("The PC it goes to. The one NOAH runs on when left out."),
+                "to": to(),
+                "replace_hash": replace()
+            }),
+            &["path", "to"],
+        ),
+        tool(
+            "run_command",
+            "Runs a Windows PowerShell command in a folder and waits for its end. Nothing it starts goes on after that. Nobody can answer questions it asks. Gives exit_code, output and errors, each cut in the middle beyond 64 KB. Only works when list_pcs says commands is true.",
+            json!({
+                "folder": folder(),
+                "command": text("The command, or several lines of them"),
+                "timeout_seconds": number("How long it may take, up to 600. Default 50.")
+            }),
+            &["folder", "command"],
         ),
     ]
 }

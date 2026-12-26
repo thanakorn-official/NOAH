@@ -1,9 +1,9 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::io;
 
 /// Why something was not done. The words are for the AI; a window words the `code` itself.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "code", rename_all = "camelCase")]
 pub enum Refusal {
     /// The user switched all of it off.
@@ -12,6 +12,8 @@ pub enum Refusal {
     Outside,
     ReadOnly,
     NeedsFull,
+    /// Commands have a switch of their own.
+    NoCommands,
     BadPath,
     /// Passwords, keys and what programs sign in with.
     Protected,
@@ -40,6 +42,10 @@ pub enum Refusal {
     },
     UnknownTool,
     UnknownPc,
+    /// The other PC, or NOAH on it, cannot be reached.
+    Offline,
+    /// The connection ended before the answer came.
+    Lost,
     Disk {
         what: String,
     },
@@ -66,6 +72,7 @@ impl fmt::Display for Refusal {
             }
             Self::ReadOnly => "The user allowed reading here, not changing.",
             Self::NeedsFull => "This needs full access, which the user has not given on this PC.",
+            Self::NoCommands => "The user has not allowed running commands on this PC.",
             Self::BadPath => {
                 r"Give a whole path with a drive letter, such as C:\project\a.txt, without '..' or special names."
             }
@@ -101,6 +108,10 @@ impl fmt::Display for Refusal {
             Self::Arguments { what } => return write!(f, "Wrong arguments: {what}."),
             Self::UnknownTool => "There is no such tool.",
             Self::UnknownPc => "There is no such PC. list_pcs says which there are.",
+            Self::Offline => "That PC cannot be reached. NOAH must be open on it.",
+            Self::Lost => {
+                "The connection to the other PC ended before it answered. Look whether it was done before trying again."
+            }
             Self::Disk { what } => return write!(f, "Windows did not do it: {what}"),
         };
         f.write_str(text)

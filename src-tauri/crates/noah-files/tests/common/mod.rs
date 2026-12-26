@@ -65,14 +65,26 @@ impl Pc {
         };
         let folders = vec![folder("open", true), folder("shown", false)];
         let level = Level::Folders;
-        pc.tools.set_rights(Rights { level, folders }).unwrap();
+        pc.tools
+            .set_rights(Rights {
+                level,
+                folders,
+                commands: false,
+            })
+            .unwrap();
         pc
     }
 
     pub fn full() -> Self {
         let pc = Self::new();
         let (level, folders) = (Level::Full, Vec::new());
-        pc.tools.set_rights(Rights { level, folders }).unwrap();
+        pc.tools
+            .set_rights(Rights {
+                level,
+                folders,
+                commands: false,
+            })
+            .unwrap();
         pc
     }
 

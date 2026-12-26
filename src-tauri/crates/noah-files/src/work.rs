@@ -153,7 +153,7 @@ fn clear(made: Option<&str>, folder: &str) {
     }
 }
 
-fn above(path: &str) -> Result<&str, Refusal> {
+pub fn above(path: &str) -> Result<&str, Refusal> {
     split(path)
         .map(|(folder, _)| folder)
         .ok_or(Refusal::Protected)
@@ -167,7 +167,7 @@ struct Copied {
 impl Tools {
     /// Where a path leads, if the user lets an AI do there what it wants.
     pub(crate) fn place(&self, path: &str, want: Want) -> Result<Place, Refusal> {
-        let Rights { level, folders } = self.rights();
+        let Rights { level, folders, .. } = self.rights();
         let full = matches!(want, Want::Take | Want::Change);
         match level {
             Level::Off => return Err(Refusal::Off),
@@ -219,7 +219,7 @@ impl Tools {
     }
 
     /// A name for what is not finished yet, next to where it will be.
-    fn unfinished(&self, folder: &str) -> String {
+    pub(crate) fn unfinished(&self, folder: &str) -> String {
         join(folder, &format!(".noah-{}.tmp", self.store.new_id()))
     }
 
@@ -356,7 +356,7 @@ impl Tools {
         })
     }
 
-    fn not_there_before(
+    pub(crate) fn not_there_before(
         &self,
         path: &str,
         made: Option<String>,
@@ -398,8 +398,38 @@ impl Tools {
 
     /// Where something is to go, and whether a file there gives way.
     fn target(&self, args: &Args, from: &Place) -> Result<(String, bool), Refusal> {
-        let place = self.place(args.text("to")?, Want::Change)?;
-        let known = args.maybe_text("replace_hash")?;
+        let (to, known) = (args.text("to")?, args.maybe_text("replace_hash")?);
+        self.free(to, known, from)
+    }
+
+    pub(crate) fn free(
+        &self,
+        to: &str,
+        known: Option<&str>,
+        from: &Place,
+    ) -> Result<(String, bool), Refusal> {
+        let place = self.place(to, Want::Change)?;
+        Self::gives_way(place, known, from)
+    }
+
+    /// `free` once the place is locked, which `place` would wait for.
+    pub(crate) fn landing_locked(
+        &self,
+        to: &str,
+        known: Option<&str>,
+    ) -> Result<(String, bool), Refusal> {
+        let from = Place {
+            path: String::new(),
+            kind: Kind::File,
+        };
+        Self::gives_way(place::resolve(to)?, known, &from)
+    }
+
+    fn gives_way(
+        place: Place,
+        known: Option<&str>,
+        from: &Place,
+    ) -> Result<(String, bool), Refusal> {
         if from.kind == Kind::Folder
             && within(&place.path, &from.path)
             && !same(&place.path, &from.path)
@@ -419,11 +449,11 @@ impl Tools {
     }
 
     /// Puts something at `to`, after what is there went to the Recycle Bin.
-    fn put(
+    pub(crate) fn put(
         &self,
         to: &str,
         replace: bool,
-        put: impl FnOnce(&Way) -> Result<(), Refusal>,
+        put: impl FnOnce() -> Result<(), Refusal>,
     ) -> Result<(Option<String>, Option<PathBuf>), Refusal> {
         let way = Way::to(above(to)?)?;
         let replaced = if replace {
@@ -431,7 +461,7 @@ impl Tools {
         } else {
             None
         };
-        if let Err(why) = put(&way) {
+        if let Err(why) = put() {
             if let Some(replaced) = replaced {
                 self.bin.take(&replaced, Path::new(to))?;
             }
@@ -453,7 +483,7 @@ impl Tools {
             files: 0,
             left_out: Vec::new(),
         };
-        let (made, replaced) = self.put(&to, replace, |_| {
+        let (made, replaced) = self.put(&to, replace, || {
             copied = self.copy(&from.path, &to)?;
             Ok(())
         })?;
@@ -542,7 +572,7 @@ impl Tools {
         let _lock = self.locks.take(&[&from.path, &to])?;
         let _held = hold(above(&from.path)?)?;
         let mut left_out = Vec::new();
-        let (made, replaced) = self.put(&to, replace, |_| {
+        let (made, replaced) = self.put(&to, replace, || {
             left_out = self.shift(&from.path, &to)?;
             Ok(())
         })?;
@@ -654,7 +684,7 @@ impl Tools {
                 }
                 let folder = above(&from)?;
                 let held = hold(folder)?;
-                let (way, _) = self.put(&to, false, |_| self.shift(&from, &to).map(drop))?;
+                let (way, _) = self.put(&to, false, || self.shift(&from, &to).map(drop))?;
                 if let Some(replaced) = replaced {
                     self.bin.take(&replaced, Path::new(&from))?;
                     return Ok(done(from, Some(to), None));
@@ -675,7 +705,7 @@ impl Tools {
                     return Err(Refusal::Exists { hash: None });
                 }
                 let (made, _) =
-                    self.put(&path, false, |_| self.bin.take(&place, Path::new(&path)))?;
+                    self.put(&path, false, || self.bin.take(&place, Path::new(&path)))?;
                 let undo = self.not_there_before(&path, made, None)?;
                 Ok(done(path, None, undo))
             }
