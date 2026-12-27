@@ -53,6 +53,7 @@ const th = {
   loadFailed: "โหลดข้อมูลของ NOAH ไม่ได้ ปิดแล้วเปิดใหม่อีกครั้ง",
 
   "state.soon": "กำลังทำ",
+  "state.moved": "ย้ายแล้ว",
   "state.get": "ยังไม่ติดตั้ง",
   "state.page": "โหลดจาก GitHub",
   "state.phone": "สำหรับมือถือ",
@@ -82,6 +83,7 @@ const th = {
   scan: "สแกนด้วยกล้องมือถือเพื่อโหลดแอป",
   phoneUpdates: "แอปบนมือถือตรวจและติดตั้งอัปเดตเองในแอป",
   pageHint: "เวอร์ชันนี้ยังไม่มีตัวติดตั้งสำหรับ NOAH จึงต้องโหลดและอัปเดตเอง",
+  movedHint: "{name} รวมเข้าไปใน {to} แล้ว เปิด {to} หนึ่งครั้งให้การตั้งค่าตามไป แล้วถอน {name} ได้เลย",
   soonHint: "ยังไม่มีไฟล์ให้ดาวน์โหลด เมื่อปล่อยแล้วจะขึ้นที่นี่เอง",
   waits: "จะอัปเดตเองเมื่อปิดโปรแกรม หรืออัปเดตเลย แล้วโปรแกรมจะเปิดกลับมาใหม่",
   autoUpdate: "อัปเดตอัตโนมัติ",
@@ -347,6 +349,7 @@ const en: Record<Key, string> = {
   loadFailed: "NOAH could not load its data. Close it and open it again.",
 
   "state.soon": "In the works",
+  "state.moved": "Moved",
   "state.get": "Not installed",
   "state.page": "Get it on GitHub",
   "state.phone": "For phones",
@@ -376,6 +379,7 @@ const en: Record<Key, string> = {
   scan: "Scan with your phone's camera to get the app",
   phoneUpdates: "On the phone, the app finds and installs its own updates.",
   pageHint: "This version has no installer for NOAH yet, so you download and update it yourself.",
+  movedHint: "{name} is a part of {to} now. Open {to} once so that your settings come along, then uninstall {name}.",
   soonHint: "There is nothing to download yet. It appears here once it is released.",
   waits: "It updates by itself once you close it. Or update now, and it opens again.",
   autoUpdate: "Update automatically",

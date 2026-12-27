@@ -38,6 +38,9 @@ pub struct Program {
     /// It has an icon beside the clock, which NOAH can take over.
     #[serde(default)]
     pub tray: bool,
+    /// The program that does its work now. It is shown only where it is still installed.
+    #[serde(default)]
+    pub moved_to: Option<String>,
 }
 
 static PROGRAMS: LazyLock<Vec<Program>> = LazyLock::new(|| {
@@ -66,6 +69,11 @@ mod tests {
             assert!(!program.summary.th.is_empty() && !program.summary.en.is_empty());
             for short in [&program.short.th, &program.short.en] {
                 assert!((1..=30).contains(&short.chars().count()), "{short}");
+            }
+            if let Some(to) = &program.moved_to {
+                // Nobody gets it anew, and what took over is there to be had.
+                assert!(program.repo.is_none());
+                assert!(find(to).is_some_and(|to| to.moved_to.is_none() && to.repo.is_some()));
             }
             if let Some(repo) = &program.repo {
                 assert_eq!(repo.split('/').count(), 2, "{repo}");

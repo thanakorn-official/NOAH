@@ -48,10 +48,10 @@
   {
     "id": "cast", "section": "toolkits", "name": "Cast",
     "summary": {
-      "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอมผ่านสาย USB ทั้งแบบแสดงซ้ำและจอเสริม",
-      "en": "Uses an Android phone or tablet as a screen for this PC over USB, mirrored or as an extra display."
+      "th": "ใช้มือถือหรือแท็บเล็ต Android เป็นจอของคอม และเชื่อมคอมหลายเครื่องเพื่อดูจอกันและใช้เมาส์กับคีย์บอร์ดชุดเดียว",
+      "en": "Uses an Android phone or tablet as a screen for this PC, and connects PCs to see each other's screens and share one mouse and keyboard."
     },
-    "short": { "th": "มือถือเป็นจอของคอม", "en": "Your phone as a screen" },
+    "short": { "th": "มือถือเป็นจอ คุมคอมอื่น", "en": "Phone as a screen, other PCs" },
     "repo": "thanakorn-official/Cast",
     "product": "CastNoah", "exe": "castnoah.exe", "tray": true
   },
@@ -61,9 +61,8 @@
       "th": "ใช้เมาส์และคีย์บอร์ดชุดเดียวกับคอมหลายเครื่อง เลื่อนเมาส์ทะลุขอบจอไปอีกเครื่องได้เลย",
       "en": "Shares one mouse and keyboard between PCs: push the pointer through the edge of the screen to the next one."
     },
-    "short": { "th": "เมาส์ชุดเดียวใช้หลายคอม", "en": "One mouse for several PCs" },
-    "repo": "thanakorn-official/Multi-Desk",
-    "product": "Multi-Desk", "exe": "multi-desk.exe", "tray": true
+    "short": { "th": "รวมเข้าไปใน Cast แล้ว", "en": "A part of Cast now" },
+    "product": "Multi-Desk", "exe": "multi-desk.exe", "tray": true, "moved_to": "cast"
   },
   {
     "id": "killterminal", "section": "toolkits", "name": "KillTerminal",

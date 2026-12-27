@@ -6,7 +6,7 @@ import { accountName, actions, alike, batch, cliState, first, outdated, resetTex
 const release = { version: "2.0.1", notes: "", url: "u", manual: false };
 const program = (change: Partial<Program>): Program => ({
   id: "x", section: "toolkits", name: "X", summary: { th: "", en: "" }, short: { th: "", en: "" }, phone: false, android: false, soon: false,
-  installed: null, running: false, latest: release, update: false, autoUpdate: true, tray: false, ownTray: false, work: null, problem: null,
+  installed: null, running: false, latest: release, update: false, autoUpdate: true, tray: false, ownTray: false, movedTo: null, work: null, problem: null,
   ...change,
 });
 
@@ -103,4 +103,10 @@ test("usage windows and their resets are said in words", () => {
   const now = new Date(2026, 11, 24, 23, 0).getTime();
   expect(resetText(new Date(2026, 11, 25, 1, 50).getTime(), now, "th")).toBe("01:50");
   expect(resetText(new Date(2026, 11, 31, 3, 0).getTime(), now, "th")).toContain("31");
+});
+
+test("a program that became a part of another says so, and can still be opened and removed", () => {
+  const moved = program({ installed: "1.3.0", running: true, latest: null, movedTo: "Cast" });
+  expect([status(moved).key, actions(moved), first(moved)]).toEqual(["state.moved", ["open"], "open"]);
+  expect(batch([moved]).installed).toEqual([moved]);
 });

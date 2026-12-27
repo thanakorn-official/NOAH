@@ -35,6 +35,8 @@ export interface Program {
   /** It has an icon beside the clock, and whether it keeps that when NOAH's stands for the others. */
   tray: boolean;
   ownTray: boolean;
+  /** The name of the program that does its work now; it is only here until it is uninstalled. */
+  movedTo: string | null;
   work: Work | null;
   problem: Problem | null;
 }

@@ -16,6 +16,7 @@ export function status(program: Program): { key: Key; percent?: number } {
   if (program.soon) return { key: "state.soon" };
   if (program.android) return { key: "state.phone" };
   if (program.update) return { key: "state.update" };
+  if (program.movedTo) return { key: "state.moved" };
   if (program.installed) return { key: program.running ? "state.running" : "state.installed" };
   if (!program.latest) return { key: "state.unknown" };
   return { key: program.latest.manual ? "state.page" : "state.get" };

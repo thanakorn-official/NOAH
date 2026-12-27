@@ -15,12 +15,13 @@
 | Extensions | [KeepTang](https://github.com/thanakorn-official/KeepTang) | Windows และมือถือ Android ผ่าน QR |
 | Toolkits | [Microphone](https://github.com/thanakorn-official/Microphone) | Windows |
 | Toolkits | [Cast](https://github.com/thanakorn-official/Cast) | Windows |
-| Toolkits | [Multi-Desk](https://github.com/thanakorn-official/Multi-Desk) | Windows |
 | Toolkits | [KillTerminal](https://github.com/thanakorn-official/KillTerminal) | Windows |
 | Toolkits | [Calendar](https://github.com/thanakorn-official/Calendar) | Windows |
 | Toolkits | [Battery](https://github.com/thanakorn-official/Battery) | Windows |
 
 แต่ละโปรแกรมมี repo เวอร์ชัน และตัวติดตั้งของตัวเอง repo นี้มีเฉพาะตัว NOAH
+
+Multi-Desk รวมเข้าไปใน Cast แล้วตั้งแต่ Cast 0.11 NOAH แสดงเฉพาะเครื่องที่ยังไม่ได้ถอน
 
 ## ติดตั้ง
 

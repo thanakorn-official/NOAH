@@ -67,6 +67,8 @@ pub struct ProgramView {
     /// It has an icon beside the clock, and whether that is its own.
     tray: bool,
     own_tray: bool,
+    /// The name of the program that does its work now.
+    moved_to: Option<&'static str>,
     work: Option<Work>,
     problem: Option<Problem>,
 }
@@ -142,9 +144,10 @@ impl Hub {
         let entries = lock(&self.entries);
         let programs = catalog::programs()
             .iter()
-            .map(|program| {
+            .map(|program| (program, installed(program)))
+            .filter(|(program, installed)| program.moved_to.is_none() || installed.is_some())
+            .map(|(program, installed)| {
                 let entry = entries.get(program.id.as_str());
-                let installed = installed(program);
                 let latest = entry.and_then(|entry| entry.latest.clone());
                 let android = program.phone && latest.as_ref().is_none_or(|latest| latest.manual);
                 // A new APK is no news for the program on this PC.
@@ -169,6 +172,11 @@ impl Hub {
                     auto_update: settings.updates(&program.id),
                     tray: program.tray,
                     own_tray: settings.own_tray.contains(&program.id),
+                    moved_to: program
+                        .moved_to
+                        .as_deref()
+                        .and_then(catalog::find)
+                        .map(|program| program.name.as_str()),
                     work: entry.and_then(|entry| entry.work),
                     problem: entry
                         .and_then(|entry| entry.problem)

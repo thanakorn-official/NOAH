@@ -61,6 +61,7 @@ export function ProgramPanel({ program, state, problem, oneTray, language, t, ru
       </Actions>
       {id === "keeptang" && <Actions fill><Button icon={ChartColumn} onClick={onMoney}>{t("money.open")}</Button></Actions>}
       {program.soon && <Hint>{t("soonHint")}</Hint>}
+      {program.movedTo && <Hint>{t("movedHint", { name: program.name, to: program.movedTo })}</Hint>}
       {program.phone && !program.android && <Link id={id} label={t("scan")} />}
       {program.phone && <Hint>{t("phoneUpdates")}</Hint>}
       {!program.android && latest?.manual && <Hint>{t("pageHint")}</Hint>}
