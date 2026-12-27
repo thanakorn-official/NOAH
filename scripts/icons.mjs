@@ -16,6 +16,13 @@ const png = (name, size) => render(name, size).asPng();
 
 /** For Android and iOS, which cut the shape themselves: the sign on its colour, up to the edges. */
 const full = (name, size) => drawn(drawMark(name, { full: true }), size).asPng();
+/** The same with a smaller sign, which stays whole where the launcher cuts a circle. */
+function inCircle(name, size) {
+  const [ground, sign] = [/^(<svg[^>]*>(?:<path fill="[^"]*" d="[^"]*"\/>){2})/, /<\/svg>$/];
+  const svg = drawMark(name, { full: true });
+  if (!ground.test(svg)) throw new Error(`${name}: the logo is drawn in another way now`);
+  return drawn(svg.replace(ground, '$1<g transform="translate(512 512) scale(.66) translate(-512 -512)">').replace(sign, "</g></svg>"), size).asPng();
+}
 /** The statue, for the windows that are not web pages. */
 const statue = (name, size) => drawn(drawMoai(name), size).asPng();
 
@@ -115,7 +122,8 @@ const PROGRAMS = {
   multidesk: ["Toolkits/Multi-Desk", tauri("multidesk")],
   calendar: ["Toolkits/Calendar", tauri("calendar")],
   killterminal: ["Toolkits/KillTerminal", tauri("killterminal")],
-  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128), "crates/host/assets/moai.png": () => statue("cast", 128) }],
+  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128), "crates/host/assets/moai.png": () => statue("cast", 128),
+    "crates/android/res/drawable-nodpi/moai.png": () => statue("cast", 384), "crates/android/res/drawable-nodpi/front.png": () => inCircle("cast", 432) }],
 };
 
 const asked = process.argv.slice(2);
