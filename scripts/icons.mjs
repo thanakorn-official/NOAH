@@ -122,7 +122,7 @@ const PROGRAMS = {
   multidesk: ["Toolkits/Multi-Desk", tauri("multidesk")],
   calendar: ["Toolkits/Calendar", tauri("calendar")],
   killterminal: ["Toolkits/KillTerminal", tauri("killterminal")],
-  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128), "crates/host/assets/moai.png": () => statue("cast", 128),
+  cast: ["Toolkits/CastNoah", { "crates/host/assets/icon.ico": () => ico("cast"), "crates/host/assets/icon.png": () => png("cast", 128), "crates/host/assets/moai.png": () => statue("cast", 384),
     "crates/android/res/drawable-nodpi/moai.png": () => statue("cast", 384), "crates/android/res/drawable-nodpi/front.png": () => inCircle("cast", 432) }],
 };
 
