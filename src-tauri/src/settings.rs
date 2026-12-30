@@ -18,6 +18,17 @@ pub enum Theme {
     Dark,
 }
 
+impl Theme {
+    /// For the frame of the window; nothing follows Windows.
+    pub fn of_window(self) -> Option<tauri::Theme> {
+        match self {
+            Self::Auto => None,
+            Self::Light => Some(tauri::Theme::Light),
+            Self::Dark => Some(tauri::Theme::Dark),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {

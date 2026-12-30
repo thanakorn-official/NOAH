@@ -1,14 +1,15 @@
 {
   "name": "@noah/ui",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "The look all NOAH programs share: colours, type and components",
   "license": "MIT",
   "private": true,
   "type": "module",
   "sideEffects": ["**/*.css"],
-  "files": ["src", "tokens.css", "ui.css", "NOTICE.txt"],
+  "files": ["src", "!src/**/*.test.ts", "tokens.css", "ui.css", "NOTICE.txt"],
   "exports": {
     ".": "./src/index.ts",
+    "./markdown": "./src/markdown.tsx",
     "./ui.css": "./ui.css",
     "./tokens.css": "./tokens.css"
   },
@@ -17,9 +18,20 @@
   },
   "peerDependencies": {
     "@types/react": "^19.3.0",
-    "react": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "peerDependenciesMeta": {
-    "@types/react": { "optional": true }
+    "@types/react": { "optional": true },
+    "@types/react-dom": { "optional": true },
+    "react-markdown": { "optional": true },
+    "remark-gfm": { "optional": true }
+  },
+  "devDependencies": {
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   }
 }

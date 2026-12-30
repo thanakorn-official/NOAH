@@ -1,4 +1,5 @@
 /** NOAH's own commands, with the shapes Rust answers in. The window has no other way out. */
+import type { SelfUpdate } from "@noah/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
@@ -61,12 +62,6 @@ export interface Overview {
   startWithWindows: boolean;
   version: string;
 }
-
-export type SelfUpdate =
-  | { step: "idle" | "checking" | "upToDate" }
-  | { step: "available" | "ready"; version: string; notes: string }
-  | { step: "downloading"; version: string; percent: number }
-  | { step: "failed"; reason: "offline" | "signature" | "install" };
 
 export interface Limit {
   /** 300 for five hours, 10080 for a week. */

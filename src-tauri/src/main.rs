@@ -23,7 +23,7 @@ use serde::Serialize;
 use settings::{Language, Settings, Theme};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
 
 const PRODUCT: &str = "NOAH";
 const TRAY: &str = "noah";
@@ -186,6 +186,9 @@ fn save_settings(
         };
     })?;
     tray::keep(&app);
+    if let Some(window) = app.get_webview_window("main") {
+        window::dress(&window, theme.of_window());
+    }
     if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), tray_menu(&app, language)) {
         let _ = tray.set_menu(Some(menu));
     }
@@ -384,25 +387,11 @@ async fn money_ask(
 }
 
 fn show_window(app: &AppHandle) {
-    let app = app.clone();
-    // Not on the thread that handles events: making a webview there would wait for itself.
-    tauri::async_runtime::spawn(async move {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
-            return;
-        }
-        let _ = window::open(|| {
-            WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
-                .title("NOAH")
-                .inner_size(1160.0, 780.0)
-                .min_inner_size(720.0, 540.0)
-                // Ctrl with + and - enlarges the page, for eyes that need it.
-                .zoom_hotkeys_enabled(true)
-                .center()
-                .build()
-        });
+    let theme = app.state::<Hub>().settings().theme.of_window();
+    window::show(app, theme, |builder| {
+        (builder.title("NOAH"))
+            .inner_size(1160.0, 780.0)
+            .min_inner_size(400.0, 480.0)
     });
 }
 
@@ -559,14 +548,15 @@ fn main() {
             if card::on_window_event(window, event) {
                 return;
             }
-            if let WindowEvent::Destroyed = event {
-                let app = window.app_handle();
-                let settings = app.state::<Hub>().settings();
-                if !settings.keep_running {
-                    quit(app);
-                } else if settings.update_noah {
+            let app = window.app_handle();
+            let settings = || app.state::<Hub>().settings();
+            window::on_window_event(window, event, || settings().theme.of_window());
+            match event {
+                WindowEvent::Destroyed if !settings().keep_running => quit(app),
+                WindowEvent::Destroyed if settings().update_noah => {
                     app.state::<SelfUpdate>().install_quietly(app, After::Hide);
                 }
+                _ => {}
             }
         })
         .build(tauri::generate_context!())

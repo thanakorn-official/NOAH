@@ -2019,7 +2019,7 @@ Source: https://github.com/dtolnay/zmij
 LICENSE-MIT: text 3
 
 ==============================================================================
-npm packages in NOAH's window (8)
+npm packages in NOAH's window (9)
 ==============================================================================
 
 --- csstype 3.2.4
@@ -2061,6 +2061,11 @@ LICENSE-MIT: text 201
 --- @types/react 19.3.4
 License: MIT
 Source: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
+LICENSE: text 232
+
+--- @types/react-dom 19.3.0
+License: MIT
+Source: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom
 LICENSE: text 232
 
 ==============================================================================

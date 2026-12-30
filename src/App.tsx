@@ -1,57 +1,35 @@
-/** The window: the programs on their island, the AI providers, the money and who made it all, and a panel beside them. */
-import { Ask, Button, IconButton, Moai, Panel, Problem as Wrong } from "@noah/ui";
-import { CloudOff, Download, RefreshCw, Settings as Gear } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { AboutPage } from "./AboutPage";
-import { api, onOverview, onSelfUpdate, type Overview, type Problem, type Program, type SelfUpdate } from "./api";
-import { BatchPanel } from "./BatchPanel";
+/** The window: where one can go, the open page, and what is asked, found or said over it. */
+import { Button, Dialog, Finder, Mark, Moai, Shell, Toasts, useToasts, type Found, type Place } from "@noah/ui";
+import { Download, FolderLock, LayoutGrid, Moon, Plug, RefreshCw, Search, Settings as Gear, Sun, SunMoon, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AiPage } from "./ai/AiPage";
+import { api, type Settings } from "./api";
+import { FilesPage } from "./files/FilesPage";
 import { problemText, translator, type Key, type Language } from "./i18n";
-import { GuidePanel } from "./GuidePanel";
-import { HandsPage, useHands } from "./HandsPage";
-import { HistoryPanel } from "./HistoryPanel";
-import { Island, statusText } from "./Island";
-import { outdated, type Action } from "./model";
-import { AskPanel, MoneyPage, useMoney } from "./MoneyPage";
-import { ProgramPanel } from "./ProgramPanel";
-import { ProvidersPage } from "./ProvidersPage";
-import { SettingsPanel } from "./SettingsPanel";
+import { MoneyPage } from "./money/MoneyPage";
+import { names, outdated } from "./programs/model";
+import { markOf } from "./programs/pictures";
+import { ProgramsPage, statusText } from "./programs/ProgramsPage";
+import { usePrograms } from "./programs/usePrograms";
+import { SettingsPage } from "./settings/SettingsPage";
 
-type Page = "programs" | "ai" | "hands" | "money" | "about";
-const PAGES: ReadonlyArray<readonly [Page, Key]> = [["programs", "page.programs"], ["ai", "page.ai"], ["hands", "page.hands"], ["money", "money.title"], ["about", "page.about"]];
+type PageId = "programs" | "ai" | "files" | "money" | "settings";
+const PLACES: ReadonlyArray<Omit<Place<PageId>, "name" | "short"> & { name: Key; short: Key }> = [
+  { id: "programs", name: "page.programs", short: "page.programs", icon: LayoutGrid },
+  { id: "ai", name: "page.ai", short: "page.aiShort", icon: Plug },
+  { id: "files", name: "page.files", short: "page.filesShort", icon: FolderLock },
+  { id: "money", name: "page.money", short: "page.money", icon: Wallet },
+];
+const THEMES = [["auto", SunMoon], ["light", Sun], ["dark", Moon]] as const;
 
 export function App() {
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
-  const [page, setPage] = useState<Page>("programs");
-  const [settings, setSettings] = useState(false);
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
-  const [problem, setProblem] = useState<{ id: string; problem: Problem } | null>(null);
-
+  const { toasts, say, drop } = useToasts();
+  const { overview, failed, self, orders, problemOf } = usePrograms(say);
+  const [page, setPage] = useState<PageId>("programs");
+  /** The program whose details are open. */
+  const [details, setDetails] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const [notUpdated, setNotUpdated] = useState<string | null>(null);
-  const [notDone, setNotDone] = useState<string | null>(null);
-
-  const money = useMoney(page === "money");
-  const { hands, load: loadHands } = useHands(page === "hands");
-
-  const load = useCallback(() => {
-    api.overview().then((next) => { setOverview(next); setFailed(false); }, () => setFailed(true));
-  }, []);
-
-  useEffect(() => {
-    load();
-    api.selfUpdate().then(setSelf, () => undefined);
-    const stops = [onOverview(load), onSelfUpdate(setSelf)];
-    // Programs open and close without telling NOAH.
-    window.addEventListener("focus", load);
-    const timer = window.setInterval(() => { if (document.hasFocus()) load(); }, 5_000);
-    return () => {
-      window.removeEventListener("focus", load);
-      window.clearInterval(timer);
-      for (const stop of stops) void stop.then((off) => off());
-    };
-  }, [load]);
+  const [finding, setFinding] = useState(false);
 
   const language: Language = overview?.settings.language ?? "th";
   const theme = overview?.settings.theme ?? "auto";
@@ -59,113 +37,71 @@ export function App() {
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
   }, [language, theme]);
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      const to = [...PLACES.map(({ id }) => id), "settings" as const][Number(event.key) - 1];
+      if (event.key.toLowerCase() !== "k" && !to) return;
+      event.preventDefault();
+      // Something that has to be settled first stays in front.
+      if (document.querySelector("dialog[open]")) return;
+      if (to) go(to);
+      else setFinding(true);
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, []);
 
   const t = translator(language);
   if (!overview) return failed ? <p className="fatal" role="alert">{t("loadFailed")}</p> : null;
 
-  /** Runs a command for a program and keeps what went wrong beside it. */
-  const run = (id: string, work: Promise<void>) => {
-    setProblem(null);
-    void work.catch((error: Problem) => setProblem({ id, problem: error })).finally(load);
-  };
-
-  /** The same for several programs. */
-  const runMany = (work: Promise<string[] | void>) => {
-    setNotDone(null);
-    void work.then(
-      (failed) => { if (failed && failed.length > 0) setNotDone(t("batch.failed", { names: failed.join(", ") })); },
-      (error: Problem) => setNotDone(problemText(language, error)),
-    ).finally(load);
-  };
-  const choose = (ids: ReadonlySet<string>) => {
-    setChosen(ids);
-    setNotDone(null);
-    if (ids.size > 0) setSettings(false);
-  };
-
-  const { all, open } = outdated(overview.programs);
+  function go(to: PageId) {
+    setPage(to);
+    setDetails(null);
+  }
+  const { programs, settings } = overview;
+  const { all, open } = outdated(programs);
   const newer = self.step === "ready" || self.step === "available" ? 1 : 0;
-  const working = overview.programs.some((item) => item.work);
-  const names = open.map((item) => item.name).join(", ");
-  const updateAll = (openToo: boolean) => {
-    setAsking(false);
-    setNotUpdated(null);
-    void api.updateAll(openToo).then(
-      (failed) => { if (failed.length > 0) setNotUpdated(t("updateFailed", { names: failed.join(", ") })); },
-      (error: Problem) => setNotUpdated(problemText(language, error)),
-    ).finally(load);
-  };
+  const working = programs.some(({ work }) => work);
+  const updateAll = (openToo: boolean) => { setAsking(false); orders.runMany(api.updateAll(openToo)); };
+  const askUpdateAll = () => (open.length > 0 ? setAsking(true) : updateAll(true));
+  const save = (part: Partial<Settings>) => void api.saveSettings({ ...settings, ...part }).catch(() => say({ text: problemText(language, "disk"), tone: "danger" })).finally(orders.load);
+  const settingsPlace: Place<PageId> = { id: "settings", name: t("settings"), icon: Gear };
 
-  const picked = overview.programs.filter((item) => chosen.has(item.id));
-  const program = picked.length === 1 ? picked[0] : undefined;
-  const shown = program && (problem?.id === program.id ? problem.problem : program.problem);
-  /** From the stone itself. What would close an open program, or needs the phone, is settled in the panel. */
-  const act = (item: Program, action: Action) => {
-    const asks = (action === "update" && item.running) || (action === "link" && item.android);
-    if (asks || action === "install" || action === "update") choose(new Set([item.id]));
-    if (asks) return;
-    run(item.id, action === "open" ? api.open(item.id) : action === "link" ? api.openLink(item.id) : api.install(item.id));
-  };
-  const time = overview.checkedAt && new Date(overview.checkedAt).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
-  const offline = overview.programs.some((item) => item.problem === "offline");
-  const go = (to: Page) => { setPage(to); setSettings(false); };
-  const keepTang = overview.programs.find((item) => item.id === "keeptang");
-
-  const side = settings ? (
-    <SettingsPanel overview={overview} self={self} t={t} onChanged={load} onAbout={() => go("about")} />
-  ) : page === "programs" && program ? (
-    <ProgramPanel key={program.id} program={program} state={statusText(program, t)} problem={shown ? problemText(language, shown) : null} oneTray={overview.settings.oneTray} language={language} t={t} run={(work) => run(program.id, work)} onMoney={() => go("money")} />
-  ) : page === "programs" && picked.length > 1 ? (
-    <BatchPanel programs={picked} problem={notDone} oneTray={overview.settings.oneTray} busy={working} t={t} run={runMany} onDrop={(id) => choose(new Set([...chosen].filter((one) => one !== id)))} />
-  ) : page === "programs" ? (
-    <GuidePanel programs={overview.programs} language={language} onPick={(id) => choose(new Set([id]))} onAi={() => go("ai")} t={t} />
-  ) : page === "hands" ? (
-    <HistoryPanel language={language} t={t} />
-  ) : page === "money" && money.report ? (
-    <AskPanel money={money} t={t} onConnect={() => go("ai")} />
-  ) : null;
+  const found = (): Found[] => [
+    ...programs.map((program): Found => ({
+      id: program.id, kind: t("page.programs"), title: program.name, hint: program.installed && !program.work ? t("open") : statusText(program, t), picture: <Mark of={markOf(program.id)} size={26} />,
+      run: () => { if (program.installed && !program.work) orders.run(program, api.open(program.id)); else { go("programs"); setDetails(program.id); } },
+    })),
+    ...[...PLACES.map(({ id, name, icon }) => ({ id, name: t(name), icon })), settingsPlace].map(({ id, name, icon: Sign }, at): Found => ({ id, kind: t("find.places"), title: name, picture: <Sign size={20} />, keys: `Ctrl ${at + 1}`, run: () => go(id) })),
+    ...(all.length + newer > 0 && !working ? [{ id: "updateAll", kind: t("find.orders"), title: t("updateAllYes"), hint: t("news.title", { count: all.length + newer }), picture: <Download size={20} />, run: askUpdateAll }] : []),
+    { id: "check", kind: t("find.orders"), title: t("check"), picture: <RefreshCw size={20} />, run: () => void api.check() },
+    ...THEMES.filter(([one]) => one !== theme).map(([one, Sign]): Found => ({ id: `theme ${one}`, kind: t("find.orders"), title: t("find.theme", { theme: t(`theme.${one}`) }), picture: <Sign size={20} />, run: () => save({ theme: one }) })),
+  ];
 
   return (
-    <div className="app" data-side={side ? "" : undefined}>
-      <header className="top">
-        <Moai of="noah" size={38} />
-        <h1>NOAH</h1>
-        <nav aria-label={t("pages")}>
-          {PAGES.map(([to, name]) => <button key={to} type="button" aria-current={page === to ? "page" : undefined} onClick={() => go(to)}>{t(name)}</button>)}
-        </nav>
-        <span className="spacer" />
-        {all.length > 0 ? (
-          <Button kind="primary" icon={Download} disabled={working} aria-label={t("updateAll", { count: all.length + newer })} onClick={() => (open.length > 0 ? setAsking(true) : updateAll(true))}><span className="long">{t("updateAll", { count: all.length + newer })}</span><span className="short">{t("updateShort")} ({all.length + newer})</span></Button>
-        ) : (self.step === "ready" || self.step === "available") && (
-          <Button kind="primary" onClick={() => void api.installSelfUpdate()}>{t("updateSelf", { version: self.version })}</Button>
-        )}
-        <span className="checked" role="status">
-          {offline && <CloudOff size={15} aria-hidden="true" />}
-          {overview.checking ? t("checking") : time ? t("checkedAt", { time }) : t("neverChecked")}
-        </span>
-        <IconButton name={t("check")} icon={RefreshCw} turning={overview.checking} disabled={overview.checking} onClick={() => void api.check()} />
-        <IconButton name={t("settings")} icon={Gear} aria-pressed={settings} onClick={() => setSettings(!settings)} />
-      </header>
-      <div className="notices">
-        {asking && open.length > 0 && !working && (
-          <Ask danger text={t("updateAllAsk", { names })} close={{ name: t("cancel"), run: () => setAsking(false) }}>
+    <>
+      <Shell brand={<><Moai of="noah" size={28} /><span>NOAH</span></>} label={t("pages")} skip={t("skip")} at={page} onGo={go}
+        search={{ name: t("find"), keys: "Ctrl K", icon: Search, run: () => setFinding(true) }}
+        places={PLACES.map((place) => ({ ...place, name: t(place.name), short: t(place.short), ...(place.id === "programs" ? { count: all.length + newer, counted: t("news.title", { count: all.length + newer }) } : {}) }))}
+        foot={[settingsPlace]}>
+        {page === "programs" ? (
+          <ProgramsPage overview={overview} self={self} problemOf={problemOf} orders={orders} details={details} language={language} t={t}
+            onDetails={setDetails} onUpdateAll={askUpdateAll} onAi={() => go("ai")} onMoney={() => go("money")} />
+        ) : page === "ai" ? <AiPage language={language} say={say} t={t} />
+          : page === "files" ? <FilesPage language={language} say={say} t={t} onAi={() => go("ai")} />
+          : page === "money" ? <MoneyPage programs={programs} orders={orders} language={language} say={say} t={t} onAi={() => go("ai")} />
+          : <SettingsPage overview={overview} self={self} t={t} save={save} say={say} onChanged={orders.load} />}
+      </Shell>
+      {asking && open.length > 0 && !working && (
+        <Dialog title={t("updateAllYes")} text={t("updateAllAsk", { names: names(open) })} close={{ name: t("cancel"), run: () => setAsking(false) }}
+          actions={<>
             {all.length > open.length && <Button onClick={() => updateAll(false)}>{t("updateClosed", { count: all.length - open.length })}</Button>}
             <Button kind="primary" onClick={() => updateAll(true)}>{t("updateAllYes")}</Button>
-          </Ask>
-        )}
-        {notUpdated && <Wrong close={{ name: t("cancel"), run: () => setNotUpdated(null) }}>{notUpdated}</Wrong>}
-      </div>
-      {page === "programs" ? (
-        <Island programs={overview.programs} chosen={settings ? new Set() : chosen} choose={choose} onDo={act} language={language} t={t} />
-      ) : (
-        <main>
-          {page === "ai" ? <ProvidersPage language={language} t={t} />
-            : page === "hands" ? <HandsPage hands={hands} load={loadHands} language={language} t={t} />
-            : page === "about" ? <AboutPage version={overview.version} programs={overview.programs} language={language} t={t} />
-            : <MoneyPage money={money} language={language} syncs={keepTang?.android === false} t={t} onKeepTang={keepTang?.installed ? () => run("keeptang", api.open("keeptang")) : null} />}
-        </main>
+          </>} />
       )}
-      {side && <Panel edge="side">{side}</Panel>}
-    </div>
+      {finding && <Finder items={found()} label={t("find.what")} nothing={t("find.nothing")} onClose={() => setFinding(false)} />}
+      <Toasts toasts={toasts} closeName={t("close")} onDrop={drop} />
+    </>
   );
 }

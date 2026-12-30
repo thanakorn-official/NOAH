@@ -34,14 +34,19 @@ export function Moai({ of, size, state = "whole", tone = "stone", filled }: {
   );
 }
 
+/** A program's moai on the ground it stands on, in the colour of the program. The caller gives it its size. */
+export function Stand({ of, ...moai }: Parameters<typeof Moai>[0]) {
+  return <span className="ui-stand" data-of={of}><Moai of={of} {...moai} /></span>;
+}
+
 export interface MeterItem { name: string; percent: number; note?: string | undefined }
 
-/** How full each thing is, in lines that share their columns. From 90% on it warns. */
+/** How full each thing is, in lines that share their columns. It turns amber from 75% on and red from 90%. */
 export function Meters({ items }: { items: readonly MeterItem[] }) {
   return (
     <ul className="ui-meters">
       {items.map(({ name, percent, note }) => (
-        <li key={name} data-full={percent >= 90 ? "" : undefined}>
+        <li key={name} data-high={percent >= 75 && percent < 90 ? "" : undefined} data-full={percent >= 90 ? "" : undefined}>
           <span>{name}</span>
           <span className="ui-track" role="meter" aria-label={name} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /></span>
           <b>{percent}%</b>
@@ -49,6 +54,16 @@ export function Meters({ items }: { items: readonly MeterItem[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** How far something has come. Without `percent` it only shows that it goes on. */
+export function Progress({ text, percent }: { text: string; percent?: number | undefined }) {
+  return (
+    <span className="ui-progress">
+      <span role="status">{text}</span>
+      <span className="ui-track" role="progressbar" aria-label={text} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} data-busy={percent === undefined ? "" : undefined}><span style={percent === undefined ? undefined : { width: `${percent}%` }} /></span>
+    </span>
   );
 }
 
