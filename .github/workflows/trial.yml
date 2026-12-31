@@ -1,0 +1,91 @@
+# Installs what was released on a computer that never had it, and tries it there: a real screen reader, a real
+# contrast theme, and the way out again. Run it by hand after a release; the pictures are in the run's artifacts.
+name: Try the released programs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["try/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: noah, repo: NOAH, product: NOAH, exe: noah-hub.exe }
+          - { id: workspace, repo: AI-Workspace, product: AI Workspace, exe: noah.exe }
+          - { id: chat, repo: Chat, product: NOAH Chat, exe: noah-chat.exe }
+          - { id: deck, repo: Deck, product: NOAH Deck, exe: noah-deck.exe }
+          - { id: microphone, repo: Microphone, product: NOAH Microphone, exe: noah-microphone.exe }
+          - { id: cast, repo: Cast, product: CastNoah, exe: castnoah.exe }
+          - { id: killterminal, repo: KillTerminal, product: NOAH KillTerminal, exe: noah-killterminal.exe }
+          - { id: calendar, repo: Calendar, product: NOAH Calendar, exe: noah-calendar.exe }
+          - { id: battery, repo: Battery, product: NOAH Battery, exe: noah-battery.exe }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Try it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/trial/released.ps1 -Repo "thanakorn-official/${{ matrix.repo }}" -Product "${{ matrix.product }}" -Exe "${{ matrix.exe }}" -Out trial
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.id }}
+          path: trial
+
+  # AI Workspace has checks of its own for its installer and its pages.
+  workspace:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: thanakorn-official/AI-Workspace
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Get what was released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p src-tauri/target/release/bundle/nsis
+          gh release download "v$version" -p '*-setup.exe' -O "src-tauri/target/release/bundle/nsis/AI Workspace_${version}_x64-setup.exe"
+      # These computers work as administrator. There WebView2 opens a window for looking into only when the computer's
+      # own rules say so, not when a variable does.
+      - name: Let the checks look into its window
+        run: MSYS_NO_PATHCONV=1 reg add 'HKLM\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' /v noah.exe /d --remote-debugging-port=9222 /f
+      - name: Its installer
+        env:
+          NOAH_E2E_PORT: 9222
+        run: node scripts/e2e/installer.mjs
+      - name: Every page of it
+        env:
+          NOAH_DATA_DIR: ${{ runner.temp }}/data
+        run: |
+          "$(ls src-tauri/target/release/bundle/nsis/*-setup.exe)" //S
+          "$LOCALAPPDATA/AI Workspace/noah.exe" &
+          for try in $(seq 60); do curl -sf http://127.0.0.1:9222/json | grep -q '"page"' && break; sleep 1; done
+          node scripts/cdp-screens.mjs "$RUNNER_TEMP/pages"
+          # The words in Latin letters that it lists too are names, and are for reading through.
+          node -e '
+            const { shots, consoleErrors } = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/pages/report.json"));
+            const wrong = shots.flatMap(({ name, unnamed, clipped }) => [...unnamed, ...clipped].map((what) => `${name}: ${what}`));
+            console.log([...consoleErrors, ...wrong].join("\n") || "nothing without a name, cut off or in error");
+            process.exit(consoleErrors.length + wrong.length ? 1 : 0);
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-pages
+          path: ${{ runner.temp }}/pages
