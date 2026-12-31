@@ -869,18 +869,17 @@ async fn signed_in(id: &str, exe: &Exe, home: Option<&Path>) -> Account {
             },
             None => Account::default(),
         },
-        "copilot" => has_entries(
-            r".copilot\config.json",
-            &["loggedInUsers", "logged_in_users"],
-        )
-        .into(),
+        "copilot" => std::env::home_dir()
+            .and_then(|home| json_in(&home.join(r".copilot\config.json")))
+            .map(|config| copilot_account(&config))
+            .unwrap_or_default(),
         "gemini" => match home {
             Some(home) => gemini_account(home, || kept_in_file(home)).into(),
             None => std::env::home_dir()
                 .and_then(|home| gemini_account(&home, gemini_has_key))
                 .into(),
         },
-        "opencode" => has_entries(r".local\share\opencode\auth.json", &[]).into(),
+        "opencode" => has_entries(r".local\share\opencode\auth.json").into(),
         _ => Account::default(),
     }
 }
@@ -901,12 +900,28 @@ fn antigravity_name(said: &str) -> Option<String> {
     name.split_whitespace().next().map(String::from)
 }
 
+/// Copilot CLI has no command that tells. That nobody is written down proves nothing: it also takes a token from
+/// the environment.
+fn copilot_account(config: &serde_json::Value) -> Account {
+    let users = ["loggedInUsers", "logged_in_users"].map(|name| &config[name]);
+    let Some(users) =
+        (users.iter()).find_map(|users| users.as_array().filter(|all| !all.is_empty()))
+    else {
+        return Account::default();
+    };
+    let last = &config["lastLoggedInUser"]["login"];
+    Account {
+        signed_in: Some(true),
+        name: (last.as_str().or(users[0]["login"].as_str())).map(String::from),
+        plan: None,
+    }
+}
+
 /// Gemini CLI has no command that tells. It writes down the way to sign in before the user went through with
 /// it, so what that way needs must be there too.
 fn gemini_account(home: &Path, has_key: impl FnOnce() -> bool) -> Option<bool> {
     let folder = home.join(".gemini");
-    let settings = std::fs::read(folder.join("settings.json")).ok()?;
-    let settings: serde_json::Value = serde_json::from_slice(&settings).ok()?;
+    let settings = json_in(&folder.join("settings.json"))?;
     let complete = match settings["security"]["auth"]["selectedType"].as_str()? {
         "gemini-api-key" => {
             has_key()
@@ -953,21 +968,41 @@ fn forget_gemini() -> Answer {
     }
 }
 
-/// Some(true) when the JSON file in the user's folder has something in it, or under one of the names.
+/// Some(true) when the JSON file in the user's folder has something in it.
 /// Its absence proves nothing: these programs also take keys from elsewhere.
-fn has_entries(file: &str, names: &[&str]) -> Option<bool> {
-    let text = std::fs::read(std::env::home_dir()?.join(file)).ok()?;
-    let json: serde_json::Value = serde_json::from_slice(&text).ok()?;
-    let filled = |value: &serde_json::Value| {
-        value.as_object().is_some_and(|map| !map.is_empty())
-            || value.as_array().is_some_and(|list| !list.is_empty())
-    };
-    let found = if names.is_empty() {
-        filled(&json)
-    } else {
-        names.iter().any(|name| filled(&json[*name]))
-    };
-    found.then_some(true)
+fn has_entries(file: &str) -> Option<bool> {
+    let json = json_in(&std::env::home_dir()?.join(file))?;
+    (json.as_object()?.len() > 0).then_some(true)
+}
+
+/// The settings of these programs are JSON with comments, some of which they write themselves.
+fn json_in(file: &Path) -> Option<serde_json::Value> {
+    let text = std::fs::read_to_string(file).ok()?;
+    serde_json::from_str(&without_comments(text.trim_start_matches('\u{feff}'))).ok()
+}
+
+fn without_comments(text: &str) -> String {
+    let mut kept = String::with_capacity(text.len());
+    let mut rest = text;
+    let mut in_string = false;
+    while let Some(next) = rest.chars().next() {
+        let length = if in_string && next == '\\' {
+            // What is escaped does not end the string.
+            1 + rest[1..].chars().next().map_or(0, char::len_utf8)
+        } else if !in_string && rest.starts_with("//") {
+            rest = &rest[rest.find('\n').unwrap_or(rest.len())..];
+            continue;
+        } else if !in_string && rest.starts_with("/*") {
+            rest = rest[2..].split_once("*/").map_or("", |(_, after)| after);
+            continue;
+        } else {
+            in_string ^= next == '"';
+            next.len_utf8()
+        };
+        kept.push_str(&rest[..length]);
+        rest = &rest[length..];
+    }
+    kept
 }
 
 async fn winget(package: &str) -> Answer {
@@ -1064,6 +1099,42 @@ mod tests {
         let said = "Signed in as me@example.com (personal)\n";
         assert_eq!(antigravity_name(said), Some("me@example.com".into()));
         assert_eq!(antigravity_name("Not signed in"), None);
+    }
+
+    /// As Copilot CLI 1.0 writes it, with its comments on top.
+    #[test]
+    fn copilot_says_who_is_signed_in() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("config.json");
+        let account = |text: &str| {
+            std::fs::write(&file, text).unwrap();
+            json_in(&file).map(|config| copilot_account(&config))
+        };
+        let said = r#"// User settings belong in settings.json.
+// This file is managed automatically.
+{
+  "loggedInUsers": [{ "host": "https://github.com", "login": "me", "kind": "oauth" }],
+  "lastLoggedInUser": { "host": "https://github.com", "login": "me" }
+}"#;
+        let me = Account {
+            signed_in: Some(true),
+            plan: None,
+            name: Some("me".into()),
+        };
+        assert_eq!(account(said), Some(me));
+        let nobody = "// managed\n{\"loggedInUsers\": []}";
+        assert_eq!(account(nobody), Some(None.into()));
+        assert_eq!(account("half a fi"), None);
+    }
+
+    #[test]
+    fn comments_are_left_out_but_not_what_looks_like_one() {
+        let text = r#"{ /* a "b" */ "url": "https://x/*y*/", "q": "\"//", // end
+            "ไทย": 1 } // over"#;
+        let read: serde_json::Value = serde_json::from_str(&without_comments(text)).unwrap();
+        let meant = serde_json::json!({ "url": "https://x/*y*/", "q": "\"//", "ไทย": 1 });
+        assert_eq!(read, meant);
+        assert_eq!(without_comments("1 /* open"), "1 ");
     }
 
     #[test]

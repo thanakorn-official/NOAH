@@ -28,9 +28,11 @@ function Tile({ program, large, chosen, language, t, onClick, onToggle, onDo }: 
   const next = first(program);
   const want = wants(program);
   const badge = want && <Badge tone={want.tone}>{t(want.key)}</Badge>;
+  // Said with pauses: from the parts alone a screen reader makes one long word.
+  const said = [name, running && t("state.running"), want && t(want.key), (large || !want) && program.short[language]].filter(Boolean).join(", ");
   return (
     <li className="program" data-large={large ? "" : undefined} data-id={id} data-chosen={chosen ? "" : undefined}>
-      <button type="button" className="program-pick" onClick={onClick}>
+      <button type="button" className="program-pick" aria-label={said} onClick={onClick}>
         <Stand of={moaiOf(id)} size={large ? 134 : 74} state={stance(program)} filled={percent} />
         <span className="program-text">
           <span className="program-name">{name}{running && (large ? <Badge dot tone="good">{t("state.running")}</Badge> : <i className="live" role="img" aria-label={t("state.running")} title={t("state.running")} />)}</span>
