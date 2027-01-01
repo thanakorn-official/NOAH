@@ -10,9 +10,10 @@ export const Second = createContext(false);
 /** The open page: its name, what can be done with all of it to the right, and under both what it is for in a line. One that came
  *  up over another, such as the settings of a small program, has an X there; Escape does the same. The reader is taken
  *  to it, but not to one on the second sheet, which only tells more about what they are at. With `fill` what is in it
- *  takes all the height there is, like a month. */
-export function Page({ title, lead, actions, narrow, fill, close, children }: {
-  title: string; lead?: ReactNode; actions?: ReactNode; narrow?: boolean; fill?: boolean; close?: Closing; children: ReactNode;
+ *  takes all the height there is, like a month. A statue as its `picture` stands beside the name, on the first thing of
+ *  the page. */
+export function Page({ title, lead, actions, picture, narrow, fill, close, children }: {
+  title: string; lead?: ReactNode; actions?: ReactNode; picture?: ReactNode; narrow?: boolean; fill?: boolean; close?: Closing; children: ReactNode;
 }) {
   const second = useContext(Second);
   const Title = second ? "h2" : "h1";
@@ -28,6 +29,7 @@ export function Page({ title, lead, actions, narrow, fill, close, children }: {
           {close && <Close {...close} />}
         </div>
         {lead && <p className="ui-lead">{lead}</p>}
+        {picture}
       </header>
       {children}
     </div>
@@ -67,7 +69,7 @@ export function Item({ picture, title, text, end, plain, children }: {
   );
 }
 
-/** The ground under a logo or an icon at the start of a row. `off` greys out what is not there yet. */
+/** A logo or an icon at the start of a row, as wide as a statue there. `off` greys out what is not there yet. */
 export function Tile({ icon: Icon, off, children }: { icon?: Icon; off?: boolean; children?: ReactNode }) {
   return <span className="ui-tile" data-off={off ? "" : undefined}>{Icon && <Icon size={20} aria-hidden="true" />}{children}</span>;
 }

@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { find, type Findable } from "./find";
+import { Search } from "./signs";
 
 export interface Found extends Findable { picture?: ReactNode; keys?: string; run: () => void }
 
@@ -42,7 +43,7 @@ export function Finder({ items, label, nothing, onClose }: {
   return (
     <dialog ref={dialog} className="ui-dialog ui-finder" aria-label={label} onCancel={(event) => { event.preventDefault(); onClose(); }} onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="ui-finder-box">
-        <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M9 3.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 0 0 0-11M13.2 13.2L17 17" /></svg>
+        <Search size={20} />
         <input value={query} placeholder={label} aria-label={label} spellCheck={false} autoComplete="off" role="combobox" aria-expanded="true" aria-controls={`${id}-list`}
           aria-activedescendant={found[chosen] ? `${id}-${chosen}` : undefined} onChange={(event) => { setQuery(event.target.value); setAt(0); }} onKeyDown={down} />
       </div>

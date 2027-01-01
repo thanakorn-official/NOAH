@@ -1,12 +1,12 @@
 /** More about one program: what it is for, everything that can be done with it, and what is new in it. */
-import { Actions, Badge, Box, Button, Dialog, Hint, Problem, Progress, QrCode, Side, Stand, Switch } from "@noah/ui";
-import { ChartColumn, Trash2 } from "lucide-react";
+import { Actions, Badge, Box, Button, Dialog, Hint, Ledge, Moai, Problem, Progress, QrCode, Side, Switch } from "@noah/ui";
+import { ChartColumn, Trash2 } from "@noah/ui/signs";
 import { useEffect, useState } from "react";
 import { api, type Problem as Wrong, type Program, type Qr } from "../api";
 import { problemText, type Language, type T } from "../i18n";
 import { actions, stance, status, wants, type Action } from "./model";
 import { blocks } from "./notes";
-import { ICON, moaiOf } from "./pictures";
+import { ICON, statueOf } from "./pictures";
 import type { Orders } from "./usePrograms";
 
 function PhoneLink({ id, label }: { id: string; label: string }) {
@@ -48,11 +48,11 @@ export function ProgramSide({ program, problem, oneTray, orders, language, t, on
 
   return (
     <Side of={id} title={name} close={{ name: t("closeDetails"), run: onClose }}>
-      <div className="portrait">
-        <Stand of={moaiOf(id)} size={146} state={stance(program)} filled={percent} />
+      <Ledge><Moai of={statueOf(id)} unit={66} state={stance(program)} filled={percent} /></Ledge>
+      <div>
         {want ? <Badge tone={want.tone}>{t(want.key)}</Badge> : running && <Badge dot tone="good">{t("state.running")}</Badge>}
+        <p>{program.summary[language]}</p>
       </div>
-      <p>{program.summary[language]}</p>
       {problem && <Problem>{problemText(language, problem)}</Problem>}
       {program.android && latest && <PhoneLink id={id} label={t("scan")} />}
       {work ? <Progress text={t(key, { percent: percent ?? 0 })} percent={percent} /> : (

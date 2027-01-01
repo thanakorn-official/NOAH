@@ -12,75 +12,56 @@ body { height: 100dvh; overflow: hidden; }
 .facts dd { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; user-select: text; }
 .ui-item-end > .ui-progress { width: 190px; }
 
-/* ---- Programs. The statues on their coloured grounds are the only loud thing in the window. */
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: var(--s-3); }
-@container page (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } }
-
-.program { position: relative; display: flex; align-items: center; min-width: 0; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); transition: border-color var(--quick), box-shadow var(--quick); }
-.program:hover { border-color: var(--line-2); }
-.program-pick { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: var(--s-3); padding: 0; border: 0; border-radius: 13px; background: none; text-align: left; cursor: pointer; }
-.program .ui-stand { flex: none; align-self: stretch; width: 78px; min-height: 80px; border-radius: 13px 0 0 13px; }
-.program-pick:hover .ui-moai:not([data-state="buried"]) { transform: scale(1.05); transform-origin: bottom; }
-.program-text { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 1px; }
-.program-name { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s-2); font-weight: 600; line-height: 1.45; }
-.program-short { font-size: var(--t-sm); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
-.program-do { flex: none; max-width: 46%; padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2); }
-.live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: light-dark(#28804f, #5cc08a); }
-
-.program[data-large] { flex-direction: column; align-items: stretch; }
-.program[data-large] .program-pick { flex-direction: column; align-items: stretch; gap: 0; }
-.program[data-large] .ui-stand { width: auto; height: 150px; align-self: auto; border-radius: 13px 13px 0 0; }
-.program[data-large] .program-text { align-content: start; padding: var(--s-3) var(--s-4) var(--s-1); }
-.program[data-large] .program-name { justify-content: space-between; font-size: var(--t-lg); }
-.program[data-large] .program-pick > .ui-badge { position: absolute; top: 10px; right: 10px; background: var(--raised); }
-.program[data-large] .program-do { max-width: none; padding: var(--s-2) var(--s-4) var(--s-4); display: grid; align-items: center; min-height: 52px; }
-
-.program[data-chosen] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.program > .ui-pick { position: absolute; top: 2px; left: 2px; }
-
-/* What there is to do about them */
-.news { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-sheet); background: var(--accent-soft); }
-.news > header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-left: var(--s-1); }
+/* ---- What there is to do about the programs, above their shelves */
+.news { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-sheet); background: var(--raised); }
+.news > header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
 .news > header > div:not(.ui-actions) { flex: 1 1 150px; min-width: 0; }
-.news h2 { font-weight: 600; font-size: var(--t-md); line-height: 1.45; }
+.news h2 { font-size: var(--t-lg); line-height: 1.45; }
+.news > .ui-box { margin-inline: calc(-1 * var(--s-4)); background: none; }
 .news .ui-item { min-height: 58px; padding-block: var(--s-2); }
 @container page (max-width: 520px) { .news > header > .ui-actions { flex: 1 1 100%; } .news > header > .ui-actions > .ui-button { flex: 1 1 auto; } }
-.news-marks { display: flex; }
-.news-marks > * + * { margin-left: -9px; }
+.news-marks { display: flex; align-items: flex-end; gap: 6px; padding-block: var(--s-1); }
 
-/* Before the first program is here */
-.first { display: grid; gap: var(--s-5); padding: var(--s-6); border-radius: var(--r-sheet); background: var(--raised); border: 1px solid var(--line); }
-.first h2 { font-size: var(--t-xl); font-weight: 700; line-height: 1.35; }
-.first ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-4) var(--s-6); }
-.first li { display: flex; gap: var(--s-4); }
-.first li > b { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--sunken); font-size: var(--t-lg); font-weight: 700; line-height: 1; }
-.first li:first-child > b { background: var(--accent); color: var(--accent-ink); }
-.first h3 { font-size: var(--t-md); font-weight: 600; line-height: 1.45; }
+/* Before the first program is here. NOAH stands on the floor of it. */
+.first { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding: var(--s-6) var(--s-6) var(--s-6) var(--s-7); border-radius: var(--r-sheet); background: var(--raised); }
+.first > .ui-moai { grid-row: 1 / span 3; align-self: end; margin-bottom: calc(-1 * var(--s-6)); }
+.first > :not(.ui-moai) { grid-column: 2; }
+.first h2 { font-size: var(--t-xl); font-weight: 800; line-height: 1.35; }
+.first ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s-4) var(--s-6); }
+.first li { display: flex; align-items: baseline; gap: var(--s-3); }
+.first li > b { flex: none; font: 800 var(--t-2xl)/1 var(--font-display); }
+.first h3 { font-size: var(--t-md); line-height: 1.45; }
+.first > .ui-note { background: var(--wash); }
+@container page (max-width: 620px) { .first { grid-template-columns: minmax(0, 1fr); padding: var(--s-5); } .first > .ui-moai { display: none; } .first > :not(.ui-moai) { grid-column: 1; } }
 
 /* More about one of them */
-.portrait { position: relative; }
-.portrait > .ui-stand { height: 168px; border-radius: var(--r-card); }
-.portrait > .ui-badge { position: absolute; top: 10px; right: 10px; padding: 2px var(--s-2); border-radius: 99px; background: var(--raised); }
 .notes { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-.notes h3 { font-size: var(--t-md); font-weight: 600; }
-.notes h4 { margin-top: var(--s-3); font-size: var(--t-sm); font-weight: 600; }
+.notes h3 { font-size: var(--t-md); }
+.notes h4 { margin-top: var(--s-3); font-size: var(--t-sm); }
 .notes p, .notes ul { margin-top: var(--s-2); font-size: var(--t-sm); color: var(--ink-2); white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
 .notes ul { list-style: disc; padding-left: var(--s-5); display: grid; gap: var(--s-1); }
 .qr figcaption { margin-top: var(--s-2); font-size: var(--t-sm); color: var(--ink-2); }
 
-/* ---- AI. How much is used has a colour of its own, as on Deck. */
-.ais { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--s-4); }
-.ai { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); }
-.ai > header, .ai-head { display: flex; align-items: center; gap: var(--s-3); }
-.ai > header > div, .ai-head > p { flex: 1; min-width: 0; }
-.ai h3 { font-size: var(--t-md); font-weight: 600; line-height: 1.4; }
-.ai header p, .ai-head > p { font-size: var(--t-sm); line-height: 1.45; color: var(--ink-2); }
-.ai header .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ai > footer { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--s-2); }
-.ai > footer > span { flex: 1; min-width: 0; font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.ai, .ui-side-body) > .ui-meters { --used: light-dark(#6130b1, #a594ff); }
-:is(.ai, .ui-side-body) > .ui-meters li:not([data-high], [data-full]) > .ui-track > span { background: var(--used); }
+/* ---- AI. Each in a row: which one it is, how much of it is used, and what can be done. */
+.ais { background: var(--raised); border-radius: var(--r-card); }
+.ai { display: grid; grid-template-columns: 40px minmax(150px, 4fr) minmax(0, 7fr) auto; align-items: center; gap: var(--s-3) var(--s-4); padding: var(--s-4); }
+.ai + .ai { background: linear-gradient(var(--line), var(--line)) no-repeat 72px 0 / calc(100% - 88px) 1px; }
+.ai h3 { font-size: var(--t-md); line-height: 1.45; }
+.ai-name { min-width: 0; }
+.ai-name > p, .ai-head > p { font-size: var(--t-sm); line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.ai-name > .address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-use { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+.ai-do { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+.ai-do > .ui-button { flex: 1 1 auto; }
+@container page (min-width: 761px) { .ai-do { width: 126px; } }
+@container page (max-width: 760px) {
+  .ai { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .ai-use { grid-column: 2 / -1; grid-row: 2; }
+  .ai-use:empty { display: none; }
+}
+@container page (max-width: 480px) { .ai { grid-template-columns: 40px minmax(0, 1fr); } .ai-do { grid-column: 2; justify-content: flex-start; } .ai-do > .ui-button { flex: 0 1 auto; } }
+.ai-head { display: flex; align-items: center; gap: var(--s-3); }
+.ai-head > p { flex: 1; min-width: 0; }
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--s-2); }
 .presets .ui-button { width: 100%; min-height: 44px; justify-content: flex-start; gap: var(--s-3); text-align: left; }
 .presets .ui-button > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -101,34 +82,34 @@ body { height: 100dvh; overflow: hidden; }
   .panes:not([data-pane="rights"]) > [data-of-pane="rights"], .panes:not([data-pane="history"]) > [data-of-pane="history"] { display: none; }
 }
 .pane[data-of-pane="history"] .ui-section > header > div:first-child { flex-basis: 0; }
-.invitation { flex-basis: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px var(--s-4); padding: var(--s-2) var(--s-4); border-radius: var(--r-control); background: var(--sunken); }
+.invitation { flex-basis: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px var(--s-4); padding: var(--s-2) var(--s-4); border-radius: var(--r-control); background: var(--wash); }
 .invitation dt { font-size: var(--t-sm); color: var(--ink-2); }
 .invitation dd { grid-column: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--s-3); min-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .invitation code { font: inherit; overflow-wrap: anywhere; user-select: text; }
-.history { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); }
+.history { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--raised); border-radius: var(--r-card); }
 .history li { display: grid; gap: var(--s-1); justify-items: start; padding: var(--s-3) var(--s-4); font-size: var(--t-sm); line-height: 1.45; }
-.history li + li { border-top: 1px solid var(--line); }
+.history li + li { background: linear-gradient(var(--line), var(--line)) no-repeat var(--s-4) 0 / calc(100% - 2 * var(--s-4)) 1px; }
 .history li > p:first-child { width: 100%; }
 .history time { float: right; margin-left: var(--s-3); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .history strong { font-weight: 600; }
-.history .ui-badge { white-space: normal; border-radius: 8px; width: auto; }
+.history .ui-badge { white-space: normal; width: auto; }
 .history .ui-button { margin-top: var(--s-1); }
 .history-path { font-weight: 500; overflow-wrap: anywhere; }
 .history small { display: block; font-size: var(--t-xs); font-weight: 400; color: var(--ink-2); overflow-wrap: anywhere; }
 
 /* ---- Money. The two colours tell in from out and are checked for colour blindness on both grounds. */
-.month { display: flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line-2); border-radius: 11px; background: var(--raised); }
-.month strong { min-width: 132px; font-weight: 600; text-align: center; }
+.month { display: flex; align-items: center; gap: 2px; border-radius: 11px; background: var(--wash); }
+.month strong { min-width: 136px; font-weight: 700; text-align: center; }
 .money { --in: light-dark(#00918a, #00a89e); --out: light-dark(#c2611f, #d47a3a); display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: var(--s-6) var(--s-7); align-items: start; }
 .money-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); min-width: 0; }
-.ask { position: sticky; top: 16px; padding: var(--s-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); }
+.ask { position: sticky; top: 16px; padding: var(--s-4); background: var(--raised); border-radius: var(--r-sheet); }
 @container page (max-width: 860px) { .money { grid-template-columns: minmax(0, 1fr); } .ask { position: static; } }
 .legend { display: flex; gap: var(--s-4); font-size: var(--t-sm); color: var(--ink-2); }
 [data-side] { --side: var(--out); }
 [data-side="in"] { --side: var(--in); }
 :is(.legend, .tip) [data-side]::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--side); }
 .legend [data-side="usual"]::before { width: 2px; height: 14px; border-radius: 0; background: var(--ink); vertical-align: -2px; }
-.months, .categories { padding: var(--s-4); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); }
+.months, .categories { padding: var(--s-4); background: var(--raised); border-radius: var(--r-card); }
 .months { display: grid; grid-template: 180px auto / auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); padding-top: var(--s-6); font-size: var(--t-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .axis { position: relative; width: 38px; }
 .axis span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; white-space: nowrap; }
@@ -170,18 +151,17 @@ body { height: 100dvh; overflow: hidden; }
 .guests li { display: flex; align-items: center; }
 .guests li > button:first-child { flex: 1; min-width: 0; min-height: 48px; padding: var(--s-1) var(--s-2); display: flex; align-items: center; gap: var(--s-3); text-align: left; border: 0; border-radius: var(--r-control); background: none; cursor: pointer; transition: background var(--quick); }
 .guests li > button:first-child:hover { background: var(--hover); }
-.guests li > button:first-child > span { min-width: 0; font-weight: 500; line-height: 1.4; }
+.guests li > button:first-child > span { min-width: 0; font-weight: 600; line-height: 1.4; }
 .guests small { display: block; font-size: var(--t-sm); font-weight: 400; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (forced-colors: active) {
-  .program, .ai, .news, .history, .ask { border: 1px solid CanvasText; }
-  .program[data-chosen] { outline: 3px solid Highlight; }
-  :is(.program-pick, .columns button) { --button-edge: 0; }
-  .live, .columns b, .bar b, .bar i, :is(.legend, .tip) [data-side]::before { forced-color-adjust: none; background: CanvasText; }
+  .ais, .news, .history, .ask, .first, .months, .categories { border: 1px solid CanvasText; }
+  .ui-stand[data-chosen] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .columns button { --button-edge: 0; }
+  :is(.columns b, .bar b, .bar i), :is(.legend, .tip) [data-side]::before { forced-color-adjust: none; background: CanvasText; }
   /* Without colours, what went out is hollow. */
   .columns b[data-side="out"], :is(.legend, .tip) [data-side="out"]::before { background: Canvas; border: 2px solid CanvasText; }
   /* The chosen month lies on the colour of what is chosen. */
   .columns [aria-pressed="true"] b { background: HighlightText; }
   .columns [aria-pressed="true"] b[data-side="out"] { background: Highlight; border-color: HighlightText; }
-  .live { background: Highlight; }
 }

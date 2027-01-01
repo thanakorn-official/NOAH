@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { Icon } from "./Button";
 import { Close, type Closing } from "./Close";
 import { useEscape, useVisit } from "./focus";
-import type { MarkName } from "./marks";
 import { Second } from "./page";
-import { Mark } from "./pictures";
+import { Moai } from "./pictures";
 import { Menu } from "./Popover";
+import { Check, Ellipsis, type Icon, Warning } from "./signs";
+import type { Statue } from "./statues/statue";
 
 /** Whether a media query holds, for what CSS alone cannot do. */
 export function useMedia(query: string): boolean {
@@ -37,9 +37,8 @@ const Edge = createContext<{ edge: HTMLElement | null; hold: (by: number) => voi
 
 /** As many signs as fit side by side under a thumb. */
 const UNDER_THUMB = 5;
-const Dots: Icon = ({ size }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>;
 
-/** The window: where one can go to the left, and the open page on its sheet. In a window as narrow as a phone the
+/** The window: where one can go to the left, and the open page beside it. In a window as narrow as a phone the
  *  places are at the bottom, and a `Side` covers all of it. */
 export function Shell<P extends string>({ brand, head, search, label, skip, more, places, foot, at, onGo, children }: {
   brand: ReactNode;
@@ -65,7 +64,7 @@ export function Shell<P extends string>({ brand, head, search, label, skip, more
   useLayoutEffect(() => { main.current?.scrollTo(0, 0); }, [at]);
   const find = (small?: boolean) => search && (
     <button type="button" className="ui-search" title={signs || small ? search.name : undefined} aria-label={search.name} onClick={search.run}>
-      <search.icon size={17} aria-hidden="true" /><span>{search.name}</span>{search.keys && <kbd>{search.keys}</kbd>}
+      <search.icon size={18} aria-hidden="true" /><span>{search.name}</span>{search.keys && <kbd>{search.keys}</kbd>}
     </button>
   );
   const list = (items: readonly Place<P>[], isFoot?: boolean) => (
@@ -73,7 +72,7 @@ export function Shell<P extends string>({ brand, head, search, label, skip, more
       {items.map(({ id, name, short, icon: Sign, count, counted, tone, note }) => (
         <li key={id}>
           <button type="button" className="ui-nav-go" data-to={id} title={signs ? name : undefined} aria-label={count && counted ? `${name}, ${counted}` : name} aria-current={at === id ? "page" : undefined} onClick={() => onGo(id)}>
-            <Sign size={19} aria-hidden="true" />
+            <Sign size={20} aria-hidden="true" />
             <span>{name}</span>
             <span className="ui-nav-short">{short ?? name}</span>
             {count ? <span className="ui-count" data-tone={tone}>{count}</span> : note && <small>{note}</small>}
@@ -96,7 +95,7 @@ export function Shell<P extends string>({ brand, head, search, label, skip, more
         {folded ? <>
           {list(near)}
           <div className="ui-nav-more" data-here={far.some(({ id }) => id === at) ? "" : undefined}>
-            <Menu name={more} icon={Dots} kind="quiet" side="end" face={<>{more}{far.some(({ count }) => count) && <span className="ui-count" data-tone="warn">!</span>}</>}
+            <Menu name={more} icon={Ellipsis} kind="quiet" side="end" face={<>{more}{far.some(({ count, tone }) => count && tone === "warn") && <span className="ui-count" data-tone="warn">!</span>}</>}
               items={far.map(({ id, name, icon, counted, count, note }) => ({ name, icon, hint: count ? counted : note, current: id === at, run: () => onGo(id) }))} />
           </div>
         </> : <>
@@ -110,10 +109,10 @@ export function Shell<P extends string>({ brand, head, search, label, skip, more
   );
 }
 
-/** The window of a program that has one page: its name, and in `top` what can be done with all of it, above the sheet
- *  the page lies on. What stands beside the page has a sheet of its own, which comes below it in a narrow window. */
+/** The window of a program that has one page: its name, and in `top` what can be done with all of it, over the
+ *  page. What stands beside the page is a piece of its own, which comes below it in a narrow window. */
 export function Frame({ of, name, top, at, beside, children }: {
-  of: MarkName; name: string; top?: ReactNode;
+  of: Statue; name: string; top?: ReactNode;
   /** What is open on the sheet: something else starts at its top. */
   at?: string;
   /** `about` is what the user is doing there. Below the page it is out of sight, so the window rolls to it, and back. */
@@ -137,8 +136,8 @@ export function Frame({ of, name, top, at, beside, children }: {
     }
   }, [below, about]);
   return (
-    <div ref={frame} className="ui-frame" data-beside={beside ? "" : undefined}>
-      <header className="ui-frame-top"><div className="ui-brand"><Mark of={of} size={28} /><span>{name}</span></div>{top}</header>
+    <div ref={frame} className="ui-frame" data-of={of.of} data-beside={beside ? "" : undefined}>
+      <header className="ui-frame-top"><div className="ui-brand"><Moai of={of} size={36} /><span>{name}</span></div>{top}</header>
       <main ref={main} className="ui-main">{children}</main>
       {beside && <aside ref={second} className="ui-main ui-beside" aria-label={beside.label}><Second value>{beside.content}</Second></aside>}
     </div>
@@ -227,6 +226,7 @@ export function Toasts({ toasts, closeName, onDrop }: { toasts: readonly Toast[]
 function ToastLine({ toast, closeName, onDrop }: { toast: Toast; closeName: string; onDrop: (id: number) => void }) {
   const [held, setHeld] = useState(false);
   const { id, action, tone = "good" } = toast;
+  const Sign = tone === "danger" ? Warning : Check;
   useEffect(() => {
     if (held) return;
     const timer = setTimeout(() => onDrop(id), action || tone === "danger" ? 9000 : 5000);
@@ -235,9 +235,7 @@ function ToastLine({ toast, closeName, onDrop }: { toast: Toast; closeName: stri
   const hold = { onPointerEnter: () => setHeld(true), onPointerLeave: () => setHeld(false), onFocus: () => setHeld(true), onBlur: () => setHeld(false) };
   return (
     <div className="ui-toast" data-tone={tone} {...hold}>
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={tone === "danger" ? "M10 5v6M10 14.6v.1" : "M4 10.5l4 4 8-9"} />
-      </svg>
+      <Sign size={18} />
       <span>{toast.text}</span>
       {action && <button type="button" className="ui-toast-do" onClick={() => { action.run(); onDrop(id); }}>{action.name}</button>}
       <Close name={closeName} run={() => onDrop(id)} />

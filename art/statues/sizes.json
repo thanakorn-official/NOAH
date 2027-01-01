@@ -1,0 +1,22 @@
+{
+  "battery-live-0.62": {"wide": 1.157, "high": 2.287},
+  "battery-live-0": {"wide": 1.157, "high": 2.287},
+  "battery-live-1": {"wide": 1.157, "high": 2.287},
+  "battery-low-1": {"wide": 1.157, "high": 2.287},
+  "calendar": {"wide": 2.165, "high": 2.611},
+  "cast": {"wide": 2.393, "high": 2.284},
+  "chat-near": {"wide": 2.552, "high": 2.257},
+  "chat": {"wide": 2.603, "high": 2.227},
+  "deck": {"wide": 2.323, "high": 3.197},
+  "keeptang": {"wide": 1.199, "high": 2.996},
+  "killterminal": {"wide": 1.157, "high": 2.1},
+  "microphone-cut": {"wide": 1.222, "high": 2.107},
+  "microphone-live-near": {"wide": 1.701, "high": 2.164},
+  "microphone-live": {"wide": 1.609, "high": 2.132},
+  "microphone-none-near": {"wide": 1.701, "high": 2.164},
+  "microphone-none": {"wide": 1.609, "high": 2.132},
+  "multidesk": {"wide": 2.573, "high": 2.194},
+  "noah-near": {"wide": 1.246, "high": 2.562},
+  "noah": {"wide": 1.751, "high": 3.179},
+  "workspace": {"wide": 2.631, "high": 2.562}
+}

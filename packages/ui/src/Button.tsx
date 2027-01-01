@@ -1,7 +1,7 @@
-import { useEffect, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import type { Icon } from "./signs";
 
-/** Any icon of lucide-react. */
-export type Icon = ComponentType<{ size?: number | string; "aria-hidden"?: boolean | "true" | "false" }>;
+export type { Icon };
 
 export interface ButtonProps extends ComponentProps<"button"> {
   /** "primary" for the one thing to do next, "soft" for something new to be had, "danger" for what cannot be
@@ -25,7 +25,7 @@ const flag = (on: boolean | undefined) => (on ? "" : undefined);
 export function Button({ kind = "plain", icon: Icon, turning, small, tone, flush, short, children, ...rest }: ButtonProps) {
   return (
     <button type="button" {...rest} title={rest.title ?? (short && typeof children === "string" ? children : undefined)} className="ui-button" data-kind={kind} data-tone={tone} data-small={flag(small)} data-flush={flag(flush)} data-short={flag(short)} data-square={flag(!children)}>
-      {Icon && <span className="ui-button-icon" data-turning={flag(turning)}><Icon size={children ? 16 : 18} aria-hidden="true" /></span>}
+      {Icon && <span className="ui-button-icon" data-turning={flag(turning)}><Icon size={children ? 17 : 19} aria-hidden="true" /></span>}
       {short ? <span>{children}</span> : children}
     </button>
   );

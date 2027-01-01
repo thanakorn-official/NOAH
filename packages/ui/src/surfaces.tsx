@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Close, type Closing } from "./Close";
-import type { MarkName } from "./marks";
-import { Mark } from "./pictures";
+import { Moai } from "./pictures";
+import type { Statue } from "./statues/statue";
 
 /** The ground settings lie on: at the side or the bottom of the window, or a piece of its own. With a `title` it
  *  says what it is, and `close` puts an X beside that. */
@@ -30,9 +30,10 @@ export function Ask({ title, text, danger, close, children }: { title?: string; 
 }
 
 /** The card beside the tray. Its window has no height of its own: `onFit` gets the height of the page, the
- *  first time and whenever it changes. `onClose` is for the Escape key. */
-export function Card({ of, title, text, onFit, onClose, children }: {
-  of: MarkName; title: string; text?: string | undefined;
+ *  first time and whenever it changes. `onClose` is for the Escape key. `picture` is for a statue that shows more than
+ *  whose card it is. */
+export function Card({ of, picture, title, text, onFit, onClose, children }: {
+  of: Statue; picture?: ReactNode; title: string; text?: string | undefined;
   onFit: (height: number, first: boolean) => void; onClose: () => void; children?: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -52,9 +53,9 @@ export function Card({ of, title, text, onFit, onClose, children }: {
     return () => { watch.disconnect(); window.removeEventListener("keydown", down); };
   }, []);
   return (
-    <div ref={card} role="main" className="ui-card">
+    <div ref={card} role="main" className="ui-card" data-of={of.of}>
       <header>
-        <Mark of={of} size={48} />
+        {picture ?? <Moai of={of} size={60} />}
         <div><h1>{title}</h1>{text && <p>{text}</p>}</div>
       </header>
       {children}

@@ -1,6 +1,6 @@
 /** What the AIs did with files, the newest first, and the way back. */
 import { Badge, Button, Bones, Choice, Dialog, Empty, Hint, Problem as Wrong, Section, moment, type Toast } from "@noah/ui";
-import { Undo2 } from "lucide-react";
+import { Undo2 } from "@noah/ui/signs";
 import { useCallback, useEffect, useState } from "react";
 import { api, type Entry, type Refusal } from "../api";
 import { refusalText, resultText, toolText, type Language, type T } from "../i18n";

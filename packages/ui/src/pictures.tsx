@@ -1,42 +1,51 @@
-import { useId, type CSSProperties } from "react";
+import { useId, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { LOGOS } from "./logos";
-import { drawMark, type MarkName } from "./marks";
-import { drawMoai, type MoaiName, type Tone } from "./moai";
+import type { Statue } from "./statues/statue";
 
-/** A ghost is not here yet; a buried one shows only its head, because it cannot be had yet. */
-export type MoaiState = "whole" | "ghost" | "buried";
+/** A ghost is not here yet. */
+export type MoaiState = "whole" | "ghost";
 
-const drawn = new Map<string, string>();
-function picture(key: string, draw: () => string): string {
-  let url = drawn.get(key);
-  if (!url) drawn.set(key, url = `data:image/svg+xml,${encodeURIComponent(draw())}`);
-  return url;
-}
-
-/** The logo of a program: what is on its icon. NOAH's is its moai; no other has one. */
-export function Mark({ of, size }: { of: MarkName; size: number }) {
-  return <img className="ui-mark" src={picture(`mark ${of}`, () => drawMark(of))} width={size} height={size} alt="" draggable={false} />;
-}
-
-/** The moai of a program, with its thing. `filled` is how much of it has arrived, in percent, from the
- *  ground up; the rest is a ghost. */
-export function Moai({ of, size, state = "whole", tone = "stone", filled }: {
-  of: MoaiName; size: number; state?: MoaiState; tone?: Tone; filled?: number | undefined;
+/** A statue, which is also the logo of its program. `size` is the side of the square it stands in; with `unit` it takes
+ *  its own room, at so much for one measure of it, so that several stand side by side at one scale. `filled` is how much
+ *  of it has arrived, in percent, from the ground up: the rest is a ghost, or what is in `empty`. */
+export function Moai({ of, size = 48, unit, state = "whole", filled, empty }: {
+  of: Statue; size?: number; unit?: number | string; state?: MoaiState; filled?: number | undefined; empty?: Statue;
 }) {
-  const near = size <= 32;
-  const url = picture(`${of} ${near} ${tone}`, () => drawMoai(of, { near, tone }));
-  const image = (style?: CSSProperties) => <img src={url} alt="" draggable={false} style={style} />;
+  const most = Math.max(of.wide, of.high);
+  const scale = unit ?? size / most;
+  const small = typeof scale === "number" && scale * most <= 64;
+  const picture = (statue: Statue, style?: CSSProperties) => <img src={small ? statue.small : statue.large} alt="" draggable={false} style={style} />;
   return (
-    <span className="ui-moai" data-state={filled === undefined ? state : "ghost"} style={{ width: size, height: size }} aria-hidden="true">
-      {image()}
-      {filled !== undefined && image({ clipPath: `inset(${100 - filled}% 0 0)` })}
+    <span className="ui-moai" data-state={filled !== undefined && !empty ? "ghost" : state} aria-hidden="true"
+      style={{ "--unit": typeof scale === "number" ? `${scale}px` : scale, "--wide": of.wide, "--high": of.high, ...(unit === undefined ? { width: size, height: size } : {}) } as CSSProperties}>
+      {picture(empty && filled !== undefined ? empty : of)}
+      {filled !== undefined && picture(of, { clipPath: `inset(${100 - Math.min(100, filled) * (of.brim ?? 1)}% 0 0)` })}
     </span>
   );
 }
 
-/** A program's moai on the ground it stands on, in the colour of the program. The caller gives it its size. */
-export function Stand({ of, ...moai }: Parameters<typeof Moai>[0]) {
-  return <span className="ui-stand" data-of={of}><Moai of={of} {...moai} /></span>;
+/** The ledge a statue stands on. */
+export function Ledge({ children }: { children: ReactNode }) {
+  return <div className="ui-ledge">{children}</div>;
+}
+
+/** Statues side by side on one ledge, which goes on to the end of the row. Each has at least `place` pixels. */
+export function Shelf({ label, place = 150, children }: { label?: string; place?: number; children: ReactNode }) {
+  return <ul className="ui-shelf" aria-label={label} style={{ "--place": `${place}px` } as CSSProperties}>{children}</ul>;
+}
+
+/** One place on the shelf: what stands there, under the ledge what is said about it, and below that what can be done
+ *  with it. With `onPick` the statue and its words are one button, which a screen reader calls `said`. */
+export function Stand({ picture, text, said, onPick, children, ...rest }: Omit<ComponentProps<"li">, "onClick"> & {
+  picture: ReactNode; text: ReactNode; said?: string; onPick?: (event: MouseEvent) => void;
+}) {
+  const both = <><span className="ui-ledge">{picture}</span><span className="ui-stand-text">{text}</span></>;
+  return (
+    <li className="ui-stand" {...rest}>
+      {onPick ? <button type="button" aria-label={said} onClick={onPick}>{both}</button> : <div>{both}</div>}
+      {children && <div className="ui-stand-more" data-own-click="">{children}</div>}
+    </li>
+  );
 }
 
 export interface MeterItem { name: string; percent: number; note?: string | undefined }

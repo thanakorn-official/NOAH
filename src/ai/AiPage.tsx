@@ -1,7 +1,7 @@
 /** The AIs all programs share: command line programs with an account, and APIs with a key. First those that can be
  *  used, then what else can be had. */
 import { Bones, Box, Button, Empty, Item, Logo, Moai, Page, Problem as Wrong, Progress, Section, Tile, type Toast } from "@noah/ui";
-import { Download, RefreshCw, Server } from "lucide-react";
+import { Download, RefreshCw, Server } from "@noah/ui/signs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, onProviders, type Problem, type Providers } from "../api";
 import { problemText, type Key, type Language, type T } from "../i18n";
@@ -9,6 +9,7 @@ import { AddApi } from "./AddApi";
 import { ApiCard } from "./ApiCard";
 import { CliCard } from "./CliCard";
 import { CliSide } from "./CliSide";
+import { statueOf } from "../programs/pictures";
 
 const NOTES: Partial<Record<string, Key>> = { gemini: "cli.gemini", qwen: "cli.qwen", ollama: "cli.ollama" };
 
@@ -66,7 +67,7 @@ export function AiPage({ language, say, t }: { language: Language; say: (toast: 
       <Page title={t("page.ai")} lead={t("providers.lead")} actions={<Button icon={RefreshCw} turning={looking} disabled={looking} onClick={() => look(true)}>{t(looking ? "checking" : "providers.look")}</Button>}>
         <Section title={t("ai.yours")}>
           {waiting ? <Bones count={2} label={t("cli.looking")} /> : here.length + apis.length === 0 ? (
-            <Empty picture={<Moai of="noah" size={92} />} title={t("ai.none")} text={t("ai.noneHint")} />
+            <Empty picture={<Moai of={statueOf("noah")} size={132} />} title={t("ai.none")} text={t("ai.noneHint")} />
           ) : (
             <ul className="ais">
               {here.map((cli) => (

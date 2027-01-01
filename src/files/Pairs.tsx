@@ -1,6 +1,6 @@
 /** The other PCs whose files the AIs here can use, and the other way round. */
 import { Actions, Badge, Box, Button, CopyButton, Dialog, Field, Form, Hint, Item, Problem as Wrong, Section, Tile, type Toast } from "@noah/ui";
-import { Check, Copy, KeyRound, Link2, Monitor, MonitorSmartphone, Unplug } from "lucide-react";
+import { Check, Copy, KeyRound, Link2, Monitor, MonitorSmartphone, Unplug } from "@noah/ui/signs";
 import { useId, useState } from "react";
 import { api, type Hands, type Pair, type PairProblem } from "../api";
 import { pairText, type Language, type T } from "../i18n";

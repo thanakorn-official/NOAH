@@ -1,6 +1,6 @@
 /** A command line program that is on this PC: whether it can be used, and how much of its plan is used up. */
 import { Badge, Button, Hint, Logo, Meters, Problem, Progress, Tile, type StateTone } from "@noah/ui";
-import { LogIn, Settings2 } from "lucide-react";
+import { LogIn, Settings2 } from "@noah/ui/signs";
 import { api, type Cli } from "../api";
 import type { Language, T } from "../i18n";
 import { accountName, cliState, planName, resetText, windowText } from "./model";
@@ -30,20 +30,23 @@ export function CliCard({ cli, problem, language, t, run, onManage }: {
   const meters = limits(cli, language, t);
   return (
     <li className="ai">
-      <header>
-        <Tile><Logo of={cli.id} name={cli.name} size={24} /></Tile>
-        <div><h3>{cli.name}</h3><p>{[cli.maker, planName(cli.usage?.plan ?? cli.plan)].filter(Boolean).join(", ")}</p></div>
+      <Tile><Logo of={cli.id} name={cli.name} size={28} /></Tile>
+      <div className="ai-name">
+        <h3>{cli.name}</h3>
+        <p>{[cli.maker, planName(cli.usage?.plan ?? cli.plan)].filter(Boolean).join(", ")}</p>
+        {account && (cli.accounts.length > 1 || account.name) && <p>{accountName(account, at, t)}</p>}
         {!cli.work && !cli.waiting && <StateBadge cli={cli} t={t} />}
-      </header>
-      {(cli.work || cli.waiting) && <Progress text={t(cli.work ? `cli.${cli.work}` : "cli.waiting")} />}
-      {meters.length > 0 && <Meters items={meters} />}
-      {problem ? <Problem>{problem}</Problem> : !cli.work && !cli.waiting && (state === "signedOut" || state === "present") && <Hint>{t(`cli.${state}Hint`, { name: cli.name })}</Hint>}
+      </div>
+      <div className="ai-use">
+        {(cli.work || cli.waiting) && <Progress text={t(cli.work ? `cli.${cli.work}` : "cli.waiting")} />}
+        {meters.length > 0 && <Meters items={meters} />}
+        {problem ? <Problem>{problem}</Problem> : !cli.work && !cli.waiting && (state === "signedOut" || state === "present") && <Hint>{t(`cli.${state}Hint`, { name: cli.name })}</Hint>}
+      </div>
       {!cli.work && (
-        <footer>
-          <span>{account && (cli.accounts.length > 1 || account.name) ? accountName(account, at, t) : ""}</span>
+        <div className="ai-do">
           {(state === "signedOut" || state === "present") && !cli.waiting && <Button small kind={state === "signedOut" ? "primary" : "plain"} icon={LogIn} aria-label={`${t("cli.signIn")} ${cli.name}`} onClick={() => run(api.signInCli(cli.id))}>{t("cli.signIn")}</Button>}
           <Button small icon={Settings2} aria-label={`${t("cli.manage")} ${cli.name}`} onClick={onManage}>{t("cli.manage")}</Button>
-        </footer>
+        </div>
       )}
     </li>
   );

@@ -1,6 +1,7 @@
 import { useId, useState, type ComponentProps, type InvalidEvent, type ReactNode } from "react";
 import type { Icon } from "./Button";
 import { Hint } from "./words";
+import { ChevronDown, Search } from "./signs";
 
 /** `on` is null when it stands for several things that are not all alike: the first press switches all on.
  *  `bare` leaves the words out where they stand beside it already; they are still read out. */
@@ -135,7 +136,7 @@ export function Field({ label, hint, needed, wrong, suggestions, end, ...rest }:
 export function SearchField({ label, value, onChange, ...rest }: Omit<ComponentProps<"input">, "type" | "className" | "value" | "onChange" | "placeholder" | "aria-label"> & { label: string; value: string; onChange: (text: string) => void }) {
   return (
     <label className="ui-find">
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M13.2 13.2 17 17M14.5 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" /></svg>
+      <Search size={18} />
       <input spellCheck={false} autoComplete="off" {...rest} type="search" aria-label={label} placeholder={label} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
@@ -168,7 +169,7 @@ export function Select<V extends string>({ label, hint, value, options, bare, en
       <select {...rest} id={id} value={value} aria-label={bare ? label : undefined} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(event) => onPick(event.target.value as V)}>
         {options.map(([option, text, had]) => <option key={option} value={option} disabled={had === false}>{text}</option>)}
       </select>
-      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+      <ChevronDown size={16} />
     </span>
   );
   return (

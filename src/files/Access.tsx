@@ -1,6 +1,6 @@
 /** How much of this PC the AIs may touch. */
 import { Actions, Box, Button, Check, Dialog, Hint, IconButton, Item, Options, Problem as Wrong, Section, Switch, Tile } from "@noah/ui";
-import { EyeOff, Folder, FolderCheck, FolderPlus, HardDrive, X } from "lucide-react";
+import { EyeOff, Folder, FolderCheck, FolderPlus, HardDrive, X } from "@noah/ui/signs";
 import { useState } from "react";
 import { api, type Level, type Refusal, type Rights } from "../api";
 import { refusalText, type Language, type T } from "../i18n";

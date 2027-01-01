@@ -1,6 +1,6 @@
 /** What can be done with a command line program that is on this PC: its accounts, signing out, and removing it. */
 import { Actions, Button, Dialog, Hint, IconButton, Logo, Meters, Problem, Progress, Radio, Section, Side, Tile } from "@noah/ui";
-import { LogIn, LogOut, Trash2, UserPlus, X } from "lucide-react";
+import { LogIn, LogOut, Trash2, UserPlus, X } from "@noah/ui/signs";
 import { useId, useState } from "react";
 import { api, type Cli } from "../api";
 import type { Language, T } from "../i18n";

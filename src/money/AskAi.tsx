@@ -1,6 +1,6 @@
 /** A question to an AI about the money. Nothing is sent before the button is pressed, and it says what will be. */
 import { Actions, Button, Form, Hint, Problem as Wrong, Progress, Section, Select, TextArea } from "@noah/ui";
-import { Send } from "lucide-react";
+import { Send } from "@noah/ui/signs";
 import { useEffect, useRef, useState } from "react";
 import { api, onProviders, type Unanswered } from "../api";
 import type { T } from "../i18n";

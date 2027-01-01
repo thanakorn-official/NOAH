@@ -1,11 +1,11 @@
 /** The card beside NOAH's icon: the open programs that left their own icon to NOAH, and what each says. */
-import { Actions, Button, Card, IconButton, Mark } from "@noah/ui";
-import { X } from "lucide-react";
+import { Actions, Button, Card, IconButton, Moai } from "@noah/ui";
+import { X } from "@noah/ui/signs";
 import { useCallback, useEffect, useState } from "react";
 import { api, type Guest, type Settings } from "../api";
 import { translator } from "../i18n";
 import { saying } from "../programs/model";
-import { markOf } from "../programs/pictures";
+import { statueOf } from "../programs/pictures";
 
 export function TrayCard() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -30,7 +30,7 @@ export function TrayCard() {
   const t = translator(settings.language);
   const tell = (id: string, quit: boolean) => { void api.trayTell(id, quit).catch(() => undefined).finally(load); };
   return (
-    <Card of="noah" title="NOAH" text={guests.length > 0 ? t("tray.count", { count: guests.length }) : t("tray.none")} onFit={api.fitCard} onClose={api.closeCard}>
+    <Card of={statueOf("noah")} title="NOAH" text={guests.length > 0 ? t("tray.count", { count: guests.length }) : t("tray.none")} onFit={api.fitCard} onClose={api.closeCard}>
       {guests.length > 0 && (
         <ul className="guests">
           {guests.map((guest) => {
@@ -38,7 +38,7 @@ export function TrayCard() {
             return (
               <li key={guest.id}>
                 <button type="button" onClick={() => tell(guest.id, false)}>
-                  <Mark of={markOf(guest.id)} size={32} />
+                  <Moai of={statueOf(guest.id)} size={40} />
                   <span>{guest.name}{said && <small title={guest.said ?? undefined}>{said}</small>}</span>
                 </button>
                 <IconButton small kind="quiet" icon={X} name={t("tray.quit", { name: guest.name })} onClick={() => tell(guest.id, true)} />

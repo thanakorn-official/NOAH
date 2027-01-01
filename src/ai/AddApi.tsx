@@ -1,6 +1,6 @@
 /** Connecting an API: a known one asks for its key only, the user's own for its address too. */
 import { Button, Dialog, Field, Form, Hint, Problem as Wrong } from "@noah/ui";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@noah/ui/signs";
 import { useId, useState } from "react";
 import { api, type Problem, type Providers } from "../api";
 import { problemText, type Language, type T } from "../i18n";

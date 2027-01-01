@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
-  <img src="docs/home-light.png" alt="หน้าโปรแกรมของ NOAH: แถบบนบอกว่ามีเวอร์ชันใหม่กี่รายการ มีปุ่มอัปเดตทั้งหมด ข้างใต้เป็นโปรแกรมแต่ละตัวพร้อมรูปปั้น คำบอกว่าใช้ทำอะไร และปุ่มเดียว" width="860">
+  <img src="docs/home-light.png" alt="หน้าโปรแกรมของ NOAH: แถบบนบอกว่ามีเวอร์ชันใหม่กี่รายการ มีปุ่มอัปเดตทั้งหมด ข้างใต้เป็นรูปปั้นของแต่ละโปรแกรมยืนเรียงกันบนหิ้ง ใต้หิ้งมีชื่อ สถานะ และปุ่มเดียว" width="860">
 </picture>
 
 | หมวด | โปรแกรม | สถานะ |
@@ -135,6 +135,8 @@ src-tauri/src/bin/noah-mcp.rs ตัวกลางให้ CLI เรียก
 packages/ui                 หน้าตาที่ทุกโปรแกรมใช้ร่วมกัน: สี ตัวอักษร คอมโพเนนต์ (ดูด้วย pnpm gallery)
 src-tauri/crates/noah-kit   ส่วนที่ทุกโปรแกรมใช้ร่วมกัน: อัปเดตตัวเอง เปิดพร้อม Windows รวมไอคอนข้างนาฬิกา
 ```
+
+ไอคอนในหน้าต่างมาจาก [Phosphor Icons](https://phosphoricons.com) (MIT) ตัวอักษรคือ [LINE Seed](https://seed.line.me) และ [Anuphan](https://github.com/cadsondemak/Anuphan) (OFL 1.1)
 
 โลโก้ของผู้ให้บริการ AI มาจาก [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT) ยกเว้น Typhoon ที่มาจากเว็บของ Typhoon เอง เครื่องหมายการค้าเป็นของเจ้าของแต่ละราย
 

@@ -1,9 +1,10 @@
 /** What KeepTang knows about the user's money, one month at a time, and a question to an AI about it. */
 import { Actions, Bones, Box, Button, Dialog, Empty, Hint, IconButton, Item, Moai, Page, Problem as Wrong, Section, Stats, clock, day, monthName, type Toast } from "@noah/ui";
-import { ChevronLeft, ChevronRight, FileInput, Play, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileInput, Play, Trash2 } from "@noah/ui/signs";
 import { useRef, useState } from "react";
 import { api, type Problem, type Program, type Report } from "../api";
 import { problemText, type Language, type T } from "../i18n";
+import { statueOf } from "../programs/pictures";
 import type { Orders } from "../programs/usePrograms";
 import { AskAi } from "./AskAi";
 import { Categories, Months } from "./Charts";
@@ -60,7 +61,7 @@ export function MoneyPage({ programs, orders, language, say, t, onAi }: { progra
     return (
       <Page title={t("page.money")} narrow>
         {!loaded ? <Bones label={t("checking")} /> : (
-          <Empty picture={<Moai of="keeptang" size={120} />} title={t("money.empty")} text={<>{keepTang?.android === false && <>{t("money.sync")}<br /><br /></>}{t("money.how")}</>}>
+          <Empty picture={<Moai of={statueOf("keeptang")} size={140} />} title={t("money.empty")} text={<>{keepTang?.android === false && <>{t("money.sync")}<br /><br /></>}{t("money.how")}</>}>
             {open && <Button kind="primary" icon={Play} onClick={() => orders.run(open, api.open(open.id))}>{t("openIt", { name: open.name })}</Button>}
             <OpenFile first={!open} language={language} say={say} t={t} />
           </Empty>

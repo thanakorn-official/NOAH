@@ -1,12 +1,12 @@
 /** What there is to do about the programs, above them: new versions, a program that moved into another, no internet.
  *  Nothing when all is well. */
-import { Actions, Box, Button, Hint, Item, Mark, Note, Progress, type SelfUpdate } from "@noah/ui";
-import { CloudOff, CornerDownRight, Download, Play, Plug, RefreshCw } from "lucide-react";
+import { Actions, Box, Button, Hint, Item, Moai, Note, Progress, type SelfUpdate } from "@noah/ui";
+import { CloudOff, CornerDownRight, Download, Play, Plug, RefreshCw } from "@noah/ui/signs";
 import { useState } from "react";
 import { api, type Overview, type Program } from "../api";
 import type { Key, T } from "../i18n";
 import { headline, outdated, status } from "./model";
-import { markOf } from "./pictures";
+import { statueOf } from "./pictures";
 import type { Orders } from "./usePrograms";
 
 const STEPS: ReadonlyArray<readonly [title: Key, text: Key]> = [["step.pick", "step.pickHint"], ["step.install", "step.installHint"], ["step.open", "step.openHint"]];
@@ -15,6 +15,7 @@ const STEPS: ReadonlyArray<readonly [title: Key, text: Key]> = [["step.pick", "s
 export function FirstSteps({ t, onAi }: { t: T; onAi: () => void }) {
   return (
     <section className="first" aria-label={t("steps")}>
+      <Moai of={statueOf("noah")} unit={74} />
       <h2>{t("steps")}</h2>
       <ol>
         {STEPS.map(([title, text], index) => (
@@ -50,7 +51,7 @@ export function Attention({ overview: { programs, version, checking }, self, ord
   const rows = (
     <Box label={t("news.title", { count })}>
       {all.map((program) => (
-        <Item key={program.id} picture={<Mark of={markOf(program.id)} size={36} />} title={fromTo(program.name, program.installed ?? "", program.latest?.version ?? "", t)}
+        <Item key={program.id} picture={<Moai of={statueOf(program.id)} size={40} />} title={fromTo(program.name, program.installed ?? "", program.latest?.version ?? "", t)}
           text={program.latest && headline(program.latest.notes)}
           end={program.work ? <Progress text={t(status(program).key, { percent: status(program).percent ?? 0 })} percent={status(program).percent} /> : (
             <>
@@ -60,7 +61,7 @@ export function Attention({ overview: { programs, version, checking }, self, ord
           )} />
       ))}
       {own && (
-        <Item picture={<Mark of="noah" size={36} />} title={fromTo("NOAH", version, own.version, t)} text={t("news.selfHint")}
+        <Item picture={<Moai of={statueOf("noah")} size={40} />} title={fromTo("NOAH", version, own.version, t)} text={t("news.selfHint")}
           end={own.step === "downloading" ? <Progress text={t("state.downloading", { percent: own.percent })} percent={own.percent} />
             : <Button small kind={alone ? "primary" : "soft"} disabled={working} aria-label={`${t("updateShort")} NOAH`} onClick={() => void api.installSelfUpdate()}>{t("updateShort")}</Button>} />
       )}
@@ -77,7 +78,7 @@ export function Attention({ overview: { programs, version, checking }, self, ord
       {count > 0 && (
         <section className="news" aria-label={t("news.title", { count })}>
           <header>
-            {!listed && <span className="news-marks" aria-hidden="true">{[...all.map(({ id }) => markOf(id)), ...(own ? ["noah" as const] : [])].slice(0, 4).map((mark) => <Mark key={mark} of={mark} size={30} />)}</span>}
+            {!listed && <span className="news-marks" aria-hidden="true">{[...all.map(({ id }) => id), ...(own ? ["noah"] : [])].slice(0, 4).map((id) => <Moai key={id} of={statueOf(id)} unit={19} />)}</span>}
             <div>
               <h2>{t("news.title", { count })}</h2>
               {!listed && <Hint>{[...all.map(({ name }) => name), ...(own ? ["NOAH"] : [])].join(", ")}</Hint>}

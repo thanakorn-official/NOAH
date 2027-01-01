@@ -1,6 +1,6 @@
 {
   "name": "noah-hub",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.7",
@@ -10,7 +10,7 @@
     "tauri": "tauri",
     "vite": "vite",
     "gallery": "vite packages/ui/gallery --port 1429",
-    "icons": "node scripts/icons.mjs",
+    "icons": "python art/icons.py",
     "notices": "node scripts/notices.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
@@ -18,12 +18,10 @@
   "dependencies": {
     "@noah/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
-    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
     "@tauri-apps/cli": "^2.13.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

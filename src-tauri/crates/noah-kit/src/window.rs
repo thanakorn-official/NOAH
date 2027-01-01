@@ -83,8 +83,8 @@ fn open_within<T>(
 /// `--ground` in `tokens.css` of the shared look.
 fn ground(theme: Theme) -> Color {
     match theme {
-        Theme::Dark => Color(0x14, 0x12, 0x16, 255),
-        _ => Color(0xee, 0xec, 0xef, 255),
+        Theme::Dark => Color(0x12, 0x13, 0x14, 255),
+        _ => Color(0xef, 0xf1, 0xf3, 255),
     }
 }
 

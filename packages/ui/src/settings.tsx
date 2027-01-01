@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { About } from "./About";
 import { Button } from "./Button";
 import { Choice, Switch } from "./controls";
-import type { MarkName } from "./marks";
 import { Box, Item, Page, Section } from "./page";
-import { Mark, Progress } from "./pictures";
+import { Moai, Progress } from "./pictures";
+import type { Statue } from "./statues/statue";
 
 /** The newer version of a program itself, as noah-kit tells of it. */
 export type SelfUpdate =
@@ -32,7 +32,7 @@ const WORDS = {
 } as const;
 const fill = (text: string, values: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
 
-interface Program { of: MarkName; name: string; version: string; language: "th" | "en" }
+interface Program { of: Statue; name: string; version: string; language: "th" | "en" }
 interface Updating {
   update: SelfUpdate;
   /** Whether it goes on by itself. */
@@ -47,7 +47,7 @@ export function Updates({ of, name, version, language, update, auto, onAuto, onC
   const text = update.step === "failed" ? words[update.reason] : fill(words[update.step], { ...update });
   return (
     <Box plain>
-      <Item plain picture={<Mark of={of} size={36} />} title={`${name} ${version}`} text={update.step === "downloading" ? undefined : <span role="status">{text}</span>}
+      <Item plain picture={<Moai of={of} size={40} />} title={`${name} ${version}`} text={update.step === "downloading" ? undefined : <span role="status">{text}</span>}
         end={update.step === "downloading" ? <Progress text={text} percent={update.percent} />
           : newer ? <Button kind="primary" onClick={onInstall}>{fill(words.update, { version: update.version })}</Button>
             : <Button disabled={update.step === "checking"} onClick={onCheck}>{words.check}</Button>} />

@@ -1,9 +1,9 @@
 /** How NOAH looks and works, its own updates, and who made it all. */
-import { About, Box, Choice, Item, Mark, Page, Section, Switch, Updates, type SelfUpdate, type Toast } from "@noah/ui";
+import { About, Box, Choice, Item, Moai, Page, Section, Switch, Updates, type SelfUpdate, type Toast } from "@noah/ui";
 import licence from "../../LICENSE?raw";
 import { api, type Overview, type Settings } from "../api";
 import { problemText, type Key, type T } from "../i18n";
-import { markOf } from "../programs/pictures";
+import { statueOf } from "../programs/pictures";
 
 const notices = () => import("../../THIRD_PARTY_NOTICES.txt?raw").then((file) => file.default);
 
@@ -31,14 +31,14 @@ export function SettingsPage({ overview, self, t, save, say, onChanged }: {
         </Box>
       </Section>
       <Section title={t("settings.updates")}>
-        <Updates of="noah" name="NOAH" version={version} language={language} update={self} auto={settings.updateNoah} onAuto={(updateNoah) => save({ updateNoah })} onCheck={() => void api.check()} onInstall={() => void api.installSelfUpdate()} />
+        <Updates of={statueOf("noah")} name="NOAH" version={version} language={language} update={self} auto={settings.updateNoah} onAuto={(updateNoah) => save({ updateNoah })} onCheck={() => void api.check()} onInstall={() => void api.installSelfUpdate()} />
       </Section>
       <Section title={t("settings.about")}>
-        <About of="noah" name="NOAH" version={version} language={language} licence={licence} parts={notices} note={t("about.trademarks")} />
+        <About of={statueOf("noah")} name="NOAH" version={version} language={language} licence={licence} parts={notices} note={t("about.trademarks")} />
       </Section>
       <Section title={t("about.programs")} hint={t("about.programsHint")}>
         <Box label={t("about.programs")}>
-          {programs.map((program) => <Item key={program.id} picture={<Mark of={markOf(program.id)} size={36} />} title={program.name} text={program.short[language]} end={<span className="versions">{program.installed ?? t("state.get")}</span>} />)}
+          {programs.map((program) => <Item key={program.id} picture={<Moai of={statueOf(program.id)} size={40} />} title={program.name} text={program.short[language]} end={<span className="versions">{program.installed ?? t("state.get")}</span>} />)}
         </Box>
       </Section>
     </Page>

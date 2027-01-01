@@ -1,61 +1,67 @@
 /* The measures and colours of every NOAH program.
 
-   Basalt: the greys carry the faint violet of the moai in NOAH's logo. One blue, the sea around their island, says
-   what to do next. Green, amber and red only tell of a state. Each pair of text and ground is at least 4.5:1, and
-   the edge of a field at least 3:1. Light and dark come from one definition through light-dark(); data-theme on
-   the root overrides what Windows says. Programs that are not web pages copy these values: see README.md. */
+   Stone and daylight: the greys are those of the statues, without a tint, and ink says what to do next. Colour belongs
+   to things: what a statue holds, and a state. Green is on, amber asks for care, red is off or cannot be undone. Each
+   pair of text and ground is at least 4.5:1, and the edge of a field at least 3:1. Light and dark come from one
+   definition through light-dark(); data-theme on the root overrides what Windows says. Programs that are not web
+   pages copy these values: see README.md. */
 :root {
   color-scheme: light dark;
 
-  /* Grounds, from the lowest up. The window is `ground`, a page lies on `surface`, what can be picked up is `raised`. */
-  --sunken: light-dark(#e6e3e7, #100e12);
-  --ground: light-dark(#eeecef, #141216);
-  --surface: light-dark(#faf9fa, #1b191d);
-  --raised: light-dark(#ffffff, #262329);
-  /* A wash over whatever is below. */
-  --hover: light-dark(rgb(29 26 31 / 6%), rgb(243 240 244 / 8%));
-  --press: light-dark(rgb(29 26 31 / 11%), rgb(243 240 244 / 14%));
-  --scrim: light-dark(rgb(29 26 31 / 34%), rgb(0 0 0 / 58%));
+  /* One ground for the whole window. What belongs together lies on `raised`; what floats over the page is `surface`. */
+  --sunken: light-dark(#e3e6e9, #0b0c0d);
+  --ground: light-dark(#eff1f3, #121314);
+  --surface: light-dark(#f7f8f9, #181a1c);
+  --raised: light-dark(#ffffff, #1e2023);
+  /* A wash over whatever is below: what can be pressed, what the mouse is on, what is pressed. */
+  --wash: light-dark(rgb(23 25 28 / 7.5%), rgb(242 243 244 / 10%));
+  --hover: light-dark(rgb(23 25 28 / 6%), rgb(242 243 244 / 8%));
+  --press: light-dark(rgb(23 25 28 / 13%), rgb(242 243 244 / 17%));
+  --scrim: light-dark(rgb(23 25 28 / 42%), rgb(0 0 0 / 62%));
 
-  /* Lines: between things, around a button, around what is typed in or chosen. */
-  --line: light-dark(#dfdbe1, #353138);
-  --line-2: light-dark(#cfcad2, #4a454f);
-  --edge: light-dark(#857d89, #7f7785);
+  /* Lines: between rows, where two grounds meet, around what is typed in or chosen. */
+  --line: light-dark(#e1e4e8, #303338);
+  --line-2: light-dark(#cdd1d6, #43474d);
+  --edge: light-dark(#747b84, #8a919a);
 
-  --ink: light-dark(#1d1a1f, #f3f0f4);
-  --ink-2: light-dark(#504a54, #c1bac5);
-  --ink-3: light-dark(#69626d, #9b93a0);
+  --ink: light-dark(#17191c, #f2f3f4);
+  --ink-2: light-dark(#4d535a, #b4bac1);
+  --ink-3: light-dark(#595f67, #9ca3ac);
 
-  --accent: light-dark(#1c5bd0, #8fb5ff);
-  --accent-ink: light-dark(#ffffff, #0e1a33);
-  --accent-soft: light-dark(#e3ecfd, #1d2a45);
-  --good: light-dark(#17703f, #74d49e);
-  --good-soft: light-dark(#dff2e6, #17301f);
-  --warn: light-dark(#875000, #f0b661);
-  --warn-soft: light-dark(#fcefd9, #35280f);
-  --danger: light-dark(#ad271b, #ff9d92);
-  --danger-soft: light-dark(#fbe7e4, #42201d);
+  /* What to do next, what is chosen, where the keyboard is. */
+  --accent: var(--ink);
+  --accent-ink: light-dark(#ffffff, #17191c);
+  --accent-soft: light-dark(#dfe3e7, #33373c);
+  --good: light-dark(#0f6e3c, #5fd695);
+  --good-soft: light-dark(#d9f1e3, #12331f);
+  --warn: light-dark(#875000, #f5b84d);
+  --warn-soft: light-dark(#fdecc8, #3a2a0b);
+  --danger: light-dark(#b3241a, #ff9488);
+  --danger-soft: light-dark(#fde4e1, #451c18);
   /* A switch that is live or cut off, as on the microphone's key. White text goes on both. */
-  --live: #28804f;
-  --live-side: #1a5a39;
-  --cut: #c0402f;
-  --cut-side: #862a1e;
+  --live: #14804a;
+  --live-side: #0b5530;
+  --cut: #cd2f20;
+  --cut-side: #8c1a10;
 
-  /* The two sides of a moai, and the slab it stands on. */
-  --stone-light: light-dark(#b9b2b7, #9d969c);
-  --stone-dark: light-dark(#938c94, #79727a);
-  --slab: light-dark(#4a464c, #3b373e);
+  /* The stone of the statues, and the two sides of the ledge they stand on. */
+  --stone-light: light-dark(#c4c5c6, #a5a7ab);
+  --stone-dark: light-dark(#86888d, #6f7278);
+  --ledge: light-dark(#ccd0d4, #3b3e42);
+  --ledge-front: light-dark(#aeb3b8, #25272a);
 
+  /* Names and large figures, and everything that is read. Both are drawn for Thai. */
+  --font-display: "LINE Seed Sans TH", "Anuphan Variable", "Anuphan", "Leelawadee UI", "Segoe UI", sans-serif;
   --font: "Anuphan Variable", "Anuphan", "Leelawadee UI", "Segoe UI", sans-serif;
   --mono: "Cascadia Code", Consolas, "Leelawadee UI", monospace;
   /* Seven sizes and no others. Thai stacks marks over and under its letters, so lines stay open. */
   --t-xs: 12.5px;
   --t-sm: 13.5px;
   --t-md: 15px;
-  --t-lg: 17px;
-  --t-xl: 20px;
-  --t-2xl: 26px;
-  --t-3xl: 34px;
+  --t-lg: 18px;
+  --t-xl: 22px;
+  --t-2xl: 30px;
+  --t-3xl: 44px;
 
   /* Steps of four. */
   --s-1: 4px;
@@ -65,43 +71,37 @@
   --s-5: 20px;
   --s-6: 24px;
   --s-7: 32px;
-  --s-8: 44px;
+  --s-8: 48px;
 
   /* The larger the thing, the rounder. */
   --r-control: 9px;
   --r-card: 14px;
-  --r-sheet: 18px;
+  --r-sheet: 20px;
 
   --h-small: 32px;
-  --h-control: 36px;
-  --h-large: 42px;
+  --h-control: 38px;
+  --h-large: 46px;
 
   /* Only what floats over something else has a shadow. */
-  --float: 0 0 0 1px light-dark(rgb(29 26 31 / 9%), rgb(243 240 244 / 13%)), 0 14px 36px -8px light-dark(rgb(29 26 31 / 26%), rgb(0 0 0 / 70%));
+  --float: 0 0 0 1px light-dark(rgb(23 25 28 / 7%), rgb(242 243 244 / 10%)), 0 18px 48px -12px light-dark(rgb(23 25 28 / 34%), rgb(0 0 0 / 80%));
 
   --quick: 110ms;
-  --calm: 220ms;
+  --calm: 240ms;
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* The names these had before 0.8.0. */
-  --sky: var(--ground);
-  --panel: var(--surface);
-  --field: var(--raised);
-  --round: var(--r-control);
-  --round-panel: var(--r-sheet);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* The colour of a program, as on its logo. Only the ground its moai stands on has it. */
-[data-of] { --of: var(--stone-dark); }
-[data-of="workspace"] { --of: #f7b52e; }
-[data-of="chat"] { --of: #4a7df0; }
-[data-of="deck"] { --of: #7464cf; }
-[data-of="keeptang"] { --of: #1c9c84; }
-[data-of="microphone"] { --of: #f0604a; }
-[data-of="cast"] { --of: #22aebf; }
-[data-of="multidesk"] { --of: #4a9df0; }
-[data-of="killterminal"] { --of: #8c868d; }
-[data-of="calendar"] { --of: #e2574c; }
-[data-of="battery"] { --of: #34a869; }
+/* The colour of a program, as on what its statue holds, and what can be read on it. */
+[data-of] { --of: var(--stone-dark); --on-of: #ffffff; }
+[data-of="noah"] { --of: #b9482f; }
+[data-of="workspace"] { --of: #f2a11a; --on-of: #17191c; }
+[data-of="chat"] { --of: #2459e6; }
+[data-of="deck"] { --of: #6a45e8; }
+[data-of="keeptang"] { --of: #f0aa12; --on-of: #17191c; }
+[data-of="microphone"] { --of: #14804a; }
+[data-of="cast"] { --of: #0b8aa1; }
+[data-of="multidesk"] { --of: #f5b31f; --on-of: #17191c; }
+[data-of="killterminal"] { --of: #17191c; --on-of: #6ff09a; }
+[data-of="calendar"] { --of: #d22f1e; }
+[data-of="battery"] { --of: #0c8a53; }

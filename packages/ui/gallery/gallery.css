@@ -1,10 +1,9 @@
-#root > main { padding: var(--s-6); display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--s-7); background: var(--surface); }
+#root > main { padding: var(--s-6); display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--s-7); background: var(--ground); }
 #root > main > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); align-content: start; }
 #root > main > section > h2 { font-size: var(--t-md); font-weight: 600; }
 #root > main > section[data-wide] { grid-column: 1 / -1; }
 .stones { overflow: hidden; display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-4); }
-.stands { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--s-3); }
-.stands .ui-stand { height: 128px; border-radius: var(--r-card); }
+.signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: var(--s-2); }
 .colours { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); font-size: var(--t-sm); }
 .colours li { display: flex; align-items: center; gap: var(--s-2); }
 .colours span { flex: none; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); }

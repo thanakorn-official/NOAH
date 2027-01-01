@@ -1,6 +1,6 @@
 /** The window: where one can go, the open page, and what is asked, found or said over it. */
-import { Button, Dialog, Finder, Mark, Moai, Shell, Toasts, useToasts, type Found, type Place } from "@noah/ui";
-import { Download, FolderLock, LayoutGrid, Moon, Plug, RefreshCw, Search, Settings as Gear, Sun, SunMoon, Wallet } from "lucide-react";
+import { Button, Dialog, Finder, Moai, Shell, Toasts, useToasts, type Found, type Place } from "@noah/ui";
+import { Download, FolderLock, LayoutGrid, Moon, Plug, RefreshCw, Search, Settings as Gear, Sun, SunMoon, Wallet } from "@noah/ui/signs";
 import { useEffect, useState } from "react";
 import { AiPage } from "./ai/AiPage";
 import { api, type Settings } from "./api";
@@ -8,7 +8,7 @@ import { FilesPage } from "./files/FilesPage";
 import { problemText, translator, type Key, type Language } from "./i18n";
 import { MoneyPage } from "./money/MoneyPage";
 import { names, outdated } from "./programs/model";
-import { markOf } from "./programs/pictures";
+import { statueOf } from "./programs/pictures";
 import { ProgramsPage, statusText } from "./programs/ProgramsPage";
 import { usePrograms } from "./programs/usePrograms";
 import { SettingsPage } from "./settings/SettingsPage";
@@ -70,7 +70,7 @@ export function App() {
 
   const found = (): Found[] => [
     ...programs.map((program): Found => ({
-      id: program.id, kind: t("page.programs"), title: program.name, hint: program.installed && !program.work ? t("open") : statusText(program, t), picture: <Mark of={markOf(program.id)} size={26} />,
+      id: program.id, kind: t("page.programs"), title: program.name, hint: program.installed && !program.work ? t("open") : statusText(program, t), picture: <Moai of={statueOf(program.id)} size={30} />,
       run: () => { if (program.installed && !program.work) orders.run(program, api.open(program.id)); else { go("programs"); setDetails(program.id); } },
     })),
     ...[...PLACES.map(({ id, name, icon }) => ({ id, name: t(name), icon })), settingsPlace].map(({ id, name, icon: Sign }, at): Found => ({ id, kind: t("find.places"), title: name, picture: <Sign size={20} />, keys: `Ctrl ${at + 1}`, run: () => go(id) })),
@@ -81,7 +81,7 @@ export function App() {
 
   return (
     <>
-      <Shell brand={<><Moai of="noah" size={28} /><span>NOAH</span></>} label={t("pages")} skip={t("skip")} at={page} onGo={go}
+      <Shell brand={<><Moai of={statueOf("noah")} size={38} /><span>NOAH</span></>} label={t("pages")} skip={t("skip")} at={page} onGo={go}
         search={{ name: t("find"), keys: "Ctrl K", icon: Search, run: () => setFinding(true) }}
         places={PLACES.map((place) => ({ ...place, name: t(place.name), short: t(place.short), ...(place.id === "programs" ? { count: all.length + newer, counted: t("news.title", { count: all.length + newer }) } : {}) }))}
         foot={[settingsPlace]}>

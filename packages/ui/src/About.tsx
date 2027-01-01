@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { MarkName } from "./marks";
-import { Mark } from "./pictures";
+import { Moai } from "./pictures";
+import type { Statue } from "./statues/statue";
 
 const WORDS = {
   th: {
@@ -19,14 +19,14 @@ const WORDS = {
  *  program's LICENSE; `parts` gets that of its THIRD_PARTY_NOTICES.txt, which is long, once it is asked for.
  *  Without `version` the page says it elsewhere. */
 export function About({ of, name, version, language, licence, parts, note }: {
-  of: MarkName; name: string; version?: string; language: "th" | "en"; licence: string; parts: () => Promise<string>; note?: string;
+  of: Statue; name: string; version?: string; language: "th" | "en"; licence: string; parts: () => Promise<string>; note?: string;
 }) {
   const words = WORDS[language];
   const [list, setList] = useState<string | null>(null);
   return (
     <section className="ui-about">
       <header>
-        <Mark of={of} size={64} />
+        <Moai of={of} size={112} />
         <div><h2>{name}</h2>{version && <p>{words.version.replace("{version}", version)}</p>}</div>
       </header>
       <p><strong>© 2026 Thanakorn Ruenayu</strong><br />{words.made}<br /><span className="ui-about-link">github.com/thanakorn-official</span></p>

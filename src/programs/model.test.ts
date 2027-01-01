@@ -10,9 +10,9 @@ const program = (change: Partial<Program>): Program => ({
   ...change,
 });
 
-test("a program not released yet is buried and offers nothing", () => {
+test("a program not released yet is a ghost and offers nothing", () => {
   const soon = program({ soon: true, latest: null });
-  expect([stance(soon), status(soon).key, actions(soon)]).toEqual(["buried", "state.soon", []]);
+  expect([stance(soon), status(soon).key, actions(soon)]).toEqual(["ghost", "state.soon", []]);
 });
 
 test("a program that is not here can be installed", () => {

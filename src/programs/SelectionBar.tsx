@@ -1,6 +1,6 @@
 /** What can be done with the chosen programs at once, floating at the foot of the page. */
 import { Box, Button, Dialog, Several, Switch } from "@noah/ui";
-import { Download, Play, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { Download, Play, SlidersHorizontal, Trash2, X } from "@noah/ui/signs";
 import { useState } from "react";
 import { api, type Program } from "../api";
 import type { T } from "../i18n";

@@ -4,10 +4,10 @@ import type { Guest, Program } from "../api";
 import type { Key } from "../i18n";
 import { blocks } from "./notes";
 
-/** How a program stands on its ground. One that can be had looks as good as one that is here: whether it is
+/** How a program stands on its shelf. One that can be had looks as good as one that is here: whether it is
  *  shows on its button. */
 export function stance(program: Program): MoaiState {
-  return program.soon ? "buried" : "whole";
+  return program.soon ? "ghost" : "whole";
 }
 
 export function status(program: Program): { key: Key; percent?: number } {
