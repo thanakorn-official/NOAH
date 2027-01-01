@@ -972,7 +972,7 @@ fn forget_gemini() -> Answer {
 /// Its absence proves nothing: these programs also take keys from elsewhere.
 fn has_entries(file: &str) -> Option<bool> {
     let json = json_in(&std::env::home_dir()?.join(file))?;
-    (json.as_object()?.len() > 0).then_some(true)
+    (!json.as_object()?.is_empty()).then_some(true)
 }
 
 /// The settings of these programs are JSON with comments, some of which they write themselves.
