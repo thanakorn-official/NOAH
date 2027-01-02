@@ -75,7 +75,7 @@ Multi-Desk รวมเข้าไปใน Cast แล้วตั้งแต
 - **จัดการ CLI**: ออกจากระบบ ถอนการติดตั้ง และเพิ่มได้หลายบัญชีใน Claude Code, Codex, Gemini CLI และ Antigravity CLI แล้วเลือกว่าจะใช้บัญชีไหน
 - **ลงชื่อเข้าใช้เสร็จแล้วรู้เอง**: สถานะและโควตาในหน้าต่างเปลี่ยนตามโดยไม่ต้องกดตรวจใหม่
 - **แชตผ่าน CLI**: Claude Code, Codex และ Antigravity CLI ใช้บัญชีที่ลงชื่อเข้าใช้ไว้ ไม่ต้องมีคีย์
-- **โควตาที่ใช้ไป**: Claude Code, Codex และ Antigravity CLI
+- **โควตาที่ใช้ไป**: Claude Code, Codex, Antigravity CLI และ GitHub Copilot CLI
 - **API**: มีผู้ให้บริการให้เลือก 18 ราย หรือใส่ที่อยู่ของคุณเองที่ใช้รูปแบบเดียวกับ OpenAI คีย์เก็บใน Credential Manager ของ Windows
 
 ## ให้ AI ทำงานกับไฟล์

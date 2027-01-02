@@ -6,9 +6,12 @@ use serde::Serialize;
 use serde_json::Value;
 use std::process::Stdio;
 use std::time::Duration;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 const LIMIT: Duration = Duration::from_secs(30);
+/// No answer of a program is nearly as long.
+const LONGEST: usize = 4 << 20;
+const MONTH: u32 = 43_200;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -203,6 +206,141 @@ fn parse_antigravity(json: &str) -> Option<Usage> {
     (!limits.is_empty()).then_some(Usage { plan: None, limits })
 }
 
+/// Copilot tells it to programs that start it as a server, the way GitHub's own SDK does.
+pub async fn copilot(exe: &Exe) -> Option<Usage> {
+    let args = [
+        "--headless",
+        "--no-auto-update",
+        "--log-level",
+        "none",
+        "--stdio",
+    ];
+    let ask = async {
+        let mut child = run::quiet(exe, &args)
+            .stdin(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()?;
+        let mut input = child.stdin.take()?;
+        let question = r#"{"jsonrpc":"2.0","id":1,"method":"account.getQuota","params":{}}"#;
+        let message = format!("Content-Length: {}\r\n\r\n{question}", question.len());
+        input.write_all(message.as_bytes()).await.ok()?;
+        let mut answers = BufReader::new(child.stdout.take()?);
+        loop {
+            let answer = message_from(&mut answers).await?;
+            if answer["id"] == 1 && answer["method"].is_null() {
+                // `input` stays open until here: the server ends with it.
+                drop(input);
+                return parse_copilot(&answer["result"]);
+            }
+        }
+    };
+    tokio::time::timeout(LIMIT, ask).await.ok()?
+}
+
+/// One message of those that say their length first.
+async fn message_from(from: &mut (impl AsyncBufRead + Unpin)) -> Option<Value> {
+    let mut length = None;
+    loop {
+        let mut line = String::new();
+        if from.read_line(&mut line).await.ok()? == 0 {
+            return None;
+        }
+        let line = line.trim();
+        if line.is_empty() {
+            break;
+        }
+        if let Some((name, value)) = line.split_once(':')
+            && name.eq_ignore_ascii_case("content-length")
+        {
+            length = value.trim().parse::<usize>().ok();
+        }
+    }
+    let mut body = vec![0; length.filter(|length| *length <= LONGEST)?];
+    from.read_exact(&mut body).await.ok()?;
+    serde_json::from_slice(&body).ok()
+}
+
+/// Newer ones have `meters`, all have the monthly `quotaSnapshots`. What is unlimited has nothing to show.
+fn parse_copilot(answer: &Value) -> Option<Usage> {
+    let months = answer["quotaSnapshots"].as_object();
+    let month = |id: &str| months.and_then(|months| months.get(id));
+    let meters = answer["meters"].as_array().filter(|all| !all.is_empty());
+    let mut limits = Vec::new();
+    let mut add = |id: &str, left: &Value, resets: &Value, minutes: Option<u32>| {
+        // Suggestions while typing in an editor: the CLI has none. And what the plan has nothing of is not used up.
+        let none = month(id).is_some_and(|month| month["entitlementRequests"] == 0);
+        if id == "completions" || none {
+            return;
+        }
+        let Some(left) = left.as_f64() else { return };
+        limits.push(Limit {
+            minutes,
+            scope: copilot_scope(id),
+            used_percent: percent(100.0 - left),
+            resets_at: resets.as_str().and_then(moment),
+        });
+    };
+    if let Some(meters) = meters {
+        for meter in meters.iter().filter(|meter| meter["unlimited"] != true) {
+            let Some(id) = meter["id"].as_str() else {
+                continue;
+            };
+            let length = meter["windowDuration"].as_str().and_then(minutes_of);
+            let length = length.or_else(|| month(id).map(|_| MONTH));
+            add(id, &meter["percentRemaining"], &meter["resetsAt"], length);
+        }
+    } else {
+        for (id, month) in months.into_iter().flatten() {
+            if month["isUnlimitedEntitlement"] != true {
+                let left = &month["remainingPercentage"];
+                add(id, left, &month["resetDate"], Some(MONTH));
+            }
+        }
+    }
+    // The requests that the plan is about come first.
+    limits.sort_by_key(|limit| limit.scope.is_some());
+    (!limits.is_empty()).then_some(Usage { plan: None, limits })
+}
+
+fn copilot_scope(id: &str) -> Option<String> {
+    if id == "premium_interactions" {
+        return None;
+    }
+    let words = id.replace("ai_", "AI_").replace('_', " ");
+    let mut letters = words.chars();
+    let first = letters.next()?;
+    Some(first.to_uppercase().chain(letters).collect())
+}
+
+/// A time, or the day on which it is.
+fn moment(text: &str) -> Option<i64> {
+    if let Ok(time) = chrono::DateTime::parse_from_rfc3339(text) {
+        return Some(time.timestamp_millis());
+    }
+    let day = text.parse::<NaiveDate>().ok()?;
+    Some(day.and_time(NaiveTime::MIN).and_utc().timestamp_millis())
+}
+
+/// The length of a window as ISO 8601 writes it: P1M, P1W, PT5H.
+fn minutes_of(text: &str) -> Option<u32> {
+    let rest = text.strip_prefix('P')?;
+    let (rest, hours) = match rest.strip_prefix('T') {
+        Some(rest) => (rest, true),
+        None => (rest, false),
+    };
+    let (at, unit) = rest.char_indices().last()?;
+    let each = match (unit, hours) {
+        ('M', false) => MONTH,
+        ('W', false) => 10_080,
+        ('D', false) => 1_440,
+        ('H', true) => 60,
+        ('M', true) => 1,
+        _ => return None,
+    };
+    rest[..at].parse::<u32>().ok()?.checked_mul(each)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -260,6 +398,62 @@ mod tests {
             assert_eq!(claude_time(text, now), Some(at(wanted)), "{text}");
         }
         assert_eq!(claude_time("Mon 9am", now), None);
+    }
+
+    #[test]
+    fn copilot_is_read() {
+        let limit = |scope: Option<&str>, minutes, used_percent, resets_at| Limit {
+            minutes,
+            scope: scope.map(String::from),
+            used_percent,
+            resets_at,
+        };
+        let snapshot = |all: bool, has: i64, left: f64| {
+            json!({ "isUnlimitedEntitlement": all, "entitlementRequests": has, "usedRequests": 1,
+                "remainingPercentage": left, "overage": 0, "resetDate": "2027-02-01T00:00:00Z" })
+        };
+        let february = Some(1_801_440_000_000);
+        let old = json!({ "quotaSnapshots": { "chat": snapshot(false, 50, 90.0), "completions": snapshot(false, 2000, 0.0),
+            "premium_interactions": snapshot(false, 300, 37.6) } });
+        let expected = [
+            limit(None, Some(43_200), 62, february),
+            limit(Some("Chat"), Some(43_200), 10, february),
+        ];
+        assert_eq!(parse_copilot(&old).unwrap().limits, expected);
+        let paid = json!({ "meters": [
+                { "id": "chat", "unlimited": true, "percentRemaining": null },
+                { "id": "premium_interactions", "unlimited": false, "percentRemaining": -4.0, "resetsAt": "2027-02-01" },
+                { "id": "ai_credits", "unlimited": false, "percentRemaining": 80, "windowDuration": "P1W" },
+                { "id": "other", "unlimited": false, "percentRemaining": null }],
+            "quotaSnapshots": { "chat": snapshot(true, -1, 100.0), "premium_interactions": snapshot(false, 300, -4.0) } });
+        let expected = [
+            limit(None, Some(43_200), 100, february),
+            limit(Some("AI credits"), Some(10_080), 20, None),
+        ];
+        assert_eq!(parse_copilot(&paid).unwrap().limits, expected);
+        let nothing = json!({ "meters": [], "quotaSnapshots": { "chat": snapshot(true, -1, 100.0),
+            "premium_interactions": snapshot(false, 0, 0.0) } });
+        assert_eq!(parse_copilot(&nothing), None);
+        assert_eq!(parse_copilot(&Value::Null), None);
+        let lengths = ["P1M", "PT5H", "P7D", "P", "", "PT1Q"].map(minutes_of);
+        assert_eq!(
+            lengths,
+            [Some(43_200), Some(300), Some(10_080), None, None, None]
+        );
+    }
+
+    #[tokio::test]
+    async fn messages_say_their_length_first() {
+        let text = "Content-Length: 8\r\n\r\n{\"id\":1}content-length: 11\r\nX: y\r\n\r\n{\"a\":\"\u{e01}\"}";
+        let mut from = text.as_bytes();
+        assert_eq!(message_from(&mut from).await, Some(json!({ "id": 1 })));
+        assert_eq!(
+            message_from(&mut from).await,
+            Some(json!({ "a": "\u{e01}" }))
+        );
+        assert_eq!(message_from(&mut from).await, None);
+        let mut long = "Content-Length: 99999999999\r\n\r\n{}".as_bytes();
+        assert_eq!(message_from(&mut long).await, None);
     }
 
     #[test]

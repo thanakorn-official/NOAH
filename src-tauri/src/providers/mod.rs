@@ -646,6 +646,7 @@ impl Providers {
             let (usage, name) = match id {
                 "claude" => (usage::claude(&exe).await?, None),
                 "codex" => usage::codex(&exe).await?,
+                "copilot" => (usage::copilot(&exe).await?, None),
                 _ => (usage::antigravity(&exe).await?, None),
             };
             if self.accounts.active(id) != account {
@@ -657,7 +658,12 @@ impl Providers {
             self.change(app, id, |state| state.usage = Some(usage));
             Some(())
         };
-        tokio::join!(ask("claude"), ask("codex"), ask("antigravity"));
+        tokio::join!(
+            ask("claude"),
+            ask("codex"),
+            ask("antigravity"),
+            ask("copilot")
+        );
         *read = Some(Instant::now());
     }
 

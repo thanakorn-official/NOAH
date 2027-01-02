@@ -2631,7 +2631,7 @@ dependencies = [
 
 [[package]]
 name = "noah-files"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2643,7 +2643,7 @@ dependencies = [
 
 [[package]]
 name = "noah-hub"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2674,7 +2674,7 @@ dependencies = [
 
 [[package]]
 name = "noah-kit"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "png",
  "serde",
@@ -2690,7 +2690,7 @@ dependencies = [
 
 [[package]]
 name = "noah-pairs"
-version = "0.13.0"
+version = "0.13.1"
 dependencies = [
  "getrandom 0.3.4",
  "noah-files",

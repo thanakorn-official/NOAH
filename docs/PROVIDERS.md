@@ -14,7 +14,7 @@
 |---|---|
 | `POST /chat/completions` | รูปแบบเดียวกับ OpenAI รวมถึง `stream` ใช้ SDK ของ OpenAI ได้โดยตั้ง base URL เป็น `url` และคีย์เป็น `token` |
 | `GET /models` | โมเดลที่ใช้ได้ `{ "data": [{ "id": "claude/haiku", "name": "Claude Code Haiku", "tools": false }] }` `tools` บอกว่าส่งเครื่องมือไปในคำขอแชตได้ไหม (API ได้ CLI ไม่ได้) ตัวแรกคือค่าเริ่มต้น เรียงจาก API แล้วตามด้วย CLI |
-| `GET /usage` | โควตาที่ใช้ไปของ Claude Code, Codex และ Antigravity CLI ถามใหม่ไม่ถี่กว่าทุก 5 นาที ครั้งแรกอาจใช้เวลาหลายวินาที |
+| `GET /usage` | โควตาที่ใช้ไปของ Claude Code, Codex, Antigravity CLI และ GitHub Copilot CLI ถามใหม่ไม่ถี่กว่าทุก 5 นาที ครั้งแรกอาจใช้เวลาหลายวินาที |
 | `GET /programs` | โปรแกรมที่ติดตั้งอยู่ `{ "programs": [{ "id": "cast", "name": "Cast" }] }` |
 | `POST /programs/<id>/open` | เปิดโปรแกรมนั้น ได้ 204 หรือ 404 เมื่อไม่ได้ติดตั้ง |
 | `GET /tools` | เครื่องมือทำงานกับไฟล์ `{ "tools": [{ "name", "description", "inputSchema", "annotations" }] }` รูปแบบเดียวกับ MCP |
