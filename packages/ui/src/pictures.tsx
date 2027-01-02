@@ -30,8 +30,8 @@ export function Ledge({ children }: { children: ReactNode }) {
 }
 
 /** Statues side by side on one ledge, which goes on to the end of the row. Each has at least `place` pixels. */
-export function Shelf({ label, place = 150, children }: { label?: string; place?: number; children: ReactNode }) {
-  return <ul className="ui-shelf" aria-label={label} style={{ "--place": `${place}px` } as CSSProperties}>{children}</ul>;
+export function Shelf({ label, place = 150, most, children }: { label?: string; place?: number; most?: number; children: ReactNode }) {
+  return <ul className="ui-shelf" aria-label={label} data-most={most} style={{ "--place": `${place}px`, "--most": most } as CSSProperties}>{children}</ul>;
 }
 
 /** One place on the shelf: what stands there, under the ledge what is said about it, and below that what can be done

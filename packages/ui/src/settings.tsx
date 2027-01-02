@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { About } from "./About";
 import { Button } from "./Button";
 import { Choice, Switch } from "./controls";
-import { Box, Item, Page, Section } from "./page";
+import { Box, Columns, Item, Page, Section } from "./page";
 import { Moai, Progress } from "./pictures";
 import type { Statue } from "./statues/statue";
 
@@ -70,7 +70,8 @@ export function Settings({ of, name, version, language, onLanguage, start, work,
   const words = WORDS[language];
   const program = { of, name, version, language };
   return (
-    <Page narrow title={words.settings} {...(onClose ? { close: { name: words.close, run: onClose } } : {})}>
+    <Page title={words.settings} {...(onClose ? { close: { name: words.close, run: onClose } } : {})}>
+      <Columns>
       {children}
       <Section title={start ? words.work : words.look}>
         <Box plain>
@@ -81,7 +82,8 @@ export function Settings({ of, name, version, language, onLanguage, start, work,
       </Section>
       <Section title={words.updates}><Updates {...program} {...updating} /></Section>
       {rest}
-      <Section title={fill(words.about, { name })}><About {...program} licence={licence} parts={parts} {...(note ? { note } : {})} /></Section>
+      <Section wide title={fill(words.about, { name })}><About {...program} licence={licence} parts={parts} {...(note ? { note } : {})} /></Section>
+      </Columns>
     </Page>
   );
 }

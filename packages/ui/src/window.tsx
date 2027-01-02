@@ -30,6 +30,8 @@ export interface Place<P extends string> {
   tone?: "warn";
   /** Said quietly beside the name, such as `3/12`. */
   note?: string | undefined;
+  /** A group of places begins with this one, and this is what the group is called. */
+  begins?: string | undefined;
 }
 
 /** Where a `Side` goes: over the edge of the window, wherever on the page it is written. */
@@ -69,8 +71,9 @@ export function Shell<P extends string>({ brand, head, search, label, skip, more
   );
   const list = (items: readonly Place<P>[], isFoot?: boolean) => (
     <ul className={isFoot ? "ui-nav-foot" : undefined}>
-      {items.map(({ id, name, short, icon: Sign, count, counted, tone, note }) => (
-        <li key={id}>
+      {items.map(({ id, name, short, icon: Sign, count, counted, tone, note, begins }) => (
+        <li key={id} data-begins={begins ? "" : undefined}>
+          {begins && <span className="ui-nav-kind">{begins}</span>}
           <button type="button" className="ui-nav-go" data-to={id} title={signs ? name : undefined} aria-label={count && counted ? `${name}, ${counted}` : name} aria-current={at === id ? "page" : undefined} onClick={() => onGo(id)}>
             <Sign size={20} aria-hidden="true" />
             <span>{name}</span>

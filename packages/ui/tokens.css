@@ -25,8 +25,8 @@
   --edge: light-dark(#747b84, #8a919a);
 
   --ink: light-dark(#17191c, #f2f3f4);
-  --ink-2: light-dark(#4d535a, #b4bac1);
-  --ink-3: light-dark(#595f67, #9ca3ac);
+  --ink-2: light-dark(#434950, #c0c6cc);
+  --ink-3: light-dark(#565c64, #a3aab2);
 
   /* What to do next, what is chosen, where the keyboard is. */
   --accent: var(--ink);
@@ -55,12 +55,12 @@
   --font: "Anuphan Variable", "Anuphan", "Leelawadee UI", "Segoe UI", sans-serif;
   --mono: "Cascadia Code", Consolas, "Leelawadee UI", monospace;
   /* Seven sizes and no others. Thai stacks marks over and under its letters, so lines stay open. */
-  --t-xs: 12.5px;
-  --t-sm: 13.5px;
-  --t-md: 15px;
-  --t-lg: 18px;
-  --t-xl: 22px;
-  --t-2xl: 30px;
+  --t-xs: 13px;
+  --t-sm: 14.5px;
+  --t-md: 16px;
+  --t-lg: 20px;
+  --t-xl: 24px;
+  --t-2xl: 32px;
   --t-3xl: 44px;
 
   /* Steps of four. */
@@ -72,14 +72,16 @@
   --s-6: 24px;
   --s-7: 32px;
   --s-8: 48px;
+  /* Between two groups of a page: three times what is between the things in one, so that it is plain what belongs together. */
+  --s-group: 40px;
 
   /* The larger the thing, the rounder. */
   --r-control: 9px;
   --r-card: 14px;
   --r-sheet: 20px;
 
-  --h-small: 32px;
-  --h-control: 38px;
+  --h-small: 34px;
+  --h-control: 40px;
   --h-large: 46px;
 
   /* Only what floats over something else has a shadow. */

@@ -36,10 +36,16 @@ export function Page({ title, lead, actions, picture, narrow, fill, close, child
   );
 }
 
+/** Parts of a page beside each other where there is room for two, read from left to right and then down. Put parts of about
+ *  the same height next to each other; a `wide` one has a row of its own. */
+export function Columns({ children }: { children: ReactNode }) {
+  return <div className="ui-columns">{children}</div>;
+}
+
 /** A part of a page under its own name, with `also` said small beside that. */
-export function Section({ title, also, hint, actions, children }: { title: string; also?: string; hint?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+export function Section({ title, also, hint, actions, wide, children }: { title: string; also?: string; hint?: ReactNode; actions?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <section className="ui-section" aria-label={title}>
+    <section className="ui-section" aria-label={title} data-wide={wide ? "" : undefined}>
       <header>
         <div><h2>{title}{also && <> <small>{also}</small></>}</h2>{hint && <Hint>{hint}</Hint>}</div>
         {actions && <div className="ui-actions">{actions}</div>}
@@ -49,9 +55,10 @@ export function Section({ title, also, hint, actions, children }: { title: strin
   );
 }
 
-/** Things of one kind in rows: `Item`s in a list, or switches and choices with `plain`. */
-export function Box({ plain, label, children }: { plain?: boolean; label?: string; children: ReactNode }) {
-  return plain ? <div className="ui-box">{children}</div> : <ul className="ui-box" aria-label={label}>{children}</ul>;
+/** Things of one kind in rows: `Item`s in a list, or switches and choices with `plain`. Short ones that are many can lie in a
+ *  `grid`, each on a piece of its own. */
+export function Box({ plain, grid, label, children }: { plain?: boolean; grid?: boolean; label?: string; children: ReactNode }) {
+  return plain ? <div className="ui-box">{children}</div> : <ul className={grid ? "ui-grid" : "ui-box"} aria-label={label}>{children}</ul>;
 }
 
 /** A row: what it is about to the left, what can be done to the right. `children` come under both. */

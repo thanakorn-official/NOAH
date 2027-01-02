@@ -18,9 +18,12 @@ export function statusText(program: Program, t: T): string {
 
 const LABEL: Record<Action, Key> = { open: "open", install: "install", update: "updateShort", link: "toGet" };
 
-/** How much a statue has for one measure of its own, and the least room for it. Both shelves are seen at once in a
- *  window of the usual height, and a higher one has larger statues. */
-const SHELVES = { extensions: { unit: "clamp(46px, 7.1dvh, 70px)", place: 178 }, toolkits: { unit: "clamp(38px, 5.6dvh, 54px)", place: 148 } } as const;
+/** How much a statue has for one measure of its own. Both shelves are seen at once in a window of the usual height, and a
+ *  higher one has larger statues. */
+const UNIT = { extensions: "clamp(42px, 6dvh, 60px)", toolkits: "clamp(38px, 5.4dvh, 54px)" } as const;
+/** The places of both shelves stand under each other: as many in a row as the longer one holds, each this wide at least. */
+const PLACE = 136;
+const MOST = 5;
 
 /** A program on its shelf. Under its name is the one thing worth knowing about it now: what it asks for, that it is
  *  open, or else what it is for. */
@@ -87,9 +90,9 @@ export function ProgramsPage({ overview, self, problemOf, orders, details, langu
         <Attention overview={overview} self={self} orders={orders} t={t} onUpdateAll={onUpdateAll} onDetails={onDetails} />
         {(["extensions", "toolkits"] as const).map((section) => (
           <Section key={section} title={t(section)} also={t(`${section}.hint`)}>
-            <Shelf place={SHELVES[section].place}>
+            <Shelf place={PLACE} most={MOST}>
               {programs.filter((program) => program.section === section).map((program) => (
-                <Place key={program.id} program={program} unit={SHELVES[section].unit} chosen={shown.has(program.id)} language={language} t={t}
+                <Place key={program.id} program={program} unit={UNIT[section]} chosen={shown.has(program.id)} language={language} t={t}
                   onPick={(event) => click(program.id, event)} onToggle={() => toggle(program.id)} onDo={(action) => act(program, action)} />
               ))}
             </Shelf>

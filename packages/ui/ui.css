@@ -7,7 +7,7 @@
 
 /* ---- Base */
 *, *::before, *::after { box-sizing: border-box; }
-:root { font: 400 var(--t-md)/1.55 var(--font); color: var(--ink); background: var(--ground); accent-color: var(--accent); }
+:root { font: 400 var(--t-md)/1.6 var(--font); color: var(--ink); background: var(--ground); accent-color: var(--accent); }
 body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
 body { user-select: none; }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; }
@@ -100,8 +100,9 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-menu > [role="separator"] { height: 1px; margin: 5px var(--s-3); background: var(--line); }
 
 /* ---- Words */
-.ui-hint { font-size: var(--t-sm); color: var(--ink-2); text-wrap: pretty; }
-.ui-lead { color: var(--ink-2); text-wrap: pretty; max-width: 68ch; }
+/* No line of an explanation is longer than the eye follows. */
+.ui-hint { max-width: 66ch; font-size: var(--t-sm); color: var(--ink-2); text-wrap: pretty; }
+.ui-lead { color: var(--ink-2); text-wrap: pretty; max-width: 62ch; }
 .ui-title { display: inline-flex; align-items: center; gap: var(--s-2); }
 
 /* A state in a word: on its own ground, or with a dot. */
@@ -155,6 +156,8 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-box { background: var(--raised); border-radius: var(--r-card); }
 .ui-box > * { --inset: var(--s-4); padding: var(--s-3) var(--s-4); }
 .ui-box > * + * { background: linear-gradient(var(--line), var(--line)) no-repeat var(--inset) 0 / calc(100% - var(--inset) - var(--s-4)) 1px; }
+.ui-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--s-2); }
+.ui-grid > * { padding: var(--s-3) var(--s-4); border-radius: var(--r-card); background: var(--raised); }
 .ui-item { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-4); min-height: 64px; }
 .ui-box > .ui-item:has(> :is(.ui-tile, .ui-moai):first-child) { --inset: 72px; }
 .ui-item-text { flex: 1 1 140px; min-width: 0; }
@@ -194,7 +197,7 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-choice input:checked + span { background: var(--accent); color: var(--accent-ink); }
 .ui-choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ui-choice[data-row] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
-.ui-choice[data-row] > .ui-choice-name { flex: 1 1 180px; }
+.ui-choice[data-row] > .ui-choice-name { flex: 1 1 110px; }
 
 /* Options: one of a few that need a word of explanation each, in rows */
 .ui-options { display: grid; padding: var(--s-1); border-radius: var(--r-card); background: var(--raised); }
@@ -328,6 +331,8 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-nav-go[aria-current] { background: var(--raised); color: var(--ink); font-weight: 700; }
 .ui-nav-go:is([aria-current], :hover) > svg { color: var(--ink); }
 .ui-nav-short { display: none; }
+/* What the places under it have in common. Where there are only signs, a gap says as much. */
+.ui-nav-kind { display: block; padding: var(--s-4) var(--s-3) var(--s-1); font-size: var(--t-xs); font-weight: 600; line-height: 1.4; color: var(--ink-3); }
 .ui-nav-go > small { flex: none; font-size: var(--t-xs); font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .ui-nav-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .ui-count { flex: none; min-width: 21px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: var(--t-xs); font-weight: 700; line-height: 21px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -342,7 +347,7 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-main:has(> .ui-page[data-fill]) { scrollbar-gutter: auto; --gutter: 0px; }
 
 /* A page */
-.ui-page { flex: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; --gap: var(--s-6); gap: var(--gap); max-width: 1240px; margin-inline: auto; padding: 22px var(--s-6) var(--s-8) 36px; }
+.ui-page { flex: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; --gap: var(--s-group); gap: var(--gap); max-width: 1240px; margin-inline: auto; padding: 22px var(--s-6) var(--s-8) 36px; }
 /* What is in it takes the height of the sheet. */
 /* The title and the edge on the right stay where they are on every other page. */
 .ui-page[data-fill] { flex: 1 1 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr); align-content: normal; --gap: var(--s-4); max-width: none; padding: 22px 36px var(--s-5); }
@@ -366,6 +371,11 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
   .ui-page-name:has(> .ui-actions + .ui-close) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .ui-page-name:has(> .ui-close) > .ui-actions { grid-area: 2 / 1 / auto / -1; }
 }
+/* Two parts beside each other, as soon as both have room for a line. */
+.ui-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: var(--gap, var(--s-group)) var(--s-7); align-items: start; }
+.ui-columns > [data-wide] { grid-column: 1 / -1; }
+/* Where one of them has a button beside its name, what is under the names still starts on one line. */
+.ui-columns:has(> .ui-section > header > .ui-actions) > .ui-section > header { min-height: var(--h-control); }
 .ui-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
 .ui-section > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px var(--s-4); }
 .ui-section > header > div:first-child { flex: 1 1 240px; min-width: 0; }
@@ -408,6 +418,8 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
   .ui-nav > .ui-brand { padding: 0; }
   .ui-nav > .ui-brand > span:not(.ui-moai), .ui-nav-go > :is(span:not(.ui-count, .ui-nav-short), small), .ui-search > :is(span, kbd) { display: none; }
   .ui-search { width: 48px; min-height: 42px; padding: 0; justify-content: center; }
+  .ui-nav-kind { display: none; }
+  .ui-nav > ul > [data-begins] { margin-top: var(--s-3); }
   .ui-nav-go { width: 66px; min-height: 54px; padding: var(--s-1) 2px; flex-direction: column; justify-content: center; gap: 2px; }
   .ui-nav-go > .ui-nav-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); line-height: 1.4; }
   .ui-nav-go > .ui-count { position: absolute; top: 2px; right: 8px; min-width: 18px; padding: 0 5px; line-height: 18px; }
@@ -416,6 +428,7 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 @media (min-width: 641px) and (max-width: 980px) and (max-height: 860px) {
   .ui-nav { gap: var(--s-2); padding-block: var(--s-2); }
   .ui-nav-go { min-height: 46px; gap: 0; }
+  .ui-nav > ul > [data-begins] { margin-top: var(--s-1); }
 }
 /* As narrow as a phone, or enlarged a lot: the pages are under the thumb and the sheet is the window. */
 @media (max-width: 640px) {
@@ -427,7 +440,7 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
   /* Its own lists only: the menu with the other places is in here too. */
   .ui-nav > ul { display: flex; flex: 4; gap: 0; }
   .ui-nav > .ui-nav-foot { flex: 1; margin: 0; }
-  .ui-nav > ul > li { flex: 1 1 0; min-width: 0; }
+  .ui-nav > ul > li { flex: 1 1 0; min-width: 0; margin: 0 !important; }
   .ui-nav-go { width: 100%; }
   .ui-nav-go[aria-current] { background: none; }
   .ui-nav-go > .ui-count { right: calc(50% - 27px); }
@@ -551,6 +564,8 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-ledge > .ui-moai::before { content: ""; position: absolute; inset: auto -4% -4px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 55%), transparent); }
 .ui-ledge > .ui-moai > img { transition: translate var(--calm) var(--out); }
 .ui-shelf { --place: 150px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(50%, var(--place)), 1fr)); row-gap: var(--s-6); overflow-x: clip; }
+/* With `most` in a row, however few there are, so that two shelves have their places under each other. */
+.ui-shelf[data-most] { grid-template-columns: repeat(auto-fill, minmax(max(min(50%, var(--place)), 100% / var(--most)), 1fr)); }
 .ui-stand { position: relative; min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
 .ui-stand > :is(button, div):first-child { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; padding: 0; border: 0; background: none; text-align: center; }
 .ui-stand > button:first-child { cursor: pointer; }
@@ -573,11 +588,15 @@ details[open] > summary::before { rotate: 45deg; translate: 0 -2px; }
 .ui-keys kbd { font: inherit; font-size: var(--t-sm); font-weight: 600; min-width: 30px; text-align: center; padding: 3px var(--s-2); background: var(--wash); border-radius: 7px; }
 
 /* ---- About: who made it, and the licences */
-.ui-about { align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); font-size: var(--t-sm); min-width: 0; }
-.ui-about > header { display: flex; align-items: center; gap: var(--s-4); }
+.ui-about { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-7); font-size: var(--t-sm); min-width: 0; }
+.ui-about > header { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
 .ui-about > header > div { flex: 1; min-width: 0; }
-.ui-about h2 { font-size: var(--t-2xl); font-weight: 800; line-height: 1.35; }
-.ui-about > header p, .ui-about > p { color: var(--ink-2); text-wrap: pretty; user-select: text; }
+.ui-about h2 { font-size: clamp(24px, 7cqi, 32px); font-weight: 800; line-height: 1.35; }
+/* Who it is to the left, the small print to the right, where there is room. */
+.ui-about > header { flex: 2 1 290px; align-self: flex-start; }
+.ui-about-text { flex: 3 1 380px; display: grid; align-content: start; gap: var(--s-3); min-width: 0; }
+.ui-about > details { flex: 1 1 100%; }
+.ui-about > header p, .ui-about-text > p { max-width: 66ch; color: var(--ink-2); text-wrap: pretty; user-select: text; }
 .ui-about strong { color: var(--ink); font-weight: 700; }
 .ui-about details { border-top: 1px solid var(--line); padding-top: var(--s-2); min-width: 0; }
 .ui-about summary { font-weight: 500; padding-block: var(--s-2); border-radius: 6px; }
@@ -622,7 +641,7 @@ html:has(> body > #root > .ui-card) { overflow: hidden; background: var(--surfac
   :is(.ui-check, .ui-options) input::before { background: HighlightText; }
   .ui-options label:has(:checked) { outline: 2px solid Highlight; }
   .ui-choice input:focus-visible + span { outline-color: ButtonText; }
-  .ui-box, .ui-options, .ui-beside { border: 1px solid CanvasText; }
+  .ui-box, .ui-grid > *, .ui-options, .ui-beside { border: 1px solid CanvasText; }
   .ui-box > * + * { border-top: 1px solid CanvasText; }
   .ui-ledge::before { background: CanvasText; forced-color-adjust: none; }
   .ui-panel, .ui-ask, .ui-problem, .ui-note, .ui-dialog, .ui-side, .ui-popover, .ui-several, .ui-toast, .ui-badge:not([data-dot]), .ui-bubble, .ui-code > pre { border: 1px solid CanvasText; }

@@ -1,5 +1,5 @@
 /** How much of this PC the AIs may touch. */
-import { Actions, Box, Button, Check, Dialog, Hint, IconButton, Item, Options, Problem as Wrong, Section, Switch, Tile } from "@noah/ui";
+import { Box, Button, Check, Dialog, Hint, IconButton, Item, Options, Problem as Wrong, Section, Switch, Tile } from "@noah/ui";
 import { EyeOff, Folder, FolderCheck, FolderPlus, HardDrive, X } from "@noah/ui/signs";
 import { useState } from "react";
 import { api, type Level, type Refusal, type Rights } from "../api";
@@ -25,6 +25,7 @@ export function Access({ rights, language, t, onChanged }: { rights: Rights; lan
   const close = { name: t("cancel"), run: () => setAsking(null) };
 
   return (
+    <>
     <Section title={t("hands.access")}>
       <Options label={t("hands.access")} value={level} onPick={pick} options={[
         { value: "off", name: t("hands.off"), text: t("hands.offHint"), icon: EyeOff },
@@ -32,8 +33,9 @@ export function Access({ rights, language, t, onChanged }: { rights: Rights; lan
         { value: "full", name: t("hands.full"), text: t("hands.fullHint"), icon: HardDrive },
       ]} />
       {problem && <Wrong close={{ name: t("close"), run: () => setProblem(null) }}>{refusalText(language, problem)}</Wrong>}
+    </Section>
       {level === "folders" && (
-        <>
+        <Section title={t("hands.folderList")} hint={t("hands.folderListHint")} actions={<Button kind={folders.length === 0 ? "primary" : "plain"} icon={FolderPlus} onClick={add}>{t("hands.addFolder")}</Button>}>
           {folders.length > 0 && (
             <Box label={t("hands.folders")}>
               {folders.map((folder) => (
@@ -45,9 +47,9 @@ export function Access({ rights, language, t, onChanged }: { rights: Rights; lan
               ))}
             </Box>
           )}
-          <Actions><Button kind={folders.length === 0 ? "primary" : "plain"} icon={FolderPlus} onClick={add}>{t("hands.addFolder")}</Button></Actions>
-        </>
+        </Section>
       )}
+      <Section title={t("hands.care")}>
       {level !== "off" && (
         <Box plain><Switch label={t("hands.commands")} hint={t("hands.commandsHint")} on={commands} onChange={(on) => (on ? setAsking("commands") : change({ commands: false }))} /></Box>
       )}
@@ -58,6 +60,7 @@ export function Access({ rights, language, t, onChanged }: { rights: Rights; lan
       {asking === "commands" && (
         <Dialog danger title={t("hands.commandsTitle")} text={t("hands.commandsAsk")} close={close} actions={<Button kind="danger" onClick={() => change({ commands: true })}>{t("hands.commandsYes")}</Button>} />
       )}
-    </Section>
+      </Section>
+    </>
   );
 }

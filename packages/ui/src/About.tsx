@@ -29,9 +29,11 @@ export function About({ of, name, version, language, licence, parts, note }: {
         <Moai of={of} size={112} />
         <div><h2>{name}</h2>{version && <p>{words.version.replace("{version}", version)}</p>}</div>
       </header>
+      <div className="ui-about-text">
       <p><strong>© 2026 Thanakorn Ruenayu</strong><br />{words.made}<br /><span className="ui-about-link">github.com/thanakorn-official</span></p>
       <p>{words.mit}</p>
       {note && <p>{note}</p>}
+      </div>
       <details><summary>{words.licence}</summary><pre>{licence.trim().replace(/(\S)\r?\n(?=\S)/g, "$1 ")}</pre></details>
       <details onToggle={(event) => { if (event.currentTarget.open && list === null) parts().then(setList, () => setList(words.failed)); }}>
         <summary>{words.parts}</summary>{list !== null && <pre>{list}</pre>}

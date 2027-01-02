@@ -5,7 +5,7 @@ export * from "./controls";
 export { Finder, type Found } from "./Finder";
 export { useEscape } from "./focus";
 export { LOGOS } from "./logos";
-export { Bones, Box, Empty, Item, Page, Section, Stats, Tile } from "./page";
+export { Bones, Box, Columns, Empty, Item, Page, Section, Stats, Tile } from "./page";
 export * from "./pictures";
 export { Menu, Popover, type MenuItem } from "./Popover";
 export { Pick, Several, useMarquee } from "./several";
